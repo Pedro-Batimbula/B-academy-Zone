@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.dataset.tema=localStorage.getItem('ba_tema')||'escuro'</script>
+<title>Biblioteca · B Academy</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--txt:#e2e8f0;--mut:#94a3b8;--pri:#facc15;--pri2:#eab308;--err:#f87171;--bd:#334155;--pri-t:#facc15;--hdr:rgba(30,41,59,.75);--glow:rgba(250,204,21,.35);--card-g:linear-gradient(145deg,rgba(39,52,73,.92),rgba(30,41,59,.92))}
+[data-tema="claro"]{--bg:#fffbeb;--card:#ffffff;--card2:#fef3c7;--txt:#1e293b;--mut:#64748b;--pri-t:#a16207;--err:#dc2626;--bd:#e7e5e4;--hdr:rgba(255,255,255,.8);--glow:rgba(234,179,8,.4);--card-g:linear-gradient(145deg,#ffffff,#fffdf2)}
+[data-tema="claro"]{--bd:#b4bcc8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(250,204,21,.22),transparent 70%),var(--bg);background-attachment:fixed;color:var(--txt);min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:var(--hdr);border-bottom:1px solid var(--bd)}
+.logo{font-size:20px;font-weight:700;color:var(--pri-t);text-decoration:none}
+main{max-width:760px;margin:0 auto;padding:20px}
+button,textarea,select{font:inherit;color:inherit}
+h1{font-size:24px;margin-bottom:12px}
+.caixa{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+.campo{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;margin-top:8px}
+textarea.campo{min-height:90px;resize:vertical}
+.btn{background:var(--pri);color:#1a1400;border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer;text-decoration:none;font-size:14px;display:inline-block}
+.btn.full{width:100%;margin-top:10px}
+.topo{display:flex;gap:10px;align-items:center}
+.av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--pri);color:#1a1400;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.sel{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:2px 9px;border-radius:20px}
+.sel.aluno{background:#dbeafe;color:#1e40af}
+.sel.professor{background:#dcfce7;color:#166534}
+.sel.admin{background:var(--pri);color:#1a1400}
+.corpo{margin-top:12px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.6;font-size:15px}
+.mut{color:var(--mut);font-size:12px}
+.apagar{margin-left:auto;background:none;border:0;color:var(--err);cursor:pointer;font-size:13px}
+.erro{color:var(--err);font-size:13px;margin-top:8px}
+h2{font-size:18px;margin:22px 0 10px;color:var(--pri-t)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:7px 14px;cursor:pointer;font-size:13px}
+.chip.on{background:var(--pri);color:#1a1400;border-color:var(--pri);font-weight:600}
+.livro a{color:var(--txt);font-weight:700;font-size:16px;text-decoration:underline;text-decoration-color:var(--pri);text-underline-offset:3px;overflow-wrap:anywhere}
+.livro .info{margin:6px 0 10px;font-size:13px;color:var(--mut);line-height:1.7}
+.linha{display:flex;justify-content:space-between;align-items:center;gap:10px}
+label{display:block;font-size:13px;color:var(--mut);margin-top:10px}
+:root{color-scheme:dark}
+[data-tema="claro"]{color-scheme:light}
+input,textarea,select{color:var(--txt)}
+</style>
+</head>
+<body>
+<header><a class="logo" href="/">B Academy</a><a class="btn" href="/">Ver cursos</a></header>
+<main>
+  <h1>Biblioteca digital</h1>
+  <div class="caixa" id="semConta" style="display:none">A biblioteca é só para quem tem conta. <a id="entrar" href="/" style="color:var(--pri-t)">Entra na tua conta</a> e volta aqui.</div>
+  <div id="conteudo" style="display:none">
+    <button class="btn" id="btnNovo" style="display:none;margin-bottom:12px" onclick="const f=$('novo');f.style.display=f.style.display?'':'none'">+ Enviar livro</button>
+    <form class="caixa" id="novo" style="display:none" onsubmit="enviar(event)">
+      <label>Nome do livro</label><input class="campo" id="titulo" required>
+      <label>Autor(es)</label><input class="campo" id="autores" required>
+      <label>Categoria</label><input class="campo" id="categoria" list="cats" placeholder="Ex: Matemática" required>
+      <label>Tema (escolhe um ou escreve um novo)</label><input class="campo" id="tema" list="temas" placeholder="Ex: Álgebra Linear" required>
+      <label>Link (Google Drive, por exemplo)</label><input class="campo" id="link" type="url" placeholder="https://..." required>
+      <datalist id="cats"></datalist><datalist id="temas"></datalist>
+      <div class="erro" id="erro"></div>
+      <button class="btn full" id="btnEnviar" type="submit">Enviar</button>
+    </form>
+    <input class="campo" id="pesquisa" placeholder="Pesquisar por nome, autor ou tema..." oninput="desenhar()">
+    <div class="chips" id="filtros"></div>
+    <div id="lista"></div>
+  </div>
+</main>
+<script>
+const GRUPO = 'B Academy Group';
+const ROTULO = { aluno: 'Estudante', professor: 'Professor', admin: GRUPO };
+let conta = null;
+const $ = id => document.getElementById(id);
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+async function api(url, opcoes = {}, token = conta && conta.token) {
+  const h = { 'Content-Type': 'application/json' };
+  if (token) h['Authorization'] = 'Bearer ' + token;
+  const r = await fetch(url, { ...opcoes, headers: h, body: opcoes.body ? JSON.stringify(opcoes.body) : undefined });
+  let d = {};
+  try { d = await r.json(); } catch {}
+  if (!r.ok) throw new Error(d.erro || 'Erro de ligação.');
+  return d;
+}
+let livros = [];
+let categoria = '';
+const BASE = ['Matemática', 'Física', 'Química', 'Programação'];
+function unicos(a) { return [...new Set(a)].sort((x, y) => x.localeCompare(y, 'pt')); }
+async function carregar() {
+  try { livros = await api('/api/livros'); }
+  catch (e) { $('lista').innerHTML = '<p class="mut">' + esc(e.message) + '</p>'; return; }
+  const opcoes = a => a.map(v => '<option value="' + esc(v) + '">').join('');
+  $('cats').innerHTML = opcoes(unicos(BASE.concat(livros.map(l => l.categoria))));
+  $('temas').innerHTML = opcoes(unicos(livros.map(l => l.tema)));
+  desenhar();
+}
+function filtrar(i) { categoria = i < 0 ? '' : unicos(livros.map(l => l.categoria))[i]; desenhar(); }
+function desenhar() {
+  const cats = unicos(livros.map(l => l.categoria));
+  if (!cats.includes(categoria)) categoria = '';
+  $('filtros').innerHTML = ['Todas'].concat(cats).map((c, i) =>
+    '<button class="chip ' + ((i === 0 ? !categoria : categoria === c) ? 'on' : '') + '" onclick="filtrar(' + (i - 1) + ')">' + esc(c) + '</button>').join('');
+  const q = $('pesquisa').value.toLowerCase().trim();
+  const vis = livros.filter(l => (!categoria || l.categoria === categoria) && (!q || (l.titulo + ' ' + l.autores + ' ' + l.tema).toLowerCase().includes(q)));
+  const admin = conta.tipo === 'admin';
+  $('lista').innerHTML = vis.length ? unicos(vis.map(l => l.tema)).map(t => '<h2>' + esc(t) + '</h2>' +
+    vis.filter(l => l.tema === t).map(l => '<div class="caixa livro">' +
+      '<a href="' + esc(l.link) + '" target="_blank" rel="noopener noreferrer">' + esc(l.titulo) + '</a>' +
+      '<div class="info">Autor(es): ' + esc(l.autores) + '<br>Categoria: ' + esc(l.categoria) + ' · Publicado no site em ' + esc(l.data_pub) +
+      '<br>Enviado por ' + esc(l.enviado_por || GRUPO) + '</div>' +
+      '<div class="linha"><a class="btn" style="color:#1a1400;font-size:14px;text-decoration:none" href="' + esc(l.link) + '" target="_blank" rel="noopener noreferrer">Abrir livro</a>' +
+      (l.meu || admin ? '<button class="apagar" onclick="apagar(' + l.id + ')">Apagar</button>' : '') + '</div></div>').join('')).join('')
+    : '<p class="mut" style="margin-top:14px">Nenhum livro encontrado.</p>';
+}
+async function enviar(e) {
+  e.preventDefault();
+  $('erro').textContent = '';
+  $('btnEnviar').disabled = true;
+  try {
+    const body = {};
+    ['titulo', 'autores', 'categoria', 'tema', 'link'].forEach(k => body[k] = $(k).value);
+    await api('/api/livros', { method: 'POST', body });
+    e.target.reset();
+    e.target.style.display = 'none';
+    await carregar();
+  } catch (err) { $('erro').textContent = err.message; }
+  $('btnEnviar').disabled = false;
+}
+async function apagar(id) {
+  if (!confirm('Apagar este livro da biblioteca?')) return;
+  try { await api('/api/livros/' + id, { method: 'DELETE' }); await carregar(); }
+  catch (e) { alert(e.message); }
+}
+(async function iniciar() {
+  const CHAVES = { admin: 'ba_admin_token', professor: 'ba_prof_token', aluno: 'az_token' };
+  /* o link de origem diz quem está a publicar: ?como=aluno, professor ou admin */
+  const origem = new URLSearchParams(location.search).get('como');
+  for (const tipo of CHAVES[origem] ? [origem] : Object.keys(CHAVES)) {
+    const token = localStorage.getItem(CHAVES[tipo]);
+    if (!token) continue;
+    try {
+      const r = await api('/api/eu', {}, token);
+      conta = { token, tipo: r.tipo, nome: r.tipo === 'admin' ? GRUPO : r.dados.nome + ' (' + ROTULO[r.tipo] + ')' };
+      break;
+    } catch {}
+  }
+  if (origem === 'professor') $('entrar').href = '/professor.html';
+  if (origem === 'admin') $('entrar').href = '/admin.html';
+  if (!conta) { $('semConta').style.display = 'block'; return; }
+  $('conteudo').style.display = 'block';
+  if (conta.tipo !== 'aluno') $('btnNovo').style.display = 'inline-block';
+  carregar();
+})();
+</script>
+</body>
+</html>

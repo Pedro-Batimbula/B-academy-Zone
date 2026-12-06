@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.dataset.tema=localStorage.getItem('ba_tema')||'escuro'</script>
+<title>Sobre nós · B Academy</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--txt:#e2e8f0;--mut:#94a3b8;--pri:#facc15;--pri2:#eab308;--err:#f87171;--bd:#334155;--pri-t:#facc15;--hdr:rgba(30,41,59,.75);--glow:rgba(250,204,21,.35);--card-g:linear-gradient(145deg,rgba(39,52,73,.92),rgba(30,41,59,.92))}
+[data-tema="claro"]{--bg:#fffbeb;--card:#ffffff;--card2:#fef3c7;--txt:#1e293b;--mut:#64748b;--pri-t:#a16207;--err:#dc2626;--bd:#e7e5e4;--hdr:rgba(255,255,255,.8);--glow:rgba(234,179,8,.4);--card-g:linear-gradient(145deg,#ffffff,#fffdf2)}
+[data-tema="claro"]{--bd:#b4bcc8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(250,204,21,.22),transparent 70%),var(--bg);background-attachment:fixed;color:var(--txt);min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:var(--hdr);border-bottom:1px solid var(--bd)}
+.logo{font-size:20px;font-weight:700;color:var(--pri-t);text-decoration:none}
+main{max-width:760px;margin:0 auto;padding:20px}
+h1{font-size:28px;margin:14px 0 10px;line-height:1.25}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--pri-t);margin-bottom:8px}
+p{line-height:1.65;font-size:15px}
+.caixa{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;margin-top:14px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{padding:6px 14px;border-radius:20px;background:var(--card2);border:1px solid var(--bd);font-size:14px}
+.com{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--bd)}
+.btn{background:var(--pri);color:#1a1400;border-radius:8px;padding:9px 16px;font-weight:600;text-decoration:none;font-size:14px;display:inline-block}
+.btn.wa{background:#25d366;color:#04210f}
+.mut{color:var(--mut);font-size:13px}
+.campo{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;color:var(--txt);font:inherit;margin-top:4px}
+textarea.campo{min-height:80px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mut);margin-top:12px}
+.erro{color:var(--err);font-size:13px;margin-top:10px;min-height:16px}
+.btn.full{display:block;width:100%;margin-top:14px;border:0;cursor:pointer;text-align:center;font:inherit;font-weight:600}
+:root{color-scheme:dark}
+[data-tema="claro"]{color-scheme:light}
+</style>
+</head>
+<body>
+<header><a class="logo" href="/">B Academy</a><a class="btn" href="/">Ver cursos</a></header>
+<main>
+  <h1>Aproximar Angola da realidade científica do mundo</h1>
+  <p>A B Academy é uma academia de reforço, ensino e pesquisa em disciplinas científicas. Dedicamo-nos ao desenvolvimento cognitivo e analítico de estudantes universitários e do ensino médio.</p>
+
+  <div class="caixa">
+    <h2>O que ensinamos</h2>
+    <div class="tags"><span class="tag">Matemática</span><span class="tag">Física</span><span class="tag">Química</span><span class="tag">Programação</span><span class="tag">e outras</span></div>
+  </div>
+
+  <div class="caixa">
+    <h2>A nossa missão</h2>
+    <p>Aproximar as pessoas de Angola da realidade científica do mundo, ensinando desde a base até aos conceitos avançados, para que tenham bons resultados na escola e contribuam de forma significativa.</p>
+  </div>
+
+  <div class="caixa">
+    <h2>A nossa visão</h2>
+    <p>Ser uma referência em Angola no estudo científico e no reforço das disciplinas mais complexas e críticas.</p>
+  </div>
+
+  <div class="caixa">
+    <h2>As nossas comunidades</h2>
+    <p class="mut" style="margin-bottom:10px">Começamos por Luanda. Junta-te a nós no WhatsApp.</p>
+    <div id="comunidades"></div>
+  </div>
+
+  <div class="caixa" id="professor">
+    <h2>Torna-te professor</h2>
+    <p class="mut" style="margin-bottom:6px">Preenche o pedido e envia-o por WhatsApp. A administração valida a candidatura e, se for aprovada, envia-te um código pessoal para criares a conta.</p>
+    <form id="formCand" onsubmit="candidatar(event)">
+      <label>Nome completo</label><input class="campo" id="kNome" required>
+      <label>O teu WhatsApp</label><input class="campo" id="kNum" inputmode="tel" placeholder="9XXXXXXXX" required>
+      <label>Escola ou universidade onde lecciona</label><input class="campo" id="kEscola" required>
+      <label>Disciplinas que queres ensinar</label><input class="campo" id="kDisc" placeholder="Ex: Matemática, Física" required>
+      <label>Fala-nos um pouco sobre ti</label><textarea class="campo" id="kSobre" required></textarea>
+      <div class="erro" id="kErro"></div>
+      <button class="btn wa full" type="submit">Enviar pedido por WhatsApp</button>
+    </form>
+  </div>
+</main>
+<script>
+/* Cola aqui o link de convite de cada grupo (https://chat.whatsapp.com/...) */
+const COMUNIDADES = [
+  { nome: 'Comunidade de Luanda', link: '' },
+  { nome: 'Comunidade Universitária', link: '' }
+];
+document.getElementById('comunidades').innerHTML = COMUNIDADES.map(c =>
+  '<div class="com"><strong>' + c.nome + '</strong>' +
+  (c.link ? '<a class="btn wa" href="' + c.link + '" target="_blank" rel="noopener">Entrar no WhatsApp</a>' : '<span class="mut">Em breve</span>') +
+  '</div>').join('');
+
+async function candidatar(e) {
+  e.preventDefault();
+  const erro = document.getElementById('kErro');
+  erro.textContent = '';
+  const num = document.getElementById('kNum').value.replace(/\D/g, '').replace(/^244/, '');
+  if (!/^9\d{8}$/.test(num)) { erro.textContent = 'Número inválido (9 dígitos, começa por 9).'; return; }
+  let destino = '244937506463';
+  try { destino = (await (await fetch('/api/config/publica')).json()).whatsapp_admin || destino; } catch {}
+  const v = id => document.getElementById(id).value.trim();
+  const msg = 'Olá! Quero ser professor na B Academy.\nNome: ' + v('kNome') + '\nWhatsApp: ' + num + '\nEscola/universidade: ' + v('kEscola') +
+    '\nDisciplinas: ' + v('kDisc') + '\nSobre mim: ' + v('kSobre');
+  window.open('https://wa.me/' + destino + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+}
+</script>
+</body>
+</html>

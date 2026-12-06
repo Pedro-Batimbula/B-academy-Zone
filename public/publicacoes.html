@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.dataset.tema=localStorage.getItem('ba_tema')||'escuro'</script>
+<title>Publicações · B Academy</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--txt:#e2e8f0;--mut:#94a3b8;--pri:#facc15;--pri2:#eab308;--err:#f87171;--bd:#334155;--pri-t:#facc15;--hdr:rgba(30,41,59,.75);--glow:rgba(250,204,21,.35);--card-g:linear-gradient(145deg,rgba(39,52,73,.92),rgba(30,41,59,.92))}
+[data-tema="claro"]{--bg:#fffbeb;--card:#ffffff;--card2:#fef3c7;--txt:#1e293b;--mut:#64748b;--pri-t:#a16207;--err:#dc2626;--bd:#e7e5e4;--hdr:rgba(255,255,255,.8);--glow:rgba(234,179,8,.4);--card-g:linear-gradient(145deg,#ffffff,#fffdf2)}
+[data-tema="claro"]{--bd:#b4bcc8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(250,204,21,.22),transparent 70%),var(--bg);background-attachment:fixed;color:var(--txt);min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:var(--hdr);border-bottom:1px solid var(--bd)}
+.logo{font-size:20px;font-weight:700;color:var(--pri-t);text-decoration:none}
+main{max-width:760px;margin:0 auto;padding:20px}
+button,textarea,select{font:inherit;color:inherit}
+h1{font-size:24px;margin-bottom:12px}
+.caixa{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+.campo{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;margin-top:8px}
+textarea.campo{min-height:90px;resize:vertical}
+.btn{background:var(--pri);color:#1a1400;border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer;text-decoration:none;font-size:14px;display:inline-block}
+.btn.full{width:100%;margin-top:10px}
+.topo{display:flex;gap:10px;align-items:center}
+.av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--pri);color:#1a1400;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.sel{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:2px 9px;border-radius:20px}
+.sel.aluno{background:#dbeafe;color:#1e40af}
+.sel.professor{background:#dcfce7;color:#166534}
+.sel.admin{background:var(--pri);color:#1a1400}
+.corpo{margin-top:12px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.6;font-size:15px}
+.mut{color:var(--mut);font-size:12px}
+.apagar{margin-left:auto;background:none;border:0;color:var(--err);cursor:pointer;font-size:13px}
+.erro{color:var(--err);font-size:13px;margin-top:8px}
+:root{color-scheme:dark}
+[data-tema="claro"]{color-scheme:light}
+input,textarea,select{color:var(--txt)}
+</style>
+</head>
+<body>
+<header><a class="logo" href="/">B Academy</a><a class="btn" href="/">Ver cursos</a></header>
+<main>
+  <h1>Publicações</h1>
+  <div class="caixa" id="novo" style="display:none">
+    <div class="mut" id="como"></div>
+    <textarea class="campo" id="texto" maxlength="1000" placeholder="Escreve a tua publicação..."></textarea>
+    <div class="erro" id="erro"></div>
+    <button class="btn full" id="btnPub" onclick="publicar()">Publicar</button>
+  </div>
+  <div class="caixa" id="semConta" style="display:none">Para publicar, <a id="entrar" href="/" style="color:var(--pri-t)">entra na tua conta</a> e volta a esta página.</div>
+  <div id="lista"></div>
+</main>
+<script>
+const GRUPO = 'B Academy Group';
+const ROTULO = { aluno: 'Estudante', professor: 'Professor', admin: GRUPO };
+let conta = null;
+const $ = id => document.getElementById(id);
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+async function api(url, opcoes = {}, token = conta && conta.token) {
+  const h = { 'Content-Type': 'application/json' };
+  if (token) h['Authorization'] = 'Bearer ' + token;
+  const r = await fetch(url, { ...opcoes, headers: h, body: opcoes.body ? JSON.stringify(opcoes.body) : undefined });
+  let d = {};
+  try { d = await r.json(); } catch {}
+  if (!r.ok) throw new Error(d.erro || 'Erro de ligação.');
+  return d;
+}
+async function carregar() {
+  try {
+    const lista = await api('/api/publicacoes');
+    const admin = conta && conta.tipo === 'admin';
+    $('lista').innerHTML = lista.length ? lista.map(p => {
+      const nome = p.tipo === 'admin' ? GRUPO : p.nome;
+      const foto = /^data:image\//.test(p.foto || '') ? '<img class="av" src="' + esc(p.foto) + '" alt="">' : '<div class="av">' + esc(nome.charAt(0).toUpperCase()) + '</div>';
+      const titulo = p.tipo === 'professor' ? '<a style="color:inherit" href="/professor-publico.html?id=' + p.professor_id + '">' + esc(nome) + '</a>' : esc(nome);
+      return '<div class="caixa"><div class="topo">' + foto + '<div><strong>' + titulo + '</strong><div><span class="sel ' + p.tipo + '">' + esc(ROTULO[p.tipo]) + '</span> <span class="mut">' +
+        new Date(p.criado_em).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) + '</span></div></div>' +
+        (p.meu || admin ? '<button class="apagar" onclick="apagar(' + p.id + ')">Apagar</button>' : '') + '</div>' +
+        '<div class="corpo">' + esc(p.texto) + '</div></div>';
+    }).join('') : '<p class="mut">Ainda não há publicações.</p>';
+  } catch (e) { $('lista').innerHTML = '<p class="mut">' + esc(e.message) + '</p>'; }
+}
+async function publicar() {
+  $('erro').textContent = '';
+  $('btnPub').disabled = true;
+  try {
+    await api('/api/publicacoes', { method: 'POST', body: { texto: $('texto').value } });
+    $('texto').value = '';
+    await carregar();
+  } catch (e) { $('erro').textContent = e.message; }
+  $('btnPub').disabled = false;
+}
+async function apagar(id) {
+  if (!confirm('Apagar esta publicação?')) return;
+  try { await api('/api/publicacoes/' + id, { method: 'DELETE' }); await carregar(); }
+  catch (e) { alert(e.message); }
+}
+(async function iniciar() {
+  const CHAVES = { admin: 'ba_admin_token', professor: 'ba_prof_token', aluno: 'az_token' };
+  /* o link de origem diz quem está a publicar: ?como=aluno, professor ou admin */
+  const origem = new URLSearchParams(location.search).get('como');
+  for (const tipo of CHAVES[origem] ? [origem] : Object.keys(CHAVES)) {
+    const token = localStorage.getItem(CHAVES[tipo]);
+    if (!token) continue;
+    try {
+      const r = await api('/api/eu', {}, token);
+      conta = { token, tipo: r.tipo, nome: r.tipo === 'admin' ? GRUPO : r.dados.nome + ' (' + ROTULO[r.tipo] + ')' };
+      break;
+    } catch {}
+  }
+  if (origem === 'professor') $('entrar').href = '/professor.html';
+  if (origem === 'admin') $('entrar').href = '/admin.html';
+  if (conta) $('como').textContent = 'A publicar como ' + conta.nome;
+  $(conta ? 'novo' : 'semConta').style.display = 'block';
+  carregar();
+})();
+</script>
+</body>
+</html>

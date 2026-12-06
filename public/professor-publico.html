@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.dataset.tema=localStorage.getItem('ba_tema')||'escuro'</script>
+<title>B Academy · Professor</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--txt:#e2e8f0;--mut:#94a3b8;--pri:#facc15;--pri2:#eab308;--err:#f87171;--bd:#334155;--pri-t:#facc15;--hdr:rgba(30,41,59,.75);--glow:rgba(250,204,21,.35);--card-g:linear-gradient(145deg,rgba(39,52,73,.92),rgba(30,41,59,.92))}
+[data-tema="claro"]{--bg:#fffbeb;--card:#ffffff;--card2:#fef3c7;--txt:#1e293b;--mut:#64748b;--pri-t:#a16207;--err:#dc2626;--bd:#e7e5e4;--hdr:rgba(255,255,255,.8);--glow:rgba(234,179,8,.4);--card-g:linear-gradient(145deg,#ffffff,#fffdf2)}
+[data-tema="claro"]{--bd:#b4bcc8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+button{font:inherit;color:inherit}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:var(--hdr);border-bottom:1px solid var(--bd)}
+.logo{font-size:20px;font-weight:700;color:var(--pri-t);text-decoration:none}
+main{max-width:760px;margin:0 auto;padding:20px}
+.caixa{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;margin-bottom:14px}
+.topo{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+.avatar{width:84px;height:84px;border-radius:50%;object-fit:cover;background:var(--pri);color:#1a1400;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;flex-shrink:0}
+.mut{color:var(--mut);font-size:13px}
+.txt{font-size:14px;line-height:1.6;white-space:pre-line;margin:8px 0}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{background:var(--pri);color:#1a1400;border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer;text-decoration:none;font-size:14px}
+.btn.sec{background:transparent;color:var(--txt);border:1px solid var(--bd)}
+h2{font-size:18px;margin:20px 0 10px}
+.kb{border:1px solid rgba(250,204,21,.22);border-left:3px solid var(--pri);border-radius:12px;background:linear-gradient(135deg,rgba(250,204,21,.07),transparent 70%);margin:12px 0;overflow:hidden}
+.kb-h{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;padding:11px 14px;cursor:pointer;text-align:left}
+.kb-t{flex:1;font-size:13px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--pri-t)}
+.kb-n{font-size:11px;font-weight:700;min-width:22px;text-align:center;padding:2px 7px;border-radius:20px;background:var(--pri);color:#1a1400}
+.kb-s{color:var(--mut);transition:transform .25s}
+.kb.fechado .kb-s{transform:rotate(-90deg)}
+.kb.fechado .kb-l{display:none}
+.kb-h:hover .kb-t{text-shadow:0 0 12px var(--glow)}
+.kb-l{list-style:none;padding:2px 14px 12px}
+.kb-l li{position:relative;padding:7px 10px 7px 26px;font-size:14px;line-height:1.5;border-radius:8px;opacity:0;animation:entra .35s ease forwards;animation-delay:calc(var(--i) * 70ms);transition:background .15s,transform .15s}
+.kb-l li::before{content:"";position:absolute;left:8px;top:14px;width:7px;height:7px;background:var(--pri);transform:rotate(45deg);box-shadow:0 0 8px var(--glow)}
+.kb-l li:hover{background:rgba(250,204,21,.12);transform:translateX(4px)}
+@keyframes entra{from{opacity:0;translate:-8px 0}to{opacity:1;translate:0 0}}
+[data-tema="claro"] .kb{background:#fffdf0;border:2px solid var(--bd);border-left:5px solid var(--pri2)}
+[data-tema="claro"] .kb-l li:hover{background:#fef3c7}
+.txt{white-space:normal}
+.txt p{font-size:14px;line-height:1.6;margin-bottom:8px}
+:root{color-scheme:dark}
+[data-tema="claro"]{color-scheme:light}
+header{flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+<header><a class="logo" href="/">B Academy</a><a class="btn sec" href="/">Ver todos os cursos</a></header>
+<main id="corpo"><p class="mut">A carregar...</p></main>
+<script src="/partilhar.js"></script>
+<script>
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function analisar(texto) {
+  const out = [];
+  let aberto = null;
+  String(texto || '').split(/\r?\n/).forEach(bruto => {
+    const l = bruto.trim();
+    if (!l) { aberto = null; return; }
+    const m = l.match(/^([^:]{1,40}):(?![\d\/])\s*(.*)$/);
+    if (m) {
+      const titulo = m[1].trim();
+      const resto = m[2].trim();
+      if (resto) {
+        const sep = resto.includes(';') ? ';' : ',';
+        out.push({ tipo: 'bloco', titulo, itens: resto.split(sep).map(x => x.trim()).filter(Boolean) });
+        aberto = null;
+      } else {
+        aberto = { tipo: 'bloco', titulo, itens: [] };
+        out.push(aberto);
+      }
+      return;
+    }
+    if (aberto) { aberto.itens.push(l.replace(/^[-•*–]\s*/, '')); return; }
+    out.push({ tipo: 'p', texto: l });
+  });
+  return out.map(b => (b.tipo === 'bloco' && !b.itens.length) ? { tipo: 'p', texto: b.titulo + ':' } : b);
+}
+function paragrafos(texto) {
+  return analisar(texto).map(b => {
+    if (b.tipo === 'p') return '<p>' + esc(b.texto) + '</p>';
+    return '<div class="kb"><button type="button" class="kb-h" onclick="this.parentElement.classList.toggle(\'fechado\')">' +
+      '<span class="kb-t">' + esc(b.titulo) + '</span><span class="kb-n">' + b.itens.length + '</span><span class="kb-s">▾</span></button>' +
+      '<ul class="kb-l">' + b.itens.map((x, i) => '<li style="--i:' + i + '">' + esc(x) + '</li>').join('') + '</ul></div>';
+  }).join('');
+}
+function alternar(id, rotulo) {
+  const c = document.getElementById(id), abrir = c.style.display === 'none';
+  c.style.display = abrir ? 'block' : 'none';
+  document.getElementById('b-' + id).textContent = abrir ? 'Ocultar' : rotulo;
+}
+let prof = null;
+const id = parseInt(new URLSearchParams(location.search).get('id'), 10);
+function partilharPagina() { partilhar('Conhece os cursos de ' + prof.nome + ' na B Academy:', '/professor-publico.html?id=' + prof.id); }
+function partilharCurso(cid) {
+  const c = prof.cursos.find(x => x.id === cid);
+  partilhar('Curso "' + c.titulo + '" com ' + prof.nome + ' na B Academy:', '/?curso=' + cid);
+}
+(async function () {
+  const el = document.getElementById('corpo');
+  try {
+    const r = await fetch('/api/professores/' + id);
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.erro);
+    prof = d;
+    const cfg = await (await fetch('/api/config/publica')).json();
+    const preco = (c, t) => c['preco_' + t] || cfg['preco_' + t];
+    document.title = d.nome + ' · B Academy';
+    const foto = /^data:image\//.test(d.foto || '') ? '<img class="avatar" src="' + esc(d.foto) + '" alt="">'
+      : '<div class="avatar">' + esc(d.nome.charAt(0).toUpperCase()) + '</div>';
+    el.innerHTML = '<div class="caixa"><div class="topo">' + foto + '<div><h1>' + esc(d.nome) + '</h1><div class="mut">' + esc(d.escola) + '</div></div></div>' +
+      '<div class="acoes">' + (d.descricao ? '<button class="btn sec" id="b-sobre" onclick="alternar(\'sobre\', \'Sobre o professor\')">Sobre o professor</button>' : '') +
+      '<button class="btn" onclick="partilharPagina()">Partilhar esta página</button></div>' +
+      (d.descricao ? '<div id="sobre" style="display:none"><div class="txt" style="margin-top:12px">' + paragrafos(d.descricao) + '</div></div>' : '') + '</div>' +
+      '<h2>Cursos</h2>' +
+      (d.cursos.length ? d.cursos.map(c => '<div class="caixa"><h3>' + esc(c.titulo) + '</h3>' +
+        ['grupo', 'particular'].filter(t => c[t]).map(t => '<div class="mut">' + (t === 'grupo' ? 'Em grupo' : 'Particular') + ' · ' + esc(preco(c, t)) + ' Kz</div>').join('') +
+        '<div id="c' + c.id + '" style="display:none">' + (c.descricao ? '<div class="txt" style="margin-top:10px">' + paragrafos(c.descricao) + '</div>' : '') +
+        ['grupo', 'particular'].filter(t => c[t]).map(t => '<div class="mut" style="margin-top:6px">Horários ' + (t === 'grupo' ? 'em grupo' : 'particulares') + ': ' +
+          (c.horarios.filter(h => h.tipo === t).map(h => esc(h.dia) + ' ' + esc(h.hora)).join(' | ') || 'por definir') + '</div>').join('') + '</div>' +
+        '<div class="acoes"><button class="btn sec" id="b-c' + c.id + '" onclick="alternar(\'c' + c.id + '\', \'Ver descrição e horários\')">Ver descrição e horários</button><a class="btn" href="/?curso=' + c.id + '">Inscrever-me</a><button class="btn sec" onclick="partilharCurso(' + c.id + ')">Partilhar</button></div></div>').join('')
+        : '<p class="mut">Este professor ainda não tem cursos.</p>');
+  } catch (e) { el.innerHTML = '<p class="mut">' + esc(e.message || 'Professor não encontrado.') + '</p>'; }
+})();
+</script>
+</body>
+</html>

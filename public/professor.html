@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.dataset.tema=localStorage.getItem('ba_tema')||'escuro'</script>
+<title>B Academy · Professor</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--txt:#e2e8f0;--mut:#94a3b8;--pri:#facc15;--pri2:#eab308;--err:#f87171;--bd:#334155}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(250,204,21,.18),transparent 70%),radial-gradient(ellipse 60% 40% at 100% 100%,rgba(250,204,21,.08),transparent 70%),var(--bg);background-attachment:fixed;color:var(--txt);min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:rgba(30,41,59,.75);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:10}
+.logo{font-size:20px;font-weight:700;color:var(--pri)}
+.badge{font-size:12px;font-weight:600;color:var(--txt);background:var(--card2);border:1px solid var(--bd);border-radius:20px;padding:3px 10px;margin-left:8px;vertical-align:middle}
+.user{display:flex;align-items:center;gap:10px;font-size:14px}
+.user a{color:var(--mut);font-size:13px;text-decoration:none}
+.user a:hover{color:var(--pri)}
+.btn{background:var(--pri);color:#1a1400;border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--pri2)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sec{background:transparent;color:var(--txt);border:1px solid var(--bd)}
+.btn.sec:hover{background:var(--card2)}
+.btn.peq{padding:6px 12px;font-size:13px}
+.btn.perigo{color:var(--err);border-color:var(--err)}
+.btn.full{width:100%;margin-top:14px}
+main{max-width:860px;margin:0 auto;padding:20px}
+h1{font-size:24px;margin-bottom:4px}
+h2{font-size:18px;margin-bottom:12px}
+.sub{color:var(--mut);margin-bottom:16px;font-size:14px}
+.mut{color:var(--mut);font-size:13px}
+.caixa{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:20px;margin-bottom:16px}
+.auth{max-width:440px;margin:30px auto}
+.abas{display:flex;gap:6px;margin-bottom:14px}
+.aba{flex:1;padding:9px;border:1px solid var(--bd);background:transparent;border-radius:8px;cursor:pointer}
+.aba.on{background:var(--pri);color:#1a1400;border-color:var(--pri);font-weight:600}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tab{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:8px 18px;cursor:pointer;font-size:14px}
+.tab.on{background:var(--pri);color:#1a1400;border-color:var(--pri);font-weight:600}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.campo{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px 12px}
+.campo:focus{outline:none;border-color:var(--pri)}
+textarea.campo{resize:vertical;min-height:80px}
+.checks{display:flex;gap:18px;margin-top:10px;flex-wrap:wrap}
+.checks label{display:flex;align-items:center;gap:8px;margin:0;color:var(--txt);font-size:14px;cursor:pointer}
+.checks input{accent-color:var(--pri);width:16px;height:16px}
+.erro{color:var(--err);font-size:13px;margin-top:10px;min-height:16px}
+.curso{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+.ctopo{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:8px}
+.ctopo h3{font-size:17px;margin-bottom:4px}
+.acoes{display:flex;gap:6px;flex-shrink:0}
+.bloco{border-top:1px solid var(--bd);padding-top:12px;margin-top:12px}
+.bt{font-size:13px;font-weight:600;color:var(--pri);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.hchip{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--bd);border-radius:20px;padding:5px 6px 5px 12px;font-size:13px}
+.hchip button{background:none;border:0;color:var(--mut);cursor:pointer;font-size:16px;line-height:1}
+.hchip button:hover{color:var(--err)}
+.addh{display:flex;gap:8px;flex-wrap:wrap}
+.addh input[type=time]{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;font-size:13px}
+.dias{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.dia{display:inline-flex;margin:0;cursor:pointer}
+.dia input{display:none}
+.dia span{border:1px solid var(--bd);background:var(--bg);color:var(--txt);border-radius:20px;padding:5px 12px;font-size:13px}
+.dia input:checked+span{background:var(--pri);color:#1a1400;border-color:var(--pri);font-weight:600}
+.vazio{color:var(--mut);text-align:center;padding:30px 0}
+.foto-linha{display:flex;align-items:center;gap:16px;margin-bottom:6px}
+.avatar{width:84px;height:84px;border-radius:50%;background:var(--pri);color:#1a1400;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;object-fit:cover;flex-shrink:0}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.overlay.on{display:flex}
+.modal{background:var(--card);border:1px solid var(--bd);border-radius:14px;width:100%;max-width:460px;max-height:92vh;overflow-y:auto;padding:22px;position:relative}
+.fechar{position:absolute;top:10px;right:12px;background:none;border:0;font-size:22px;color:var(--mut);cursor:pointer}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--pri);padding:12px 20px;border-radius:10px;display:none;z-index:99;max-width:90%}
+/* ===== Tema ===== */
+:root{--pri-t:#facc15;--hdr:rgba(30,41,59,.75)}
+[data-tema="claro"]{--bg:#fffbeb;--card:#ffffff;--card2:#fef3c7;--txt:#1e293b;--mut:#64748b;--pri-t:#a16207;--err:#dc2626;--bd:#b4bcc8;--hdr:rgba(255,255,255,.8)}
+header{background:var(--hdr)}
+.logo,.bt,.user a:hover{color:var(--pri-t)}
+.hdr-dir{display:flex;align-items:center;gap:10px}
+.tema{width:38px;height:38px;border-radius:50%;border:1px solid var(--bd);background:var(--card2);cursor:pointer;font-size:16px;line-height:1}
+[data-tema="claro"] :is(.caixa,.curso,.modal){border:2px solid var(--bd);box-shadow:0 12px 26px -14px rgba(15,23,42,.3)}
+[data-tema="claro"] :is(.campo,.tab,.aba,.btn.sec,.tema,.dia span){background:#fff;border:2px solid var(--bd)}
+[data-tema="claro"] :is(.tab.on,.aba.on,.dia input:checked+span){background:var(--pri);border-color:var(--pri2)}
+[data-tema="claro"] .btn.perigo{border-color:var(--err)}
+:root{color-scheme:dark}
+[data-tema="claro"]{color-scheme:light}
+input,textarea,select{color:var(--txt)}
+.kb{border:1px solid rgba(250,204,21,.22);border-left:3px solid var(--pri);border-radius:12px;background:linear-gradient(135deg,rgba(250,204,21,.07),transparent 70%);margin:12px 0;overflow:hidden}
+.kb-h{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;padding:11px 14px;cursor:pointer;text-align:left}
+.kb-t{flex:1;font-size:13px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--pri-t)}
+.kb-n{font-size:11px;font-weight:700;min-width:22px;text-align:center;padding:2px 7px;border-radius:20px;background:var(--pri);color:#1a1400}
+.kb-s{color:var(--mut);transition:transform .25s}
+.kb.fechado .kb-s{transform:rotate(-90deg)}
+.kb.fechado .kb-l{display:none}
+.kb-h:hover .kb-t{text-shadow:0 0 12px var(--glow)}
+.kb-l{list-style:none;padding:2px 14px 12px}
+.kb-l li{position:relative;padding:7px 10px 7px 26px;font-size:14px;line-height:1.5;border-radius:8px;opacity:0;animation:entra .35s ease forwards;animation-delay:calc(var(--i) * 70ms);transition:background .15s,transform .15s}
+.kb-l li::before{content:"";position:absolute;left:8px;top:14px;width:7px;height:7px;background:var(--pri);transform:rotate(45deg);box-shadow:0 0 8px var(--glow)}
+.kb-l li:hover{background:rgba(250,204,21,.12);transform:translateX(4px)}
+@keyframes entra{from{opacity:0;translate:-8px 0}to{opacity:1;translate:0 0}}
+[data-tema="claro"] .kb{background:#fffdf0;border:2px solid var(--bd);border-left:5px solid var(--pri2)}
+[data-tema="claro"] .kb-l li:hover{background:#fef3c7}
+.txt p{font-size:14px;line-height:1.6;margin-bottom:8px}
+.prev{margin-top:10px}
+.prev-t{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--pri-t);margin-bottom:6px}
+.stats{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.stat{flex:1;min-width:110px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:22px;color:var(--pri-t)}
+.stat span{font-size:12px;color:var(--mut)}
+[data-tema="claro"] .stat{border:2px solid var(--bd)}
+header{flex-wrap:wrap}
+.hdr-dir{flex-wrap:wrap;justify-content:flex-end}
+.ctopo h3{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">B Academy<span class="badge">Professor</span></div>
+  <div class="hdr-dir"><a href="/biblioteca.html?como=professor" style="color:var(--txt);font-size:14px;font-weight:600;text-decoration:none">Biblioteca</a><a href="/publicacoes.html?como=professor" style="color:var(--txt);font-size:14px;font-weight:600;text-decoration:none">Publicações</a><button class="tema" id="btnTema" onclick="trocarTema()" title="Trocar tema">☀</button><div class="user" id="zonaUser"></div></div>
+</header>
+
+<main>
+
+  <!-- Entrar / Criar conta -->
+  <section id="vAuth">
+    <div class="caixa auth">
+      <h2 id="authTitulo">Área do professor</h2>
+      <div class="abas">
+        <button class="aba on" id="abaLogin" onclick="abaAuth('login')">Entrar</button>
+        <button class="aba" id="abaRegisto" onclick="abaAuth('registo')">Criar conta</button>
+      </div>
+
+      <form id="formLogin" onsubmit="enviarLogin(event)">
+        <label>Número</label>
+        <input class="campo" id="lNumero" inputmode="tel" placeholder="9XXXXXXXX" required>
+        <label>Palavra-passe</label>
+        <input class="campo" id="lSenha" type="password" required>
+        <div class="erro" id="lErro"></div>
+        <button class="btn full" type="submit">Entrar</button>
+      </form>
+
+      <form id="formRegisto" onsubmit="enviarRegisto(event)" style="display:none">
+        <label>Código pessoal (recebido por WhatsApp)</label>
+        <input class="campo" id="rCodigo" required>
+        <label>Nome completo</label>
+        <input class="campo" id="rNome" required>
+        <label>Número (WhatsApp)</label>
+        <input class="campo" id="rNumero" inputmode="tel" placeholder="9XXXXXXXX" required>
+        <label>Palavra-passe</label>
+        <input class="campo" id="rSenha" type="password" minlength="4" required>
+        <label>Escola ou universidade onde lecciona</label>
+        <input class="campo" id="rEscola" required>
+        <label>Sobre ti (opcional)</label>
+        <textarea class="campo" id="rDesc"></textarea>
+        <div class="erro" id="rErro"></div>
+        <button class="btn full" type="submit">Criar conta</button>
+        <p class="mut" style="margin-top:12px">Ainda não tens código? <a href="/sobre.html#professor" style="color:var(--pri-t)">Candidata-te a professor</a>.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Painel -->
+  <section id="vPainel" style="display:none">
+    <div class="tabs">
+      <button class="tab on" data-t="cursos" onclick="irTab('cursos')">Meus cursos</button>
+      <button class="tab" data-t="alunos" onclick="irTab('alunos')">Meus estudantes</button>
+      <button class="tab" data-t="perfil" onclick="irTab('perfil')">Perfil</button>
+    </div>
+
+    <div id="tCursos">
+      <div class="caixa">
+        <h2>Novo curso</h2>
+        <form onsubmit="criarCurso(event)">
+          <label>Título</label>
+          <input class="campo" id="cTitulo" placeholder="Ex: Matemática 12ª classe" required>
+          <label>Descrição (opcional)</label>
+          <textarea class="campo" id="cDesc"></textarea>
+          <div class="prev" id="cPrev"></div>
+          <div class="checks">
+            <label><input type="checkbox" id="cGrupo" checked> Aulas em grupo</label>
+            <label><input type="checkbox" id="cPart" checked> Aulas particulares</label>
+          </div>
+          <div class="erro" id="cErro"></div>
+          <button class="btn" type="submit" style="margin-top:6px">Criar curso</button>
+        </form>
+      </div>
+      <button class="btn full" style="margin:0 0 14px" onclick="partilharPagina()">Partilhar a minha página</button>
+      <div class="stats" id="stats"></div>
+      <div id="listaCursos"></div>
+    </div>
+
+    <div id="tAlunos" style="display:none">
+      <div id="listaAlunos"></div>
+    </div>
+
+    <div id="tPerfil" style="display:none">
+      <div class="caixa">
+        <h2>O meu perfil</h2>
+        <p class="sub">Os estudantes vêem a tua foto, nome, escola e descrição em cada curso.</p>
+        <form onsubmit="guardarPerfil(event)">
+          <div class="foto-linha">
+            <div id="fotoPrev"></div>
+            <div>
+              <input type="file" id="pFoto" accept="image/*" style="display:none" onchange="escolherFoto(event)">
+              <button type="button" class="btn sec peq" onclick="document.getElementById('pFoto').click()">Escolher foto</button>
+              <button type="button" class="btn sec peq" onclick="tirarFoto()">Remover</button>
+            </div>
+          </div>
+          <label>Nome</label>
+          <input class="campo" id="pNome" required>
+          <label>Número</label>
+          <input class="campo" id="pNumero" disabled>
+          <label>Escola ou universidade onde lecciona</label>
+          <input class="campo" id="pEscola" required>
+          <label>Sobre ti</label>
+          <textarea class="campo" id="pDesc"></textarea>
+          <div class="prev" id="pPrev"></div>
+          <div class="erro" id="pErro"></div>
+          <button class="btn" type="submit" style="margin-top:6px">Guardar perfil</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal editar curso -->
+<div class="overlay" id="ovEditar">
+  <div class="modal">
+    <button class="fechar" onclick="fechar('ovEditar')">&times;</button>
+    <h2>Editar curso</h2>
+    <form onsubmit="guardarCurso(event)">
+      <label>Título</label>
+      <input class="campo" id="eTitulo" required>
+      <label>Descrição</label>
+      <textarea class="campo" id="eDesc"></textarea>
+      <div class="prev" id="ePrev"></div>
+      <div class="checks">
+        <label><input type="checkbox" id="eGrupo"> Aulas em grupo</label>
+        <label><input type="checkbox" id="ePart"> Aulas particulares</label>
+      </div>
+      <p class="mut" style="margin-top:10px">Se desmarcares um tipo de aula, os horários desse tipo são apagados.</p>
+      <div class="erro" id="eErro"></div>
+      <button class="btn full" type="submit">Guardar</button>
+    </form>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="/partilhar.js"></script>
+
+<script>
+const DIAS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+const estado = {
+  token: localStorage.getItem('ba_prof_token') || '',
+  prof: null,
+  cursos: [],
+  foto: '',
+  editarId: null,
+  abertos: new Set()
+};
+
+const $ = id => document.getElementById(id);
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+async function api(url, opcoes = {}) {
+  const h = { 'Content-Type': 'application/json' };
+  if (estado.token) h['Authorization'] = 'Bearer ' + estado.token;
+  const r = await fetch(url, { ...opcoes, headers: h, body: opcoes.body ? JSON.stringify(opcoes.body) : undefined });
+  let d = {};
+  try { d = await r.json(); } catch {}
+  if (!r.ok) throw new Error(d.erro || 'Erro de ligação.');
+  return d;
+}
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.style.display = 'none', 3000);
+}
+function abrir(id) { $(id).classList.add('on'); }
+function fechar(id) { $(id).classList.remove('on'); }
+document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('on'); }));
+
+/* ---------- Sessão ---------- */
+function abaAuth(aba) {
+  const reg = aba === 'registo';
+  $('formRegisto').style.display = reg ? 'block' : 'none';
+  $('formLogin').style.display = reg ? 'none' : 'block';
+  $('abaRegisto').classList.toggle('on', reg);
+  $('abaLogin').classList.toggle('on', !reg);
+}
+function entrar(token, prof) {
+  estado.token = token;
+  estado.prof = prof;
+  localStorage.setItem('ba_prof_token', token);
+  mostrarPainel();
+}
+function sair() {
+  estado.token = '';
+  estado.prof = null;
+  estado.cursos = [];
+  localStorage.removeItem('ba_prof_token');
+  $('vPainel').style.display = 'none';
+  $('vAuth').style.display = 'block';
+  $('zonaUser').innerHTML = '<a href="/">Ver site dos estudantes</a>';
+}
+async function enviarLogin(e) {
+  e.preventDefault();
+  $('lErro').textContent = '';
+  try {
+    const r = await api('/api/professor/login', { method: 'POST', body: { numero: $('lNumero').value, senha: $('lSenha').value } });
+    e.target.reset();
+    entrar(r.token, r.professor);
+  } catch (err) { $('lErro').textContent = err.message; }
+}
+async function enviarRegisto(e) {
+  e.preventDefault();
+  $('rErro').textContent = '';
+  try {
+    const r = await api('/api/professor/registo', {
+      method: 'POST',
+      body: {
+        codigo: $('rCodigo').value, nome: $('rNome').value, numero: $('rNumero').value,
+        senha: $('rSenha').value, escola: $('rEscola').value, descricao: $('rDesc').value
+      }
+    });
+    e.target.reset();
+    entrar(r.token, r.professor);
+  } catch (err) { $('rErro').textContent = err.message; }
+}
+
+/* ---------- Painel ---------- */
+async function mostrarPainel() {
+  $('vAuth').style.display = 'none';
+  $('vPainel').style.display = 'block';
+  $('zonaUser').innerHTML = '<a href="/">Ver site dos estudantes</a><span>' + esc(estado.prof.nome.split(' ')[0]) +
+    '</span><button class="btn sec peq" onclick="sair()">Sair</button>';
+  preencherPerfil();
+  irTab('cursos');
+  await carregarCursos();
+}
+function analisar(texto) {
+  const out = [];
+  let aberto = null;
+  String(texto || '').split(/\r?\n/).forEach(bruto => {
+    const l = bruto.trim();
+    if (!l) { aberto = null; return; }
+    const m = l.match(/^([^:]{1,40}):(?![\d\/])\s*(.*)$/);
+    if (m) {
+      const titulo = m[1].trim();
+      const resto = m[2].trim();
+      if (resto) {
+        const sep = resto.includes(';') ? ';' : ',';
+        out.push({ tipo: 'bloco', titulo, itens: resto.split(sep).map(x => x.trim()).filter(Boolean) });
+        aberto = null;
+      } else {
+        aberto = { tipo: 'bloco', titulo, itens: [] };
+        out.push(aberto);
+      }
+      return;
+    }
+    if (aberto) { aberto.itens.push(l.replace(/^[-•*–]\s*/, '')); return; }
+    out.push({ tipo: 'p', texto: l });
+  });
+  return out.map(b => (b.tipo === 'bloco' && !b.itens.length) ? { tipo: 'p', texto: b.titulo + ':' } : b);
+}
+function paragrafos(texto) {
+  return analisar(texto).map(b => {
+    if (b.tipo === 'p') return '<p>' + esc(b.texto) + '</p>';
+    return '<div class="kb"><button type="button" class="kb-h" onclick="this.parentElement.classList.toggle(\'fechado\')">' +
+      '<span class="kb-t">' + esc(b.titulo) + '</span><span class="kb-n">' + b.itens.length + '</span><span class="kb-s">▾</span></button>' +
+      '<ul class="kb-l">' + b.itens.map((x, i) => '<li style="--i:' + i + '">' + esc(x) + '</li>').join('') + '</ul></div>';
+  }).join('');
+}
+function prever(idArea, idPrev) {
+  const t = $(idArea).value.trim();
+  $(idPrev).innerHTML = t ? '<div class="prev-t">Como os estudantes vão ver</div><div class="txt">' + paragrafos(t) + '</div>' : '';
+}
+[['cDesc', 'cPrev'], ['eDesc', 'ePrev'], ['pDesc', 'pPrev']].forEach(([a, p]) => $(a).addEventListener('input', () => prever(a, p)));
+
+/* ---------- Tema ---------- */
+function aplicarTema(t) {
+  document.documentElement.dataset.tema = t;
+  localStorage.setItem('ba_tema', t);
+  $('btnTema').textContent = t === 'claro' ? '☾' : '☀';
+}
+function trocarTema() { aplicarTema(document.documentElement.dataset.tema === 'claro' ? 'escuro' : 'claro'); }
+aplicarTema(document.documentElement.dataset.tema || 'escuro');
+
+const DICA = 'Escreve em linhas separadas.\nPara criar um bloco de pontos usa dois pontos:\nInclui: exercícios, vídeos, apoio por WhatsApp\nRequisitos: caderno; calculadora';
+['cDesc', 'eDesc', 'pDesc', 'rDesc'].forEach(id => $(id).placeholder = DICA);
+
+/* ---------- Sessão ---------- */
+
+/* ---------- Abas ---------- */
+function irTab(t) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('tCursos').style.display = t === 'cursos' ? 'block' : 'none';
+  $('tAlunos').style.display = t === 'alunos' ? 'block' : 'none';
+  $('tPerfil').style.display = t === 'perfil' ? 'block' : 'none';
+  if (t === 'alunos') carregarAlunos();
+}
+
+/* ---------- Alunos ---------- */
+async function carregarAlunos() {
+  const el = $('listaAlunos');
+  el.innerHTML = '<div class="vazio">A carregar...</div>';
+  try {
+    const lista = await api('/api/professor/alunos');
+    if (!lista.length) { el.innerHTML = '<div class="vazio">Ainda não tens estudantes com inscrição activa.</div>'; return; }
+    const total = new Set(lista.map(a => a.numero)).size;
+    el.innerHTML = '<p class="sub">Estudantes: ' + total + ' · Inscrições activas: ' + lista.length + '</p>' +
+      lista.map(a => '<div class="curso">' +
+        '<div class="ctopo"><div style="display:flex;gap:10px;align-items:center">' +
+        (/^data:image\//.test(a.foto || '') ? '<img src="' + esc(a.foto) + '" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover">' : '') +
+        '<h3>' + esc(a.nome) + '</h3></div>' +
+        '<a class="btn peq" style="text-decoration:none" href="https://wa.me/244' + esc(a.numero) + '" target="_blank" rel="noopener">WhatsApp</a></div>' +
+        '<p class="mut">' + esc(a.numero) + ' · ' + esc(a.instituicao) + ' · ' + esc(a.ano) + '<br>' +
+        esc(a.curso_titulo) + ' · ' + (a.tipo === 'grupo' ? 'Em grupo' : 'Particular') + ' · ' +
+        (a.dia ? esc(a.dia) + ' · ' + esc(a.hora) : 'horário removido') + '</p></div>').join('');
+  } catch (err) { el.innerHTML = '<div class="vazio">' + esc(err.message) + '</div>'; }
+}
+
+/* ---------- Perfil ---------- */
+function desenharFoto() {
+  const f = estado.foto || '';
+  $('fotoPrev').innerHTML = /^data:image\//.test(f)
+    ? '<img class="avatar" src="' + esc(f) + '" alt="">'
+    : '<div class="avatar">' + esc((estado.prof.nome || '?').charAt(0).toUpperCase()) + '</div>';
+}
+function preencherPerfil() {
+  const p = estado.prof;
+  estado.foto = p.foto || '';
+  $('pNome').value = p.nome || '';
+  $('pNumero').value = p.numero || '';
+  $('pEscola').value = p.escola || '';
+  $('pDesc').value = p.descricao || '';
+  prever('pDesc', 'pPrev');
+  desenharFoto();
+}
+function lerFoto(ficheiro) {
+  return new Promise((ok, ko) => {
+    const r = new FileReader();
+    r.onerror = () => ko(new Error('Não foi possível ler a imagem.'));
+    r.onload = () => {
+      const img = new Image();
+      img.onerror = () => ko(new Error('Imagem inválida.'));
+      img.onload = () => {
+        const s = 240, cv = document.createElement('canvas');
+        cv.width = s; cv.height = s;
+        const m = Math.min(img.width, img.height);
+        cv.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s);
+        ok(cv.toDataURL('image/jpeg', 0.8));
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(ficheiro);
+  });
+}
+async function escolherFoto(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  try { estado.foto = await lerFoto(f); desenharFoto(); }
+  catch (err) { toast(err.message); }
+  e.target.value = '';
+}
+function tirarFoto() { estado.foto = ''; desenharFoto(); }
+async function guardarPerfil(e) {
+  e.preventDefault();
+  $('pErro').textContent = '';
+  try {
+    const r = await api('/api/professor/perfil', {
+      method: 'PUT',
+      body: { nome: $('pNome').value, escola: $('pEscola').value, descricao: $('pDesc').value, foto: estado.foto }
+    });
+    estado.prof = r;
+    mostrarPainel();
+    irTab('perfil');
+    toast('Perfil guardado.');
+  } catch (err) { $('pErro').textContent = err.message; }
+}
+
+/* ---------- Cursos ---------- */
+async function carregarCursos() {
+  try { estado.cursos = await api('/api/professor/cursos'); }
+  catch (err) { toast(err.message); }
+  desenharCursos();
+  desenharStats();
+}
+function desenharCursos() {
+  const el = $('listaCursos');
+  if (!estado.cursos.length) {
+    el.innerHTML = '<div class="vazio">Ainda não tens cursos. Cria o primeiro acima.</div>';
+    return;
+  }
+  el.innerHTML = estado.cursos.map(c => {
+    const blocos = ['grupo', 'particular'].filter(t => c[t]).map(t => {
+      const hs = c.horarios.filter(h => h.tipo === t);
+      return `
+      <div class="bloco">
+        <div class="bt">${t === 'grupo' ? 'Aulas em grupo' : 'Aulas particulares'}</div>
+        <div class="chips">${hs.length
+          ? hs.map(h => `<span class="hchip">${esc(h.dia)} · ${esc(h.hora)}<button title="Remover" onclick="apagarHorario(${h.id})">&times;</button></span>`).join('')
+          : '<span class="mut">Sem horários definidos.</span>'}</div>
+        <div class="addh">
+          <div class="dias">${DIAS.map(d => `<label class="dia"><input type="checkbox" value="${d}" data-g="${c.id}-${t}"><span>${d.slice(0, 3)}</span></label>`).join('')}</div>
+          <input type="time" id="h-${c.id}-${t}" value="15:00">
+          <button class="btn peq" onclick="addHorario(${c.id},'${t}')">Adicionar horário</button>
+        </div>
+      </div>`;
+    }).join('');
+    return `
+    <div class="curso">
+      <div class="ctopo">
+        <div><h3>${esc(c.titulo)}</h3></div>
+        <div class="acoes">
+          <button class="btn peq" onclick="partilharCurso(${c.id})">Partilhar</button>
+          <button class="btn sec peq" onclick="editarCurso(${c.id})">Editar</button>
+          <button class="btn sec peq perigo" onclick="apagarCurso(${c.id})">Apagar</button>
+        </div>
+      </div>
+      <button class="btn sec peq" id="bd-${c.id}" onclick="verDetalhes(${c.id})">${estado.abertos.has(c.id) ? 'Ocultar detalhes' : 'Ver descrição e horários'}</button>
+      <div id="det-${c.id}" style="display:${estado.abertos.has(c.id) ? 'block' : 'none'}">
+        ${c.descricao ? '<div class="txt" style="margin-top:12px">' + paragrafos(c.descricao) + '</div>' : ''}
+        ${blocos}
+      </div>
+    </div>`;
+  }).join('');
+}
+async function desenharStats() {
+  let n = 0, i = 0;
+  try { const l = await api('/api/professor/alunos'); n = new Set(l.map(a => a.numero)).size; i = l.length; } catch {}
+  const c = estado.cursos;
+  const h = c.reduce((t, x) => t + x.horarios.length, 0);
+  $('stats').innerHTML = [[c.length, 'Cursos'], [h, 'Horários'], [n, 'Estudantes'], [i, 'Inscrições activas']]
+    .map(([v, t]) => '<div class="stat"><b>' + v + '</b><span>' + t + '</span></div>').join('');
+}
+function verDetalhes(id) {
+  const caixa = $('det-' + id), abrir = caixa.style.display === 'none';
+  caixa.style.display = abrir ? 'block' : 'none';
+  $('bd-' + id).textContent = abrir ? 'Ocultar detalhes' : 'Ver descrição e horários';
+  abrir ? estado.abertos.add(id) : estado.abertos.delete(id);
+}
+async function criarCurso(e) {
+  e.preventDefault();
+  $('cErro').textContent = '';
+  try {
+    await api('/api/professor/cursos', {
+      method: 'POST',
+      body: { titulo: $('cTitulo').value, descricao: $('cDesc').value, grupo: $('cGrupo').checked, particular: $('cPart').checked }
+    });
+    e.target.reset();
+    $('cPrev').innerHTML = '';
+    $('cGrupo').checked = true;
+    $('cPart').checked = true;
+    await carregarCursos();
+    toast('Curso criado. Adiciona agora os horários.');
+  } catch (err) { $('cErro').textContent = err.message; }
+}
+function editarCurso(id) {
+  const c = estado.cursos.find(x => x.id === id);
+  if (!c) return;
+  estado.editarId = id;
+  $('eTitulo').value = c.titulo;
+  $('eDesc').value = c.descricao || '';
+  prever('eDesc', 'ePrev');
+  $('eGrupo').checked = c.grupo;
+  $('ePart').checked = c.particular;
+  $('eErro').textContent = '';
+  abrir('ovEditar');
+}
+async function guardarCurso(e) {
+  e.preventDefault();
+  $('eErro').textContent = '';
+  try {
+    await api('/api/professor/cursos/' + estado.editarId, {
+      method: 'PUT',
+      body: { titulo: $('eTitulo').value, descricao: $('eDesc').value, grupo: $('eGrupo').checked, particular: $('ePart').checked }
+    });
+    fechar('ovEditar');
+    await carregarCursos();
+    toast('Curso actualizado.');
+  } catch (err) { $('eErro').textContent = err.message; }
+}
+async function apagarCurso(id) {
+  if (!confirm('Apagar este curso e os seus horários? Esta acção não pode ser desfeita.')) return;
+  try {
+    await api('/api/professor/cursos/' + id, { method: 'DELETE' });
+    await carregarCursos();
+    toast('Curso apagado.');
+  } catch (err) { toast(err.message); }
+}
+async function addHorario(cursoId, tipo) {
+  const dias = [...document.querySelectorAll('input[data-g="' + cursoId + '-' + tipo + '"]:checked')].map(x => x.value);
+  if (!dias.length) return toast('Escolhe pelo menos um dia.');
+  const hora = $('h-' + cursoId + '-' + tipo).value;
+  try {
+    await api('/api/professor/cursos/' + cursoId + '/horarios', { method: 'POST', body: { tipo, dias, hora } });
+    await carregarCursos();
+  } catch (err) { toast(err.message); }
+}
+async function apagarHorario(id) {
+  try {
+    await api('/api/professor/horarios/' + id, { method: 'DELETE' });
+    await carregarCursos();
+  } catch (err) { toast(err.message); }
+}
+
+/* ---------- Partilha ---------- */
+function partilharPagina() {
+  partilhar('Conhece os meus cursos na B Academy:', '/professor-publico.html?id=' + estado.prof.id);
+}
+function partilharCurso(id) {
+  const c = estado.cursos.find(x => x.id === id);
+  partilhar('Inscreve-te no meu curso "' + c.titulo + '" na B Academy:', '/?curso=' + id);
+}
+
+/* ---------- Arranque ---------- */
+(async function iniciar() {
+  $('zonaUser').innerHTML = '<a href="/">Ver site dos estudantes</a>';
+  if (!estado.token) return;
+  try {
+    estado.prof = await api('/api/professor/perfil');
+    mostrarPainel();
+  } catch {
+    estado.token = '';
+    localStorage.removeItem('ba_prof_token');
+  }
+})();
+</script>
+</body>
+</html>

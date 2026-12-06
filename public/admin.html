@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.dataset.tema=localStorage.getItem('ba_tema')||'escuro'</script>
+<title>B Academy · Admin</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--txt:#e2e8f0;--mut:#94a3b8;--pri:#facc15;--pri2:#eab308;--err:#f87171;--bd:#334155;--pri-t:#facc15;--hdr:rgba(30,41,59,.75)}
+[data-tema="claro"]{--bg:#fffbeb;--card:#ffffff;--card2:#fef3c7;--txt:#1e293b;--mut:#64748b;--pri-t:#a16207;--err:#dc2626;--bd:#b4bcc8;--hdr:rgba(255,255,255,.8)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(250,204,21,.18),transparent 70%),var(--bg);background-attachment:fixed;color:var(--txt);min-height:100vh}
+button,input{font:inherit;color:inherit}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:var(--hdr);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:10}
+.logo{font-size:20px;font-weight:700;color:var(--pri-t)}
+.badge{font-size:12px;font-weight:600;color:var(--txt);background:var(--card2);border:1px solid var(--bd);border-radius:20px;padding:3px 10px;margin-left:8px;vertical-align:middle}
+.user{display:flex;align-items:center;gap:10px;font-size:14px}
+.user a{color:var(--mut);font-size:13px;text-decoration:none}
+.user a:hover{color:var(--pri-t)}
+.tema{width:38px;height:38px;border-radius:50%;border:1px solid var(--bd);background:var(--card2);cursor:pointer;font-size:16px;line-height:1}
+.btn{background:var(--pri);color:#1a1400;border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--pri2)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sec{background:transparent;color:var(--txt);border:1px solid var(--bd)}
+.btn.sec:hover{background:var(--card2)}
+.btn.peq{padding:6px 12px;font-size:13px}
+.btn.perigo{color:var(--err);border-color:var(--err)}
+.btn.full{width:100%;margin-top:14px}
+main{max-width:860px;margin:0 auto;padding:20px}
+h1{font-size:24px;margin-bottom:4px}
+h2{font-size:18px;margin-bottom:12px}
+.sub{color:var(--mut);margin-bottom:16px;font-size:14px}
+.caixa{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:20px;margin-bottom:16px}
+.auth{max-width:420px;margin:30px auto}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.campo{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px 12px}
+.campo:focus{outline:none;border-color:var(--pri)}
+.erro{color:var(--err);font-size:13px;margin-top:10px;min-height:16px}
+.barra{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.barra input{flex:1;min-width:200px;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px 12px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tab{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:8px 16px;cursor:pointer;font-size:14px}
+.tab.on{background:var(--pri);color:#1a1400;border-color:var(--pri);font-weight:600}
+.insc{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+.itopo{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:8px}
+.itopo h3{font-size:17px}
+.meta{font-size:13px;color:var(--mut);line-height:1.7}
+.meta b{color:var(--txt);font-weight:600}
+.meta a{color:var(--pri-t);font-weight:600}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)}
+.badge-e{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:3px 10px;border-radius:20px;flex-shrink:0}
+.badge-e.pendente{background:#fef3c7;color:#92400e}
+.badge-e.activa{background:#dcfce7;color:#166534}
+.badge-e.rejeitada{background:#fee2e2;color:#991b1b}
+.vazio{color:var(--mut);text-align:center;padding:30px 0}
+[data-tema="claro"] :is(.caixa,.insc){border:2px solid var(--bd);box-shadow:0 12px 26px -14px rgba(15,23,42,.3)}
+[data-tema="claro"] :is(.campo,.barra input,.tab,.btn.sec,.tema){background:#fff;border:2px solid var(--bd)}
+[data-tema="claro"] .tab.on{background:var(--pri);border-color:var(--pri2)}
+[data-tema="claro"] .btn.perigo{border-color:var(--err)}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--pri);padding:12px 20px;border-radius:10px;display:none;z-index:99;max-width:90%}
+:root{color-scheme:dark}
+[data-tema="claro"]{color-scheme:light}
+input,textarea,select{color:var(--txt)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">B Academy<span class="badge">Admin</span></div>
+  <div class="user"><a href="/biblioteca.html?como=admin" style="color:var(--txt);font-size:14px;font-weight:600;text-decoration:none">Biblioteca</a><a href="/publicacoes.html?como=admin" style="color:var(--txt);font-size:14px;font-weight:600;text-decoration:none">Publicações</a><button class="tema" id="btnTema" onclick="trocarTema()" title="Trocar tema">☀</button><div class="user" id="zonaUser"></div></div>
+</header>
+
+<main>
+  <section id="vAuth">
+    <div class="caixa auth">
+      <h2>Área do administrador</h2>
+      <form onsubmit="enviarLogin(event)">
+        <label>Palavra-passe de admin</label>
+        <input class="campo" id="lSenha" type="password" required>
+        <div class="erro" id="lErro"></div>
+        <button class="btn full" type="submit">Entrar</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="vPainel" style="display:none">
+    <div class="tabs">
+      <button class="tab on" id="sInsc" onclick="irSec('insc')">Inscrições</button>
+      <button class="tab" id="sContas" onclick="irSec('contas')">Contas</button>
+      <button class="tab" id="sDef" onclick="irSec('def')">Definições</button>
+      <button class="tab" id="sTest" onclick="irSec('test')">Testemunhos</button>
+      <button class="tab" id="sCod" onclick="irSec('cod')">Códigos</button>
+    </div>
+
+    <div id="secInsc">
+    <h1>Inscrições</h1>
+    <p class="sub">Confirma o comprovativo no WhatsApp antes de activar.</p>
+    <div class="tabs" id="filtros"></div>
+    <div class="barra">
+      <input id="pesquisa" placeholder="Pesquisar por nº, aluno, número, curso ou professor..." oninput="desenhar()">
+      <button class="btn sec" onclick="carregar()">Actualizar</button>
+    </div>
+    <div id="lista"></div>
+    </div>
+
+    <div id="secContas" style="display:none">
+      <h1>Contas</h1>
+      <p class="sub">Professores e alunos registados.</p>
+      <div class="tabs" id="filtrosContas"></div>
+      <div class="barra">
+        <input id="pesquisaContas" placeholder="Pesquisar por nome, número ou escola..." oninput="desenharContas()">
+        <button class="btn sec" onclick="carregarContas()">Actualizar</button>
+      </div>
+      <div id="listaContas"></div>
+    </div>
+
+    <div id="secCod" style="display:none">
+      <h1>Códigos de professor</h1>
+      <p class="sub">Valida o candidato no WhatsApp, gera um código só para ele e envia-lho. Cada código funciona uma vez.</p>
+      <div class="caixa">
+        <form onsubmit="gerarCodigo(event)">
+          <label>Nome do candidato</label>
+          <input class="campo" id="cNota" required>
+          <label>WhatsApp do candidato (opcional, para enviar o código)</label>
+          <input class="campo" id="cNum" inputmode="tel" placeholder="9XXXXXXXX">
+          <button class="btn full" type="submit">Gerar código</button>
+        </form>
+        <div id="novoCod"></div>
+      </div>
+      <div id="listaCod"></div>
+    </div>
+
+    <div id="secTest" style="display:none">
+      <h1>Testemunhos</h1>
+      <p class="sub">Só os aprovados aparecem no site.</p>
+      <div id="listaTest"></div>
+    </div>
+
+    <div id="secDef" style="display:none">
+      <h1>Definições</h1>
+      <p class="sub">Os preços novos valem apenas para as próximas inscrições.</p>
+      <div class="caixa">
+        <h2>Gerais</h2>
+        <form onsubmit="guardarDef(event)">
+          <label>Preço base em grupo (Kz)</label>
+          <input class="campo" id="dGrupo" type="number" min="1" step="1" required>
+          <label>Preço base particular (Kz)</label>
+          <input class="campo" id="dPart" type="number" min="1" step="1" required>
+          <label>WhatsApp que recebe os comprovativos</label>
+          <input class="campo" id="dWhats" inputmode="tel" placeholder="9XXXXXXXX" required>
+          <div class="erro" id="dErro"></div>
+          <button class="btn full" type="submit">Guardar</button>
+        </form>
+      </div>
+      <h2>Preços por curso</h2>
+      <p class="sub">Deixa o campo vazio para o curso usar o preço base.</p>
+      <div id="listaPrecos"></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+const ROTULO = { pendente: 'Pendente', activa: 'Activa', rejeitada: 'Rejeitada' };
+const estado = {
+  token: localStorage.getItem('ba_admin_token') || '',
+  inscricoes: [],
+  filtro: 'pendente',
+  contas: { professores: [], alunos: [] },
+  tipoConta: 'professores'
+};
+
+const $ = id => document.getElementById(id);
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+async function api(url, opcoes = {}) {
+  const h = { 'Content-Type': 'application/json' };
+  if (estado.token) h['Authorization'] = 'Bearer ' + estado.token;
+  const r = await fetch(url, { ...opcoes, headers: h, body: opcoes.body ? JSON.stringify(opcoes.body) : undefined });
+  let d = {};
+  try { d = await r.json(); } catch {}
+  if (!r.ok) {
+    if (r.status === 401 && url !== '/api/admin/login') sair();
+    throw new Error(d.erro || 'Erro de ligação.');
+  }
+  return d;
+}
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.style.display = 'none', 3500);
+}
+
+/* ---------- Tema ---------- */
+function aplicarTema(t) {
+  document.documentElement.dataset.tema = t;
+  localStorage.setItem('ba_tema', t);
+  $('btnTema').textContent = t === 'claro' ? '☾' : '☀';
+}
+function trocarTema() { aplicarTema(document.documentElement.dataset.tema === 'claro' ? 'escuro' : 'claro'); }
+aplicarTema(document.documentElement.dataset.tema || 'escuro');
+
+/* ---------- Sessão ---------- */
+async function enviarLogin(e) {
+  e.preventDefault();
+  $('lErro').textContent = '';
+  try {
+    const r = await api('/api/admin/login', { method: 'POST', body: { senha: $('lSenha').value } });
+    estado.token = r.token;
+    localStorage.setItem('ba_admin_token', r.token);
+    e.target.reset();
+    mostrarPainel();
+  } catch (err) { $('lErro').textContent = err.message; }
+}
+function sair() {
+  estado.token = '';
+  estado.inscricoes = [];
+  estado.contas = { professores: [], alunos: [] };
+  localStorage.removeItem('ba_admin_token');
+  $('vPainel').style.display = 'none';
+  $('vAuth').style.display = 'block';
+  $('zonaUser').innerHTML = '<a href="/">Ver site</a>';
+}
+function mostrarPainel() {
+  $('vAuth').style.display = 'none';
+  $('vPainel').style.display = 'block';
+  $('zonaUser').innerHTML = '<a href="/">Ver site</a><button class="btn sec peq" onclick="sair()">Sair</button>';
+  irSec('insc');
+}
+
+/* ---------- Inscrições ---------- */
+async function carregar() {
+  try {
+    estado.inscricoes = await api('/api/admin/inscricoes');
+    desenhar();
+  } catch (err) { toast(err.message); }
+}
+function filtrar(f) { estado.filtro = f; desenhar(); }
+function desenhar() {
+  const todas = estado.inscricoes;
+  $('filtros').innerHTML = [['pendente', 'Pendentes'], ['activa', 'Activas'], ['rejeitada', 'Rejeitadas'], ['todas', 'Todas']]
+    .map(([f, nome]) => {
+      const n = f === 'todas' ? todas.length : todas.filter(i => i.estado === f).length;
+      return '<button class="tab ' + (estado.filtro === f ? 'on' : '') + '" onclick="filtrar(\'' + f + '\')">' + nome + ' (' + n + ')</button>';
+    }).join('');
+
+  const q = $('pesquisa').value.toLowerCase().trim();
+  const lista = todas.filter(i => {
+    if (estado.filtro !== 'todas' && i.estado !== estado.filtro) return false;
+    if (!q) return true;
+    return [i.id, i.aluno, i.aluno_numero, i.curso_titulo, i.professor].join(' ').toLowerCase().includes(q);
+  });
+
+  $('lista').innerHTML = lista.length ? lista.map(cartao).join('') : '<div class="vazio">Nenhuma inscrição aqui.</div>';
+}
+function cartao(i) {
+  const botoes =
+    (i.estado !== 'activa' ? '<button class="btn peq" onclick="mudar(' + i.id + ',\'activa\')">Confirmar pagamento</button>' : '') +
+    (i.estado !== 'rejeitada' ? '<button class="btn sec peq perigo" onclick="mudar(' + i.id + ',\'rejeitada\')">Rejeitar</button>' : '');
+  return '<div class="insc">' +
+    '<div class="itopo"><h3>nº ' + i.id + ' · ' + esc(i.aluno) + '</h3><span class="badge-e ' + i.estado + '">' + ROTULO[i.estado] + '</span></div>' +
+    '<div class="meta">' +
+    'WhatsApp: <a href="https://wa.me/244' + esc(i.aluno_numero) + '" target="_blank" rel="noopener">' + esc(i.aluno_numero) + '</a><br>' +
+    esc(i.instituicao) + ' · ' + esc(i.ano) + '<br>' +
+    'Curso: <b>' + esc(i.curso_titulo) + '</b> · ' + esc(i.professor) + '<br>' +
+    (i.tipo === 'grupo' ? 'Em grupo' : 'Particular') + ' · ' + (i.dia ? esc(i.dia) + ' · ' + esc(i.hora) : 'horário removido') + '<br>' +
+    'Valor: <b>' + esc(i.valor) + ' Kz</b> · ' + new Date(i.criado_em).toLocaleString('pt-PT') +
+    '</div>' +
+    '<div class="acoes">' + botoes + '</div></div>';
+}
+async function mudar(id, novo) {
+  const pergunta = novo === 'activa'
+    ? 'Confirmar o pagamento e activar a inscrição nº ' + id + '?'
+    : 'Rejeitar a inscrição nº ' + id + '?';
+  if (!confirm(pergunta)) return;
+  try {
+    await api('/api/admin/inscricoes/' + id, { method: 'PUT', body: { estado: novo } });
+    toast(novo === 'activa' ? 'Inscrição activada.' : 'Inscrição rejeitada.');
+    await carregar();
+  } catch (err) { toast(err.message); }
+}
+
+/* ---------- Contas ---------- */
+function irSec(s) {
+  [['insc', 'secInsc', 'sInsc'], ['contas', 'secContas', 'sContas'], ['def', 'secDef', 'sDef'], ['test', 'secTest', 'sTest'], ['cod', 'secCod', 'sCod']].forEach(([n, sec, bt]) => {
+    $(sec).style.display = s === n ? 'block' : 'none';
+    $(bt).classList.toggle('on', s === n);
+  });
+  if (s === 'insc') carregar();
+  if (s === 'contas') carregarContas();
+  if (s === 'def') carregarDef();
+  if (s === 'test') carregarTest();
+  if (s === 'cod') carregarCodigos();
+}
+async function carregarContas() {
+  try {
+    estado.contas = await api('/api/admin/contas');
+    desenharContas();
+  } catch (err) { toast(err.message); }
+}
+function filtrarContas(t) { estado.tipoConta = t; desenharContas(); }
+function desenharContas() {
+  $('filtrosContas').innerHTML = [['professores', 'Professores'], ['alunos', 'Alunos']]
+    .map(([t, nome]) => '<button class="tab ' + (estado.tipoConta === t ? 'on' : '') + '" onclick="filtrarContas(\'' + t + '\')">' + nome + ' (' + estado.contas[t].length + ')</button>')
+    .join('');
+  const q = $('pesquisaContas').value.toLowerCase().trim();
+  const lista = estado.contas[estado.tipoConta].filter(c =>
+    !q || [c.nome, c.numero, c.escola, c.instituicao, c.ano].join(' ').toLowerCase().includes(q));
+  $('listaContas').innerHTML = lista.length ? lista.map(cartaoConta).join('') : '<div class="vazio">Nenhuma conta encontrada.</div>';
+}
+function cartaoConta(c) {
+  const prof = estado.tipoConta === 'professores';
+  return '<div class="insc">' +
+    '<div class="itopo"><h3>' + esc(c.nome) + '</h3></div>' +
+    '<div class="meta">' +
+    'WhatsApp: <a href="https://wa.me/244' + esc(c.numero) + '" target="_blank" rel="noopener">' + esc(c.numero) + '</a><br>' +
+    (prof
+      ? esc(c.escola) + '<br>Cursos: <b>' + c.cursos + '</b> · Inscrições activas: <b>' + c.activas + '</b>'
+      : esc(c.instituicao) + ' · ' + esc(c.ano) + '<br>Inscrições: <b>' + c.inscricoes + '</b> · Activas: <b>' + c.activas + '</b>') +
+    '<br>Registado em ' + new Date(c.criado_em).toLocaleDateString('pt-PT') +
+    '</div></div>';
+}
+
+/* ---------- Definições ---------- */
+function preencherDef(c) {
+  $('dGrupo').value = c.preco_grupo;
+  $('dPart').value = c.preco_particular;
+  $('dWhats').value = String(c.whatsapp_admin).replace(/^244/, '');
+}
+async function carregarDef() {
+  $('dErro').textContent = '';
+  try {
+    preencherDef(await api('/api/admin/config'));
+    await carregarPrecos();
+  } catch (err) { toast(err.message); }
+}
+async function guardarDef(e) {
+  e.preventDefault();
+  $('dErro').textContent = '';
+  try {
+    const r = await api('/api/admin/config', {
+      method: 'PUT',
+      body: { preco_grupo: $('dGrupo').value, preco_particular: $('dPart').value, whatsapp_admin: $('dWhats').value }
+    });
+    preencherDef(r);
+    await carregarPrecos();
+    toast('Definições guardadas.');
+  } catch (err) { $('dErro').textContent = err.message; }
+}
+
+/* ---------- Preços por curso ---------- */
+async function carregarPrecos() {
+  const lista = await api('/api/admin/cursos');
+  $('listaPrecos').innerHTML = lista.length ? lista.map(cartaoPreco).join('') : '<div class="vazio">Ainda não há cursos.</div>';
+}
+function campoPreco(c, tipo, nome) {
+  if (!c[tipo]) return '';
+  const v = c['preco_' + tipo];
+  return '<label>' + nome + ' (Kz)</label><input class="campo" type="number" min="1" step="1" id="pc-' + c.id + '-' + tipo + '" value="' + (v == null ? '' : v) + '" placeholder="Base: ' + esc($(tipo === 'grupo' ? 'dGrupo' : 'dPart').value) + '">';
+}
+function cartaoPreco(c) {
+  return '<div class="insc"><div class="itopo"><h3>' + esc(c.titulo) + '</h3></div><div class="meta">' + esc(c.professor) + '</div>' +
+    campoPreco(c, 'grupo', 'Em grupo') + campoPreco(c, 'particular', 'Particular') +
+    '<div class="acoes"><button class="btn peq" onclick="guardarPreco(' + c.id + ')">Guardar preços</button></div></div>';
+}
+async function guardarPreco(id) {
+  const ler = tipo => { const el = $('pc-' + id + '-' + tipo); return el ? el.value : ''; };
+  try {
+    await api('/api/admin/cursos/' + id + '/precos', { method: 'PUT', body: { preco_grupo: ler('grupo'), preco_particular: ler('particular') } });
+    toast('Preços do curso guardados.');
+  } catch (err) { toast(err.message); }
+}
+
+/* ---------- Testemunhos ---------- */
+async function carregarTest() {
+  try {
+    const lista = await api('/api/admin/testemunhos');
+    const rotulo = { pendente: ['pendente', 'Pendente'], aprovado: ['activa', 'Aprovado'], rejeitado: ['rejeitada', 'Rejeitado'] };
+    $('listaTest').innerHTML = lista.length ? lista.map(t => '<div class="insc">' +
+      '<div class="itopo"><h3>' + esc(t.nome) + '</h3><span class="badge-e ' + rotulo[t.estado][0] + '">' + rotulo[t.estado][1] + '</span></div>' +
+      '<div class="meta">' + esc(t.instituicao) + ' · ' + esc(t.numero) + '</div>' +
+      '<p style="margin-top:8px;white-space:pre-line;overflow-wrap:anywhere">' + esc(t.texto) + '</p><div class="acoes">' +
+      (t.estado !== 'aprovado' ? '<button class="btn peq" onclick="mudarTest(' + t.id + ',\'aprovado\')">Aprovar</button>' : '') +
+      (t.estado !== 'rejeitado' ? '<button class="btn sec peq perigo" onclick="mudarTest(' + t.id + ',\'rejeitado\')">Rejeitar</button>' : '') +
+      '</div></div>').join('') : '<div class="vazio">Ainda não há testemunhos.</div>';
+  } catch (err) { toast(err.message); }
+}
+async function mudarTest(id, novo) {
+  try {
+    await api('/api/admin/testemunhos/' + id, { method: 'PUT', body: { estado: novo } });
+    await carregarTest();
+  } catch (err) { toast(err.message); }
+}
+
+/* ---------- Códigos de professor ---------- */
+async function carregarCodigos() {
+  try {
+    const l = await api('/api/admin/codigos');
+    $('listaCod').innerHTML = l.length ? l.map(c => '<div class="insc"><div class="itopo"><h3>' + esc(c.codigo) + '</h3><span class="badge-e ' + (c.usado ? 'activa' : 'pendente') + '">' + (c.usado ? 'Usado' : 'Por usar') + '</span></div>' +
+      '<div class="meta">' + esc(c.nota) + ' · ' + new Date(c.criado_em).toLocaleDateString('pt-PT') + '</div></div>').join('') : '<div class="vazio">Ainda não geraste códigos.</div>';
+  } catch (err) { toast(err.message); }
+}
+async function gerarCodigo(e) {
+  e.preventDefault();
+  try {
+    const r = await api('/api/admin/codigos', { method: 'POST', body: { nota: $('cNota').value } });
+    const num = $('cNum').value.replace(/\D/g, '').replace(/^244/, '');
+    const msg = 'Olá ' + $('cNota').value + '! A tua candidatura a professor foi aprovada.\nO teu código pessoal (funciona uma vez): ' + r.codigo +
+      '\nCria a conta em ' + location.origin + '/professor.html (separador "Criar conta").';
+    $('novoCod').innerHTML = '<div class="aviso" style="margin-top:14px;padding:12px;border:1px solid var(--bd);border-radius:10px">Código gerado: <strong>' + esc(r.codigo) + '</strong>' +
+      '<div class="acoes"><a class="btn peq" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/' + (/^9\d{8}$/.test(num) ? '244' + num : '') + '?text=' + encodeURIComponent(msg) + '">Enviar por WhatsApp</a></div></div>';
+    e.target.reset();
+    carregarCodigos();
+  } catch (err) { toast(err.message); }
+}
+
+/* ---------- Arranque ---------- */
+(async function iniciar() {
+  $('zonaUser').innerHTML = '<a href="/">Ver site</a>';
+  if (!estado.token) return;
+  try {
+    const r = await api('/api/eu');
+    if (r.tipo === 'admin') mostrarPainel(); else sair();
+  } catch { sair(); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.dataset.tema=localStorage.getItem('ba_tema')||'escuro'</script>
+<title>B Academy</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--txt:#e2e8f0;--mut:#94a3b8;--pri:#facc15;--pri2:#eab308;--err:#f87171;--bd:#334155;--pri-t:#facc15;--hdr:rgba(30,41,59,.75);--glow:rgba(250,204,21,.35);--card-g:linear-gradient(145deg,rgba(39,52,73,.92),rgba(30,41,59,.92))}
+[data-tema="claro"]{--bg:#fffbeb;--card:#ffffff;--card2:#fef3c7;--txt:#1e293b;--mut:#64748b;--pri-t:#a16207;--err:#dc2626;--bd:#e7e5e4;--hdr:rgba(255,255,255,.8);--glow:rgba(234,179,8,.4);--card-g:linear-gradient(145deg,#ffffff,#fffdf2)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(250, 204, 21, 0.475),transparent 70%),radial-gradient(ellipse 60% 40% at 100% 100%,rgba(250,204,21,.08),transparent 70%),var(--bg);background-attachment:fixed;color:var(--txt);min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:rgba(30,41,59,.75);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:10}
+.logo{font-size:20px;font-weight:700;color:var(--pri)}
+.user{display:flex;align-items:center;gap:10px;font-size:14px}
+.btn{background:var(--pri);color:#1a1400;border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--pri2)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sec{background:transparent;color:var(--txt);border:1px solid var(--bd)}
+.btn.sec:hover{background:var(--card2)}
+main{max-width:1100px;margin:0 auto;padding:20px}
+h1{font-size:24px;margin-bottom:4px}
+.sub{color:var(--mut);margin-bottom:16px;font-size:14px}
+.barra{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.barra input{flex:1;min-width:200px;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px 12px}
+.chips{display:flex;gap:8px}
+.chip{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:8px 14px;cursor:pointer;font-size:14px}
+.chip.on{background:var(--pri);color:#1a1400;border-color:var(--pri);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;cursor:pointer;transition:.15s}
+.card:hover{border-color:var(--pri);transform:translateY(-2px)}
+.card h3{font-size:17px;margin-bottom:6px}
+.card .prof{font-size:14px;color:var(--txt)}
+.card .esc{font-size:13px;color:var(--mut);margin-bottom:10px}
+.card .desc{font-size:13px;color:var(--mut);margin-bottom:12px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.chead{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.chead h3{margin-bottom:2px}
+.chead .esc{margin-bottom:0}
+.cav{width:44px;height:44px;border-radius:50%;background:var(--pri);color:#1a1400;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0}
+.linha{border-top:1px solid var(--bd);padding:9px 0}
+.lt{font-size:12px;font-weight:600;color:var(--pri);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px}
+.hrs{display:flex;flex-wrap:wrap;gap:5px}
+.hr{font-size:12px;background:var(--card2);border:1px solid var(--bd);border-radius:6px;padding:3px 8px}
+.hr.mais{color:var(--mut)}
+.ver{margin-top:6px;font-size:13px;color:var(--pri);font-weight:600}
+.txt p{font-size:14px;line-height:1.6;margin-bottom:8px}
+.txt p:last-child{margin-bottom:0}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;padding:3px 10px;border-radius:20px;background:var(--card2);border:1px solid var(--bd)}
+.vazio{color:var(--mut);text-align:center;padding:40px 0}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.overlay.on{display:flex}
+.modal{background:var(--card);border:1px solid var(--bd);border-radius:14px;width:100%;max-width:440px;max-height:92vh;overflow-y:auto;padding:22px;position:relative}
+.modal.larga{max-width:520px}
+.fechar{position:absolute;top:10px;right:12px;background:none;border:0;font-size:22px;color:var(--mut);cursor:pointer}
+.modal h2{margin-bottom:12px;font-size:20px}
+.abas{display:flex;gap:6px;margin-bottom:14px}
+.aba{flex:1;padding:9px;border:1px solid var(--bd);background:transparent;border-radius:8px;cursor:pointer}
+.aba.on{background:var(--pri);color:#1a1400;border-color:var(--pri);font-weight:600}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.campo{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px 12px}
+.campo:focus{outline:none;border-color:var(--pri)}
+.erro{color:var(--err);font-size:13px;margin-top:10px;min-height:16px}
+.modal .btn.full{width:100%;margin-top:14px}
+.prof-topo{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.avatar{width:64px;height:64px;border-radius:50%;background:var(--pri);color:#1a1400;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;object-fit:cover;flex-shrink:0}
+.sec-t{font-size:12px;font-weight:600;color:var(--mut);margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--bd);text-transform:uppercase;letter-spacing:.5px}
+.opcoes{display:flex;flex-wrap:wrap;gap:8px}
+.opc{border:1px solid var(--bd);background:var(--bg);border-radius:10px;padding:10px 14px;cursor:pointer;font-size:14px}
+.opc.on{border-color:var(--pri);background:rgba(250,204,21,.15)}
+.nota{font-size:12px;color:var(--mut);margin-top:10px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--pri);padding:12px 20px;border-radius:10px;display:none;z-index:99;max-width:90%}
+/* ===== Tema e cabeçalho ===== */
+header{background:var(--hdr)}
+.logo{color:var(--pri-t);letter-spacing:.5px;text-shadow:0 0 18px var(--glow)}
+.hdr-dir{display:flex;align-items:center;gap:10px}
+.tema{width:38px;height:38px;border-radius:50%;border:1px solid var(--bd);background:var(--card2);color:var(--txt);cursor:pointer;font-size:16px;line-height:1}
+.tema:hover{border-color:var(--pri);box-shadow:0 0 12px var(--glow)}
+/* ===== Cartões futuristas ===== */
+.card{position:relative;overflow:hidden;background:var(--card-g);border:1px solid rgba(250,204,21,.18);border-radius:16px;padding:18px;backdrop-filter:blur(6px);transition:transform .2s,border-color .2s,box-shadow .2s}
+.card::before{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:linear-gradient(90deg,transparent,var(--pri),transparent);opacity:.6}
+.card:hover{transform:translateY(-4px);border-color:var(--pri);box-shadow:0 12px 40px -12px var(--glow),0 0 0 1px rgba(250,204,21,.35)}
+.cav{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--pri);color:#1a1400;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px;flex-shrink:0;box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--pri),0 0 16px var(--glow)}
+.lt,.ver,.sec-t{color:var(--pri-t)}
+.lt::before{content:"▸ "}
+.ver{letter-spacing:.3px;transition:letter-spacing .2s}
+.card:hover .ver{letter-spacing:1px}
+.avatar{object-fit:cover;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--pri),0 0 22px var(--glow)}
+.modal{background:var(--card-g);border:1px solid rgba(250,204,21,.25);box-shadow:0 24px 80px -24px var(--glow)}
+.overlay.on .modal{animation:subir .28s ease}
+@keyframes subir{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.mini{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:12px}
+.mini-t{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--pri-t);margin-right:2px}
+.mini-c{font-size:12px;padding:3px 9px;border-radius:20px;border:1px solid rgba(250,204,21,.3);background:rgba(250,204,21,.08)}
+.mini-c.mais{color:var(--mut);border-style:dashed}
+/* ===== Blocos interactivos (texto com ":") ===== */
+.kb{border:1px solid rgba(250,204,21,.22);border-left:3px solid var(--pri);border-radius:12px;background:linear-gradient(135deg,rgba(250,204,21,.07),transparent 70%);margin:12px 0;overflow:hidden}
+.kb-h{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;padding:11px 14px;cursor:pointer;text-align:left}
+.kb-t{flex:1;font-size:13px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--pri-t)}
+.kb-n{font-size:11px;font-weight:700;min-width:22px;text-align:center;padding:2px 7px;border-radius:20px;background:var(--pri);color:#1a1400}
+.kb-s{color:var(--mut);transition:transform .25s}
+.kb.fechado .kb-s{transform:rotate(-90deg)}
+.kb.fechado .kb-l{display:none}
+.kb-h:hover .kb-t{text-shadow:0 0 12px var(--glow)}
+.kb-l{list-style:none;padding:2px 14px 12px}
+.kb-l li{position:relative;padding:7px 10px 7px 26px;font-size:14px;line-height:1.5;border-radius:8px;opacity:0;animation:entra .35s ease forwards;animation-delay:calc(var(--i) * 70ms);transition:background .15s,transform .15s}
+.kb-l li::before{content:"";position:absolute;left:8px;top:14px;width:7px;height:7px;background:var(--pri);transform:rotate(45deg);box-shadow:0 0 8px var(--glow)}
+.kb-l li:hover{background:rgba(250,204,21,.12);transform:translateX(4px)}
+@keyframes entra{from{opacity:0;translate:-8px 0}to{opacity:1;translate:0 0}}
+/* ===== Tema claro: bordas e separação visíveis ===== */
+[data-tema="claro"]{--bd:#b4bcc8}
+[data-tema="claro"] header{border-bottom:2px solid var(--bd);box-shadow:0 2px 10px rgba(15,23,42,.08)}
+[data-tema="claro"] .grid{gap:20px}
+[data-tema="claro"] .card{background:#fff;border:2px solid var(--bd);box-shadow:0 2px 4px rgba(15,23,42,.06),0 12px 26px -12px rgba(15,23,42,.3)}
+[data-tema="claro"] .card::before{height:4px;opacity:1}
+[data-tema="claro"] .card:hover{border-color:var(--pri2);box-shadow:0 14px 32px -12px rgba(161,98,7,.45)}
+[data-tema="claro"] .linha{border-top:1.5px solid var(--bd)}
+[data-tema="claro"] :is(.hr,.tag){background:#f1f5f9;border:1.5px solid var(--bd)}
+[data-tema="claro"] .mini-c{background:#fffbe6;border:1.5px solid #d4a90a}
+[data-tema="claro"] .barra input{background:#fff;border:2px solid var(--bd)}
+[data-tema="claro"] .chip{background:#fff;border:2px solid var(--bd)}
+[data-tema="claro"] .chip.on{border-color:var(--pri2)}
+[data-tema="claro"] .tema{background:#fff;border:2px solid var(--bd)}
+[data-tema="claro"] .btn.sec{background:#fff;border:2px solid var(--bd)}
+[data-tema="claro"] .modal{background:#fff;border:2px solid var(--bd);box-shadow:0 24px 60px -20px rgba(15,23,42,.45)}
+[data-tema="claro"] .overlay{background:rgba(15,23,42,.45)}
+[data-tema="claro"] .sec-t{border-top:1.5px solid var(--bd)}
+[data-tema="claro"] .kb{background:#fffdf0;border:2px solid var(--bd);border-left:5px solid var(--pri2)}
+[data-tema="claro"] .kb-l li:hover{background:#fef3c7}
+[data-tema="claro"] .campo{background:#fff;border:2px solid var(--bd)}
+[data-tema="claro"] .campo:focus{border-color:var(--pri2)}
+[data-tema="claro"] .opc{background:#fff;border:2px solid var(--bd)}
+[data-tema="claro"] .opc.on{background:#fef9c3;border-color:var(--pri2)}
+[data-tema="claro"] .aba{border:2px solid var(--bd);background:#fff}
+[data-tema="claro"] .aba.on{background:var(--pri);border-color:var(--pri2)}
+/* ===== Inscrições ===== */
+.opc.ocupado{opacity:.45;cursor:not-allowed;text-decoration:line-through}
+.aviso{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:14px;border:1px solid var(--bd);background:var(--card2)}
+.aviso.pendente{border-color:#eab308}
+.aviso.activa{border-color:#22c55e}
+.btn.wa{display:block;text-align:center;text-decoration:none;background:#25d366;color:#04210f}
+.btn.wa:hover{background:#1fb858}
+.ok-topo{width:54px;height:54px;border-radius:50%;margin:0 auto 10px;background:var(--pri);color:#1a1400;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;box-shadow:0 0 22px var(--glow)}
+.resumo{border:1px solid var(--bd);border-radius:10px;padding:10px 14px;margin:14px 0;font-size:14px}
+.resumo div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
+.resumo span:first-child{color:var(--mut)}
+.insc{border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px;background:var(--card2)}
+.insc h3{font-size:16px;margin-bottom:2px}
+.insc .meta{font-size:13px;color:var(--mut);margin:4px 0 8px}
+.insc a{color:var(--pri-t);font-size:13px;font-weight:600}
+.badge-e{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:3px 10px;border-radius:20px}
+.badge-e.pendente{background:#fef3c7;color:#92400e}
+.badge-e.activa{background:#dcfce7;color:#166534}
+.badge-e.rejeitada{background:#fee2e2;color:#991b1b}
+[data-tema="claro"] .insc{background:#fff;border:2px solid var(--bd)}
+[data-tema="claro"] .resumo,[data-tema="claro"] .aviso{background:#fff;border:2px solid var(--bd)}
+.lprof{color:inherit;text-decoration:underline;text-decoration-color:var(--pri);text-underline-offset:3px}
+.lprof:hover{color:var(--pri-t)}
+.mfoto{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--pri);background:var(--pri);color:#1a1400;font-weight:700;cursor:pointer;padding:0;overflow:hidden;flex-shrink:0}
+.mfoto img{width:100%;height:100%;object-fit:cover;display:block}
+.user{flex-wrap:wrap;justify-content:flex-end}
+.test{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+.test p{font-size:14px;line-height:1.6;margin-bottom:12px;white-space:pre-line;overflow-wrap:anywhere}
+[data-tema="claro"] .test{border:2px solid var(--bd)}
+.sabas{display:flex;gap:8px;margin-bottom:18px;border-bottom:1px solid var(--bd)}
+.sbt{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer;font-weight:600;color:var(--mut)}
+.sbt.on{color:var(--pri-t);border-bottom-color:var(--pri)}
+:root{color-scheme:dark}
+[data-tema="claro"]{color-scheme:light}
+input,textarea,select{color:var(--txt)}
+.sabas{overflow-x:auto}
+.sbt{white-space:nowrap;flex-shrink:0}
+
+/* ===== Estilo tecnológico e movimento ===== */
+html{scroll-behavior:smooth}
+#fundo{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main{position:relative;z-index:1}
+header{box-shadow:0 1px 0 rgba(250,204,21,.15)}
+header::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:linear-gradient(90deg,transparent,var(--pri),transparent);background-size:200% 100%;animation:linha 5s linear infinite;opacity:.7}
+@keyframes linha{from{background-position:200% 0}to{background-position:-200% 0}}
+.logo::before{content:"";display:inline-block;width:9px;height:9px;margin-right:9px;border-radius:50%;background:var(--pri);box-shadow:0 0 12px var(--pri);animation:pulso 2s ease-in-out infinite;vertical-align:middle}
+@keyframes pulso{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.7);opacity:.35}}
+
+/* herói */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center;padding:22px 0 34px}
+.hero-sel{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--pri-t);padding:6px 14px;border:1px solid rgba(250,204,21,.4);border-radius:20px;background:rgba(250,204,21,.08)}
+.hero-sel i{width:7px;height:7px;border-radius:50%;background:var(--pri);animation:pulso 1.6s infinite}
+.hero h2{font-size:clamp(30px,5.4vw,52px);line-height:1.08;margin:16px 0 12px;font-weight:800;letter-spacing:-.5px}
+.brilho{background:linear-gradient(100deg,var(--pri-t),#fff6bf,var(--pri),var(--pri-t));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 4s linear infinite}
+[data-tema="claro"] .brilho{background-image:linear-gradient(100deg,#a16207,#eab308,#a16207);-webkit-background-clip:text;background-clip:text}
+@keyframes shimmer{to{background-position:-250% 0}}
+.digita{display:inline-block;min-width:1ch}
+.digita::after{content:"";display:inline-block;width:3px;height:.9em;margin-left:4px;background:var(--pri);vertical-align:-.1em;animation:cursor 1s steps(1) infinite}
+@keyframes cursor{50%{opacity:0}}
+.hero p{color:var(--mut);font-size:16px;line-height:1.6;max-width:46ch}
+.hero-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.hero-btns .btn{text-decoration:none;display:inline-block;padding:12px 22px;font-size:15px}
+.btn:not(.sec):not(.wa){box-shadow:0 0 0 0 rgba(250,204,21,.5);animation:ondas 3s ease-out infinite}
+.btn:not(.sec):not(.wa):disabled,.modal .btn,.fechar{animation:none}
+@keyframes ondas{0%{box-shadow:0 0 0 0 rgba(250,204,21,.45)}70%,100%{box-shadow:0 0 0 14px rgba(250,204,21,0)}}
+.stats-h{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.stat-h{min-width:104px;padding:12px 16px;border:1px solid rgba(250,204,21,.25);border-radius:14px;background:linear-gradient(145deg,rgba(250,204,21,.09),transparent);backdrop-filter:blur(4px)}
+.stat-h b{display:block;font-size:26px;color:var(--pri-t);font-variant-numeric:tabular-nums}
+.stat-h span{font-size:12px;color:var(--mut);letter-spacing:.4px}
+
+/* painel circular */
+.hud{position:relative;width:100%;max-width:420px;margin:0 auto;aspect-ratio:1;filter:drop-shadow(0 0 22px rgba(250,204,21,.35))}
+.hud svg{width:100%;height:100%;overflow:visible}
+.hud .g{transform-box:fill-box;transform-origin:center}
+.r1{animation:gira 40s linear infinite}
+.r2{animation:gira 24s linear infinite reverse}
+.r3{animation:gira 14s linear infinite}
+.r4{animation:gira 60s linear infinite reverse}
+@keyframes gira{to{transform:rotate(360deg)}}
+.hud .hex{animation:flutua 5s ease-in-out infinite}
+.hud .hex:nth-of-type(2){animation-delay:-1.6s}.hud .hex:nth-of-type(3){animation-delay:-3.2s}
+@keyframes flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.hud .nucleo{animation:pulso-n 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulso-n{0%,100%{opacity:.9;transform:scale(1)}50%{opacity:.5;transform:scale(1.06)}}
+.hud text{font-family:system-ui,sans-serif;font-weight:700;letter-spacing:3px;fill:var(--pri)}
+[data-tema="claro"] .hud{filter:drop-shadow(0 0 16px rgba(234,179,8,.45))}
+[data-tema="claro"] .hud text{fill:#a16207}
+
+/* cartões: entrada, brilho e luz que passa */
+.grid .card,.grid .test{animation:surge .65s cubic-bezier(.2,.7,.2,1) both}
+.grid>*:nth-child(2){animation-delay:.07s}.grid>*:nth-child(3){animation-delay:.14s}.grid>*:nth-child(4){animation-delay:.21s}
+.grid>*:nth-child(5){animation-delay:.28s}.grid>*:nth-child(6){animation-delay:.35s}.grid>*:nth-child(n+7){animation-delay:.42s}
+@keyframes surge{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+.card::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(250,204,21,.22),transparent);transform:skewX(-18deg);transition:left .8s ease;pointer-events:none}
+.card:hover::after{left:130%}
+.card:hover{transform:translateY(-6px) scale(1.012)}
+.card .ver::after{content:" ›";display:inline-block;transition:transform .25s}
+.card:hover .ver::after{transform:translateX(6px)}
+.hr{transition:border-color .2s,box-shadow .2s}
+.card:hover .hr{border-color:var(--pri);box-shadow:0 0 10px rgba(250,204,21,.25)}
+.sbt{position:relative;transition:color .2s}
+.sbt:hover{color:var(--pri-t)}
+.chip{transition:transform .2s,border-color .2s}
+.chip:hover{transform:translateY(-2px);border-color:var(--pri)}
+.btn{transition:transform .15s,background .2s,box-shadow .2s}
+.btn:active{transform:scale(.96)}
+h1#lista-titulo{display:flex;align-items:center;gap:12px}
+h1#lista-titulo::before{content:"";width:34px;height:3px;background:linear-gradient(90deg,var(--pri),transparent);border-radius:2px}
+
+@media (max-width:820px){.hero{grid-template-columns:1fr;text-align:left}.hud{max-width:300px;order:-1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<canvas id="fundo" aria-hidden="true"></canvas>
+<header>
+  <div class="logo">B Academy</div>
+  <div class="hdr-dir"><a href="/sobre.html" style="color:var(--txt);font-size:14px;font-weight:600;text-decoration:none">Sobre nós</a><button class="tema" id="btnTema" onclick="trocarTema()" title="Trocar tema">☀</button><div class="user" id="zonaUser"></div></div>
+</header>
+
+<main>
+  <div class="sabas">
+    <button class="sbt on" id="abCursos" onclick="irSite('cursos')">Cursos</button>
+    <button class="sbt" id="abTest" onclick="irSite('test')">Testemunhos</button>
+    <a class="sbt" style="text-decoration:none" href="/publicacoes.html?como=aluno">Publicações</a>
+    <a class="sbt" style="text-decoration:none" href="/biblioteca.html?como=aluno">Biblioteca</a>
+  </div>
+
+  <div id="secCursos">
+  <section class="hero">
+    <div>
+      <span class="hero-sel"><i></i> Ensino e pesquisa científica</span>
+      <h2>Aprende <span class="brilho digita" id="digita">Matemática</span><br>sem limites.</h2>
+      <p>Aulas de grupo e particulares com professores de Angola, biblioteca digital e uma comunidade que cresce contigo.</p>
+      <div class="hero-btns">
+        <a class="btn" href="#lista-titulo">Ver cursos</a>
+        <a class="btn sec" href="/biblioteca.html?como=aluno">Biblioteca digital</a>
+      </div>
+      <div class="stats-h">
+        <div class="stat-h"><b id="nCursos" data-v="0">0</b><span>Cursos</span></div>
+        <div class="stat-h"><b id="nProfs" data-v="0">0</b><span>Professores</span></div>
+        <div class="stat-h"><b>24/7</b><span>Biblioteca online</span></div>
+      </div>
+    </div>
+    <div class="hud" aria-hidden="true">
+      <svg viewBox="0 0 400 400" fill="none" stroke-linecap="round">
+        <g class="g r1"><circle cx="200" cy="200" r="188" stroke="#facc15" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 9"/>
+          <circle cx="200" cy="12" r="6" fill="#facc15"/><circle cx="388" cy="200" r="3.5" fill="#fff6bf"/><circle cx="60" cy="333" r="4" fill="#facc15"/></g>
+        <g class="g r2"><circle cx="200" cy="200" r="158" stroke="#facc15" stroke-opacity=".8" stroke-width="10" stroke-dasharray="2 7"/></g>
+        <g class="g r3"><path d="M200 66a134 134 0 0 1 116 67" stroke="#facc15" stroke-width="9"/><path d="M334 200a134 134 0 0 1-67 116" stroke="#fff6bf" stroke-width="5" stroke-opacity=".8"/><path d="M200 334a134 134 0 0 1-116-67" stroke="#facc15" stroke-width="9"/><path d="M66 200a134 134 0 0 1 67-116" stroke="#fff6bf" stroke-width="5" stroke-opacity=".8"/></g>
+        <g class="g r4"><circle cx="200" cy="200" r="108" stroke="#facc15" stroke-opacity=".55" stroke-width="2"/>
+          <path d="M200 92v14M200 294v14M92 200h14M294 200h14M123 123l10 10M267 267l10 10M277 123l-10 10M123 277l10 10" stroke="#facc15" stroke-width="3"/></g>
+        <circle class="nucleo" cx="200" cy="200" r="78" fill="rgba(250,204,21,.08)" stroke="#facc15" stroke-width="2"/>
+        <circle cx="200" cy="200" r="64" stroke="#facc15" stroke-opacity=".35" stroke-dasharray="1 5"/>
+        <text x="200" y="196" text-anchor="middle" font-size="15">CIÊNCIA</text>
+        <text x="200" y="218" text-anchor="middle" font-size="10" style="letter-spacing:5px;opacity:.7">E FUTURO</text>
+        <g class="hex"><path d="M330 60l16 9v18l-16 9-16-9V69z" stroke="#facc15" fill="rgba(250,204,21,.12)"/></g>
+        <g class="hex"><path d="M60 300l12 7v14l-12 7-12-7v-14z" stroke="#facc15" fill="rgba(250,204,21,.12)"/></g>
+        <g class="hex"><path d="M352 300l10 6v12l-10 6-10-6v-12z" stroke="#fff6bf" fill="rgba(250,204,21,.18)"/></g>
+      </svg>
+    </div>
+  </section>
+  <h1 id="lista-titulo">Encontra o teu curso</h1>
+  <p class="sub">Escolhe um curso, vê o professor e inscreve-te em aulas de grupo ou particulares.</p>
+    <button class="btn sec" style="margin-bottom:12px" onclick="partilhar('Vê os cursos da B Academy:', '/')">Partilhar o site</button>
+  <div class="barra">
+    <input id="pesquisa" placeholder="Pesquisar por curso, professor ou escola...">
+    <div class="chips">
+      <button class="chip on" data-f="todos">Todos</button>
+      <button class="chip" data-f="grupo">Grupo</button>
+      <button class="chip" data-f="particular">Particular</button>
+    </div>
+  </div>
+  <div class="grid" id="lista"></div>
+
+  </div>
+
+  <section id="secTest" style="display:none">
+    <h1>O que dizem os estudantes</h1>
+    <button class="btn sec" style="margin:8px 0 14px" onclick="abrirTestemunho()">Escrever testemunho</button>
+    <div class="grid" id="listaTest"></div>
+  </section>
+</main>
+
+<!-- Modal de conta -->
+<div class="overlay" id="ovAuth">
+  <div class="modal">
+    <button class="fechar" onclick="fechar('ovAuth')">&times;</button>
+    <h2 id="authTitulo">Cria a tua conta</h2>
+    <div class="abas">
+      <button class="aba on" id="abaRegisto" onclick="abaAuth('registo')">Criar conta</button>
+      <button class="aba" id="abaLogin" onclick="abaAuth('login')">Já tenho conta</button>
+    </div>
+
+    <form id="formRegisto" onsubmit="enviarRegisto(event)">
+      <label>Nome completo</label>
+      <input class="campo" id="rNome" required>
+      <label>Número (WhatsApp)</label>
+      <input class="campo" id="rNumero" inputmode="tel" placeholder="9XXXXXXXX" required>
+      <label>Palavra-passe</label>
+      <input class="campo" id="rSenha" type="password" minlength="4" required>
+      <label>Universidade ou escola</label>
+      <input class="campo" id="rInst" required>
+      <label>Ano / classe</label>
+      <input class="campo" id="rAno" placeholder="Ex: 2º ano, 12ª classe" required>
+      <div class="erro" id="rErro"></div>
+      <button class="btn full" type="submit">Criar conta e continuar</button>
+    </form>
+
+    <form id="formLogin" onsubmit="enviarLogin(event)" style="display:none">
+      <label>Número</label>
+      <input class="campo" id="lNumero" inputmode="tel" placeholder="9XXXXXXXX" required>
+      <label>Palavra-passe</label>
+      <input class="campo" id="lSenha" type="password" required>
+      <div class="erro" id="lErro"></div>
+      <button class="btn full" type="submit">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal do curso -->
+<div class="overlay" id="ovCurso">
+  <div class="modal larga">
+    <button class="fechar" onclick="fechar('ovCurso')">&times;</button>
+    <div id="cursoCorpo"></div>
+  </div>
+</div>
+
+<!-- Modal das inscrições -->
+<div class="overlay" id="ovInsc">
+  <div class="modal larga">
+    <button class="fechar" onclick="fechar('ovInsc')">&times;</button>
+    <h2>Minhas inscrições</h2>
+    <div id="inscCorpo"></div>
+  </div>
+</div>
+
+<div class="overlay" id="ovTest">
+  <div class="modal">
+    <button class="fechar" onclick="fechar('ovTest')">&times;</button>
+    <h2>O meu testemunho</h2>
+    <p class="nota" id="testInfo"></p>
+    <form id="formTest" onsubmit="enviarTestemunho(event)">
+      <textarea class="campo" id="testTexto" rows="5" minlength="10" maxlength="500" required></textarea>
+      <div class="erro" id="testErro"></div>
+      <button class="btn full" type="submit">Enviar</button>
+    </form>
+  </div>
+</div>
+
+<div id="toast"></div>
+<input type="file" id="aFoto" accept="image/*" style="display:none" onchange="mudarFoto(event)">
+<script src="/partilhar.js"></script>
+
+<script>
+const estado = {
+  token: localStorage.getItem('az_token') || '',
+  aluno: null,
+  cursos: [],
+  filtro: 'todos',
+  pesquisa: '',
+  pendente: null,
+  config: { preco_grupo: '2000', preco_particular: '3000' },
+  curso: null,
+  tipo: '',
+  horarioId: null
+};
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+async function api(url, opcoes = {}) {
+  const h = { 'Content-Type': 'application/json' };
+  if (estado.token) h['Authorization'] = 'Bearer ' + estado.token;
+  const r = await fetch(url, { ...opcoes, headers: h, body: opcoes.body ? JSON.stringify(opcoes.body) : undefined });
+  let d = {};
+  try { d = await r.json(); } catch {}
+  if (!r.ok) throw new Error(d.erro || 'Erro de ligação.');
+  return d;
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.style.display = 'none', 3500);
+}
+
+function abrir(id) { document.getElementById(id).classList.add('on'); }
+function fechar(id) { document.getElementById(id).classList.remove('on'); }
+document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('on'); }));
+
+/* ---------- Sessão ---------- */
+function guardarSessao(token, aluno) {
+  estado.token = token;
+  estado.aluno = aluno;
+  localStorage.setItem('az_token', token);
+  desenharUser();
+}
+function sair() {
+  estado.token = '';
+  estado.aluno = null;
+  localStorage.removeItem('az_token');
+  desenharUser();
+  toast('Saíste da conta.');
+}
+function desenharUser() {
+  const z = document.getElementById('zonaUser');
+  if (estado.aluno) {
+    z.innerHTML = botaoFoto() + '<span>' + esc(estado.aluno.nome.split(' ')[0]) + '</span><button class="btn sec" onclick="abrirInscricoes()">Minhas inscrições</button><button class="btn sec" onclick="sair()">Sair</button>';
+  } else {
+    z.innerHTML = '<button class="btn" onclick="abrirAuth(\'login\')">Entrar</button>';
+  }
+}
+async function verificarSessao() {
+  if (!estado.token) return;
+  try {
+    const r = await api('/api/eu');
+    if (r.tipo === 'aluno') { estado.aluno = r.dados; }
+    else { estado.token = ''; localStorage.removeItem('az_token'); }
+  } catch {
+    estado.token = '';
+    localStorage.removeItem('az_token');
+  }
+}
+
+/* ---------- Foto do aluno ---------- */
+function botaoFoto() {
+  const f = estado.aluno.foto || '';
+  return '<button class="mfoto" title="Mudar a minha foto" onclick="document.getElementById(\'aFoto\').click()">' +
+    (/^data:image\//.test(f) ? '<img src="' + esc(f) + '" alt="">' : esc(estado.aluno.nome.charAt(0).toUpperCase())) + '</button>';
+}
+function lerFoto(ficheiro) {
+  return new Promise((ok, ko) => {
+    const r = new FileReader();
+    r.onerror = () => ko(new Error('Não foi possível ler a imagem.'));
+    r.onload = () => {
+      const img = new Image();
+      img.onerror = () => ko(new Error('Imagem inválida.'));
+      img.onload = () => {
+        const s = 240, cv = document.createElement('canvas');
+        cv.width = s; cv.height = s;
+        const m = Math.min(img.width, img.height);
+        cv.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s);
+        ok(cv.toDataURL('image/jpeg', 0.8));
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(ficheiro);
+  });
+}
+async function mudarFoto(e) {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try {
+    const r = await api('/api/aluno/foto', { method: 'PUT', body: { foto: await lerFoto(f) } });
+    estado.aluno.foto = r.foto;
+    desenharUser();
+    toast('Foto actualizada.');
+  } catch (err) { toast(err.message); }
+}
+
+/* ---------- Conta ---------- */
+function abrirAuth(aba) {
+  abaAuth(aba);
+  document.getElementById('rErro').textContent = '';
+  document.getElementById('lErro').textContent = '';
+  abrir('ovAuth');
+}
+function abaAuth(aba) {
+  const reg = aba === 'registo';
+  document.getElementById('formRegisto').style.display = reg ? 'block' : 'none';
+  document.getElementById('formLogin').style.display = reg ? 'none' : 'block';
+  document.getElementById('abaRegisto').classList.toggle('on', reg);
+  document.getElementById('abaLogin').classList.toggle('on', !reg);
+  document.getElementById('authTitulo').textContent = reg ? 'Cria a tua conta' : 'Entrar na tua conta';
+}
+async function depoisDeEntrar() {
+  fechar('ovAuth');
+  if (estado.pendente) {
+    const id = estado.pendente;
+    estado.pendente = null;
+    abrirCurso(id);
+  }
+}
+async function enviarRegisto(e) {
+  e.preventDefault();
+  const erro = document.getElementById('rErro');
+  erro.textContent = '';
+  try {
+    const r = await api('/api/aluno/registo', {
+      method: 'POST',
+      body: {
+        nome: document.getElementById('rNome').value,
+        numero: document.getElementById('rNumero').value,
+        senha: document.getElementById('rSenha').value,
+        instituicao: document.getElementById('rInst').value,
+        ano: document.getElementById('rAno').value
+      }
+    });
+    guardarSessao(r.token, r.aluno);
+    e.target.reset();
+    depoisDeEntrar();
+  } catch (err) { erro.textContent = err.message; }
+}
+async function enviarLogin(e) {
+  e.preventDefault();
+  const erro = document.getElementById('lErro');
+  erro.textContent = '';
+  try {
+    const r = await api('/api/aluno/login', {
+      method: 'POST',
+      body: { numero: document.getElementById('lNumero').value, senha: document.getElementById('lSenha').value }
+    });
+    guardarSessao(r.token, r.aluno);
+    e.target.reset();
+    depoisDeEntrar();
+  } catch (err) { erro.textContent = err.message; }
+}
+
+/* ---------- Acesso escondido aos professores ---------- */
+['abaRegisto', 'abaLogin'].forEach(id => {
+  const b = document.getElementById(id);
+  let t = null;
+  const parar = () => { clearTimeout(t); t = null; };
+  b.style.userSelect = 'none';
+  b.style.webkitUserSelect = 'none';
+  b.style.webkitTouchCallout = 'none';
+  b.addEventListener('pointerdown', () => {
+    parar();
+    t = setTimeout(() => { location.href = '/professor.html'; }, 6000);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, parar));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+});
+
+/* ---------- Atalho do admin: Ctrl + . ---------- */
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === '.') {
+    e.preventDefault();
+    location.href = '/admin.html';
+  }
+});
+
+/* ---------- Auxiliares de texto ---------- */
+function preco(c, t) { return c['preco_' + t] || estado.config['preco_' + t]; }
+function abrev(dia) { return String(dia).split(', ').map(d => d.slice(0, 3)).join(' · '); }
+function resumoHorarios(c, t) {
+  const hs = (c.horarios || []).filter(h => h.tipo === t);
+  if (!hs.length) return '<span class="hr mais">Horários por definir</span>';
+  const vis = hs.slice(0, 2).map(h => '<span class="hr">' + esc(abrev(h.dia)) + ' · ' + esc(h.hora) + '</span>').join('');
+  return vis + (hs.length > 2 ? '<span class="hr mais">+' + (hs.length - 2) + '</span>' : '');
+}
+function analisar(texto) {
+  const out = [];
+  let aberto = null;
+  String(texto || '').split(/\r?\n/).forEach(bruto => {
+    const l = bruto.trim();
+    if (!l) { aberto = null; return; }
+    const m = l.match(/^([^:]{1,40}):(?![\d\/])\s*(.*)$/);
+    if (m) {
+      const titulo = m[1].trim();
+      const resto = m[2].trim();
+      if (resto) {
+        const sep = resto.includes(';') ? ';' : ',';
+        out.push({ tipo: 'bloco', titulo, itens: resto.split(sep).map(x => x.trim()).filter(Boolean) });
+        aberto = null;
+      } else {
+        aberto = { tipo: 'bloco', titulo, itens: [] };
+        out.push(aberto);
+      }
+      return;
+    }
+    if (aberto) { aberto.itens.push(l.replace(/^[-•*–]\s*/, '')); return; }
+    out.push({ tipo: 'p', texto: l });
+  });
+  return out.map(b => (b.tipo === 'bloco' && !b.itens.length) ? { tipo: 'p', texto: b.titulo + ':' } : b);
+}
+function paragrafos(texto) {
+  return analisar(texto).map(b => {
+    if (b.tipo === 'p') return '<p>' + esc(b.texto) + '</p>';
+    return '<div class="kb"><button type="button" class="kb-h" onclick="this.parentElement.classList.toggle(\'fechado\')">' +
+      '<span class="kb-t">' + esc(b.titulo) + '</span><span class="kb-n">' + b.itens.length + '</span><span class="kb-s">▾</span></button>' +
+      '<ul class="kb-l">' + b.itens.map((x, i) => '<li style="--i:' + i + '">' + esc(x) + '</li>').join('') + '</ul></div>';
+  }).join('');
+}
+function miniDescricao(texto) {
+  const it = analisar(texto);
+  const p = it.find(x => x.tipo === 'p');
+  const b = it.find(x => x.tipo === 'bloco');
+  let h = '';
+  if (p) h += '<div class="desc">' + esc(p.texto) + '</div>';
+  if (b) {
+    h += '<div class="mini"><span class="mini-t">' + esc(b.titulo) + '</span>' +
+      b.itens.slice(0, 3).map(x => '<span class="mini-c">' + esc(x) + '</span>').join('') +
+      (b.itens.length > 3 ? '<span class="mini-c mais">+' + (b.itens.length - 3) + '</span>' : '') + '</div>';
+  }
+  return h;
+}
+function avatarCurso(c) {
+  const f = c.foto || '';
+  if (/^data:image\//.test(f)) return '<img class="cav" src="' + esc(f) + '" alt="">';
+  return '<div class="cav">' + esc((c.professor || '?').charAt(0).toUpperCase()) + '</div>';
+}
+
+/* ---------- Tema ---------- */
+function aplicarTema(t) {
+  document.documentElement.dataset.tema = t;
+  localStorage.setItem('ba_tema', t);
+  const b = document.getElementById('btnTema');
+  if (b) b.textContent = t === 'claro' ? '☾' : '☀';
+}
+function trocarTema() { aplicarTema(document.documentElement.dataset.tema === 'claro' ? 'escuro' : 'claro'); }
+aplicarTema(document.documentElement.dataset.tema || 'escuro');
+
+/* ---------- Lista de cursos ---------- */
+async function carregarCursos() {
+  try {
+    estado.cursos = await api('/api/cursos');
+  } catch (err) {
+    document.getElementById('lista').innerHTML = '<div class="vazio">Não foi possível carregar os cursos.</div>';
+    return;
+  }
+  desenharLista();
+  atualizarHero();
+}
+function desenharLista() {
+  const q = estado.pesquisa.toLowerCase().trim();
+  const lista = estado.cursos.filter(c => {
+    if (estado.filtro === 'grupo' && !c.grupo) return false;
+    if (estado.filtro === 'particular' && !c.particular) return false;
+    if (!q) return true;
+    return (c.titulo + ' ' + c.professor + ' ' + c.escola).toLowerCase().includes(q);
+  });
+  const el = document.getElementById('lista');
+  if (!lista.length) {
+    el.innerHTML = '<div class="vazio" style="grid-column:1/-1">Nenhum curso encontrado.</div>';
+    return;
+  }
+  el.innerHTML = lista.map(c => `
+    <div class="card" onclick="abrirCurso(${c.id})">
+      <div class="chead">
+        ${avatarCurso(c)}
+        <div>
+          <h3>${esc(c.titulo)}</h3>
+          <div class="prof"><a class="lprof" href="/professor-publico.html?id=${c.professor_id}" onclick="event.stopPropagation()">${esc(c.professor)}</a></div>
+          <div class="esc">${esc(c.escola)}</div>
+        </div>
+      </div>
+      ${miniDescricao(c.descricao)}
+      ${c.grupo ? '<div class="linha"><div class="lt">Grupo · ' + esc(estado.config.preco_grupo) + ' Kz</div><div class="hrs">' + resumoHorarios(c, 'grupo') + '</div></div>' : ''}
+      ${c.particular ? '<div class="linha"><div class="lt">Particular · ' + esc(estado.config.preco_particular) + ' Kz</div><div class="hrs">' + resumoHorarios(c, 'particular') + '</div></div>' : ''}
+      <div class="ver">Ver detalhes →</div>
+    </div>`).join('');
+}
+document.getElementById('pesquisa').addEventListener('input', e => { estado.pesquisa = e.target.value; desenharLista(); });
+document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  estado.filtro = b.dataset.f;
+  desenharLista();
+}));
+
+/* ---------- Detalhe do curso ---------- */
+async function abrirCurso(id) {
+  if (!estado.aluno) {
+    estado.pendente = id;
+    abrirAuth('registo');
+    return;
+  }
+  try {
+    estado.curso = await api('/api/cursos/' + id);
+  } catch (err) { toast(err.message); return; }
+  estado.tipo = estado.curso.grupo ? 'grupo' : 'particular';
+  estado.horarioId = null;
+  desenharCurso();
+  abrir('ovCurso');
+}
+function fotoProf(c) {
+  const f = c.foto || '';
+  if (/^(data:image\/|https?:\/\/)/.test(f)) return '<img class="avatar" src="' + esc(f) + '" alt="">';
+  return '<div class="avatar">' + esc((c.professor || '?').charAt(0).toUpperCase()) + '</div>';
+}
+function desenharCurso() {
+  const c = estado.curso;
+  const hs = c.horarios.filter(h => h.tipo === estado.tipo);
+  document.getElementById('cursoCorpo').innerHTML = `
+    <div class="prof-topo">
+      ${fotoProf(c)}
+      <div>
+        <h2 style="margin:0">${esc(c.titulo)}</h2>
+        <div><a class="lprof" href="/professor-publico.html?id=${c.professor_id}">${esc(c.professor)}</a></div>
+        <div style="font-size:13px;color:var(--mut)">${esc(c.escola)}</div>
+      </div>
+    </div>
+    ${c.descricao ? '<div class="sec-t">Sobre o curso</div><div class="txt">' + paragrafos(c.descricao) + '</div>' : ''}
+    ${c.professor_descricao ? '<div class="sec-t">Sobre o professor</div><div class="txt">' + paragrafos(c.professor_descricao) + '</div>' : ''}
+
+    <div class="sec-t">Tipo de aula</div>
+    <div class="opcoes">
+      ${c.grupo ? '<div class="opc ' + (estado.tipo === 'grupo' ? 'on' : '') + '" onclick="escolherTipo(\'grupo\')">Em grupo · ' + esc(estado.config.preco_grupo) + ' Kz</div>' : ''}
+      ${c.particular ? '<div class="opc ' + (estado.tipo === 'particular' ? 'on' : '') + '" onclick="escolherTipo(\'particular\')">Particular · ' + esc(estado.config.preco_particular) + ' Kz</div>' : ''}
+    </div>
+
+    <div class="sec-t">Horários</div>
+    <div class="opcoes">
+      ${hs.length ? hs.map(htmlHorario).join('')
+        : '<span style="color:var(--mut);font-size:14px">O professor ainda não definiu horários para este tipo.</span>'}
+    </div>
+
+        ${botaoInscrever()}
+    <button class="btn sec full" onclick="partilharCurso()">Partilhar este curso</button>
+    <p class="nota">O pagamento é feito por WhatsApp. A inscrição só fica activa depois de confirmada.</p>`;
+}
+function escolherTipo(t) { estado.tipo = t; estado.horarioId = null; desenharCurso(); }
+function escolherHorario(id) { estado.horarioId = id; desenharCurso(); }
+function htmlHorario(h) {
+  const txt = esc(h.dia) + ' · ' + esc(h.hora);
+  if (h.ocupado) return '<div class="opc ocupado">' + txt + ' · ocupado</div>';
+  return '<div class="opc ' + (estado.horarioId === h.id ? 'on' : '') + '" onclick="escolherHorario(' + h.id + ')">' + txt + '</div>';
+}
+function minhaInsc(tipo) {
+  return ((estado.curso && estado.curso.minhas) || []).find(m => m.tipo === tipo && m.estado !== 'rejeitada');
+}
+function botaoInscrever() {
+  const m = minhaInsc(estado.tipo);
+  if (m) {
+    return '<div class="aviso ' + m.estado + '">' + (m.estado === 'activa'
+      ? 'Já tens inscrição activa neste tipo de aula.'
+      : 'Inscrição pendente: a aguardar a confirmação do pagamento.') + '</div>';
+  }
+  return '<button class="btn full" id="btnInscrever" onclick="inscrever()" ' + (estado.horarioId ? '' : 'disabled') + '>Inscrever-me</button>';
+}
+function linkWhatsApp(i) {
+  const a = estado.aluno || {};
+  const msg = 'Olá! Fiz uma inscrição na B Academy.\n' +
+    'Inscrição nº ' + i.id + '\n' +
+    'Estudante: ' + a.nome + ' (' + a.numero + ')\n' +
+    'Curso: ' + i.curso_titulo + '\n' +
+    'Professor: ' + i.professor + '\n' +
+    'Aula: ' + (i.tipo === 'grupo' ? 'Em grupo' : 'Particular') + '\n' +
+    'Horário: ' + (i.dia ? i.dia + ' · ' + i.hora : 'a definir') + '\n' +
+    'Valor: ' + i.valor + ' Kz\n' +
+    'Vou enviar o comprovativo do pagamento.';
+  return 'https://wa.me/' + estado.config.whatsapp_admin + '?text=' + encodeURIComponent(msg);
+}
+async function inscrever() {
+  const btn = document.getElementById('btnInscrever');
+  if (btn) btn.disabled = true;
+  try {
+    const r = await api('/api/aluno/inscricoes', {
+      method: 'POST',
+      body: { curso_id: estado.curso.id, tipo: estado.tipo, horario_id: estado.horarioId }
+    });
+    mostrarConfirmacao(r.inscricao);
+  } catch (err) {
+    toast(err.message);
+    if (btn) btn.disabled = false;
+  }
+}
+function mostrarConfirmacao(i) {
+  document.getElementById('cursoCorpo').innerHTML = `
+    <div class="ok-topo">✓</div>
+    <h2 style="text-align:center">Inscrição registada</h2>
+    <div class="resumo">
+      <div><span>Inscrição</span><span>nº ${i.id}</span></div>
+      <div><span>Curso</span><span>${esc(i.curso_titulo)}</span></div>
+      <div><span>Professor</span><span>${esc(i.professor)}</span></div>
+      <div><span>Aula</span><span>${i.tipo === 'grupo' ? 'Em grupo' : 'Particular'}</span></div>
+      <div><span>Horário</span><span>${esc(i.dia)} · ${esc(i.hora)}</span></div>
+      <div><span>Valor</span><span>${esc(i.valor)} Kz</span></div>
+    </div>
+    <p style="font-size:14px">Falta só o pagamento: envia o comprovativo por WhatsApp. A inscrição fica <strong>pendente</strong> até ser confirmada.</p>
+    <a class="btn wa full" href="${linkWhatsApp(i)}" target="_blank" rel="noopener">Abrir WhatsApp e enviar</a>
+    <button class="btn sec full" onclick="fechar('ovCurso');abrirInscricoes()">Ver minhas inscrições</button>`;
+}
+async function abrirInscricoes() {
+  abrir('ovInsc');
+  const el = document.getElementById('inscCorpo');
+  el.innerHTML = '<div class="vazio">A carregar...</div>';
+  try {
+    const lista = await api('/api/aluno/inscricoes');
+    if (!lista.length) { el.innerHTML = '<div class="vazio">Ainda não tens inscrições.</div>'; return; }
+    const rotulo = { pendente: 'Pendente', activa: 'Activa', rejeitada: 'Rejeitada' };
+    el.innerHTML = lista.map(i => {
+      let extra = '';
+      if (i.estado === 'pendente') {
+        extra = '<a href="' + linkWhatsApp(i) + '" target="_blank" rel="noopener">Enviar comprovativo por WhatsApp →</a>';
+      } else if (i.estado === 'activa' && i.professor_numero) {
+        extra = '<div class="meta">Contacto do professor: <a href="https://wa.me/244' + esc(i.professor_numero) + '" target="_blank" rel="noopener">' + esc(i.professor_numero) + '</a></div>';
+      } else if (i.estado === 'rejeitada') {
+        extra = '<div class="meta">Esta inscrição foi rejeitada. Podes inscrever-te de novo no curso.</div>';
+      }
+      return '<div class="insc">' +
+        '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h3>' + esc(i.curso_titulo) + '</h3>' +
+        '<span class="badge-e ' + i.estado + '">' + rotulo[i.estado] + '</span></div>' +
+        '<div class="meta">' + esc(i.professor) + ' · ' + esc(i.escola) + '<br>' +
+        (i.tipo === 'grupo' ? 'Em grupo' : 'Particular') + ' · ' + (i.dia ? esc(i.dia) + ' · ' + esc(i.hora) : 'horário removido') +
+        ' · ' + esc(i.valor) + ' Kz<br>Inscrição nº ' + i.id + ' · ' + new Date(i.criado_em).toLocaleDateString('pt-PT') + '</div>' +
+        extra + '</div>';
+    }).join('');
+  } catch (err) {
+    el.innerHTML = '<div class="vazio">' + esc(err.message) + '</div>';
+  }
+}
+
+/* ---------- Partilha ---------- */
+function partilharCurso() {
+  const c = estado.curso;
+  partilhar('Curso "' + c.titulo + '" com ' + c.professor + ' na B Academy:', '/?curso=' + c.id);
+}
+
+/* ---------- Abas do site ---------- */
+function irSite(s) {
+  const t = s === 'test';
+  document.getElementById('secCursos').style.display = t ? 'none' : 'block';
+  document.getElementById('secTest').style.display = t ? 'block' : 'none';
+  document.getElementById('abCursos').classList.toggle('on', !t);
+  document.getElementById('abTest').classList.toggle('on', t);
+}
+
+/* ---------- Testemunhos ---------- */
+async function carregarTestemunhos() {
+  const el = document.getElementById('listaTest');
+  try {
+    const lista = await api('/api/testemunhos');
+    el.innerHTML = lista.length ? lista.map(t => '<div class="test"><p>' + esc(t.texto) + '</p><div class="chead" style="margin:0">' +
+      (/^data:image\//.test(t.foto || '') ? '<img class="cav" src="' + esc(t.foto) + '" alt="">' : '<div class="cav">' + esc(t.nome.charAt(0).toUpperCase()) + '</div>') +
+      '<div><strong>' + esc(t.nome) + '</strong><div class="esc">' + esc(t.instituicao) + '</div></div></div></div>').join('')
+      : '<div class="vazio" style="grid-column:1/-1">Ainda não há testemunhos.</div>';
+  } catch { el.innerHTML = ''; }
+}
+async function abrirTestemunho() {
+  if (!estado.aluno) return abrirAuth('login');
+  try {
+    const r = await api('/api/aluno/testemunho');
+    const t = r.testemunho;
+    const rotulo = { pendente: 'a aguardar aprovação', aprovado: 'publicado', rejeitado: 'não aprovado' };
+    document.getElementById('testInfo').textContent = !r.pode ? 'Só podes escrever depois de teres uma inscrição activa.'
+      : t ? 'O teu testemunho está ' + rotulo[t.estado] + '. Se o alterares, volta a ser analisado.'
+      : 'Aparece no site com o teu nome, instituição e foto, depois de aprovado.';
+    document.getElementById('formTest').style.display = r.pode ? 'block' : 'none';
+    document.getElementById('testTexto').value = t ? t.texto : '';
+    document.getElementById('testErro').textContent = '';
+    abrir('ovTest');
+  } catch (err) { toast(err.message); }
+}
+async function enviarTestemunho(e) {
+  e.preventDefault();
+  try {
+    await api('/api/aluno/testemunho', { method: 'POST', body: { texto: document.getElementById('testTexto').value } });
+    fechar('ovTest');
+    toast('Testemunho enviado. Aparece depois de aprovado.');
+    carregarTestemunhos();
+  } catch (err) { document.getElementById('testErro').textContent = err.message; }
+}
+carregarTestemunhos();
+
+
+/* ---------- Movimento e efeitos ---------- */
+const MENOS_MOVIMENTO = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function fundo() {
+  const cv = document.getElementById('fundo'), cx = cv.getContext('2d');
+  let w, h, pts = [], rato = { x: -999, y: -999 }, ativo = true;
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  function medir() {
+    w = innerWidth; h = innerHeight;
+    cv.width = w * dpr; cv.height = h * dpr;
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.min(70, Math.round(w * h / 22000));
+    pts = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35, r: Math.random() * 1.6 + .8 }));
+  }
+  function desenhar() {
+    cx.clearRect(0, 0, w, h);
+    const claro = document.documentElement.dataset.tema === 'claro';
+    const c = claro ? '161,98,7' : '250,204,21', k = claro ? .55 : 1;
+    for (const p of pts) {
+      if (!MENOS_MOVIMENTO) { p.x += p.vx; p.y += p.vy; }
+      if (p.x < 0 || p.x > w) p.vx *= -1;
+      if (p.y < 0 || p.y > h) p.vy *= -1;
+      const dx = p.x - rato.x, dy = p.y - rato.y, d = Math.hypot(dx, dy);
+      if (d < 120 && d > 0 && !MENOS_MOVIMENTO) { p.x += dx / d * 1.2; p.y += dy / d * 1.2; }
+      cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fillStyle = 'rgba(' + c + ',' + .7 * k + ')'; cx.fill();
+    }
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+      const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+      if (d < 130) { cx.strokeStyle = 'rgba(' + c + ',' + (1 - d / 130) * .28 * k + ')'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(pts[i].x, pts[i].y); cx.lineTo(pts[j].x, pts[j].y); cx.stroke(); }
+    }
+  }
+  function ciclo() { if (ativo) desenhar(); if (!MENOS_MOVIMENTO) requestAnimationFrame(ciclo); }
+  addEventListener('resize', medir);
+  addEventListener('pointermove', e => { rato.x = e.clientX; rato.y = e.clientY; });
+  document.addEventListener('visibilitychange', () => { ativo = !document.hidden; });
+  medir(); ciclo();
+})();
+(function escrever() {
+  const el = document.getElementById('digita');
+  const palavras = ['Matemática', 'Física', 'Química', 'Programação', 'Ciência'];
+  if (MENOS_MOVIMENTO) return;
+  let i = 0, n = 0, apagar = false;
+  (function passo() {
+    const p = palavras[i];
+    n += apagar ? -1 : 1;
+    el.textContent = p.slice(0, n);
+    let t = apagar ? 45 : 95;
+    if (!apagar && n === p.length) { apagar = true; t = 1700; }
+    else if (apagar && n === 0) { apagar = false; i = (i + 1) % palavras.length; t = 350; }
+    setTimeout(passo, t);
+  })();
+})();
+function contar(el, fim) {
+  if (MENOS_MOVIMENTO || fim === 0) { el.textContent = fim; return; }
+  const ini = performance.now(), dur = 1300;
+  (function f(t) {
+    const k = Math.min(1, (t - ini) / dur);
+    el.textContent = Math.round(fim * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) requestAnimationFrame(f);
+  })(ini);
+}
+function atualizarHero() {
+  contar(document.getElementById('nCursos'), estado.cursos.length);
+  contar(document.getElementById('nProfs'), new Set(estado.cursos.map(c => c.professor_id)).size);
+}
+
+/* ---------- Arranque ---------- */
+(async function iniciar() {
+  try { estado.config = { ...estado.config, ...(await api('/api/config/publica')) }; } catch {}
+  await verificarSessao();
+  desenharUser();
+  carregarCursos();
+  const pedido = parseInt(new URLSearchParams(location.search).get('curso'), 10);
+  if (pedido) abrirCurso(pedido);
+})();
+</script>
+</body>
+</html>
