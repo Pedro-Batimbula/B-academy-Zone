@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda de Prioridades</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1b2433">
+<link rel="icon" href="icon.svg">
+<style>
+:root{
+  --bg:#eef1f4; --card:#fff; --ink:#1b2433; --mut:#6b7686; --bd:#d5dbe3;
+  --q1:#c8372d; --q2:#1f6f5c; --q3:#b7791f; --q4:#6b7686;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--sans)}
+header{padding:20px 24px 0;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+h1{font:700 26px var(--serif);margin:0}
+.data{color:var(--mut);font-size:14px}
+main{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:20px;padding:20px 24px 40px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+h2{font:700 18px var(--serif);margin:0 0 10px}
+h3{font:700 15px var(--serif);margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:12px 14px;margin-bottom:12px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
+li .ed{flex:1}
+.ed{outline:none;border-radius:3px;padding:0 3px;word-break:break-word}
+.ed:focus{background:#e6f0ff}
+.feito{text-decoration:line-through;color:var(--mut)}
+.x{border:0;background:none;color:var(--mut);cursor:pointer;font-size:18px;line-height:1;padding:0 4px}
+.x:hover{color:var(--q1)}
+form.add{display:flex;gap:6px;margin-top:6px}
+input[type=text],input[type=datetime-local],input[type=number]{font:inherit;padding:6px 8px;border:1px solid var(--bd);border-radius:4px;background:#fff;color:var(--ink)}
+form.add input[type=text]{flex:1;min-width:0}
+button.btn{font:inherit;font-weight:600;padding:6px 12px;border:0;border-radius:4px;background:var(--ink);color:#fff;cursor:pointer}
+button:focus-visible,input:focus-visible,.ed:focus-visible{outline:2px solid #2f6bff;outline-offset:1px}
+.nova{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.nova .opts{grid-column:1/-1;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.matriz{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.matriz{grid-template-columns:1fr}}
+.q{background:var(--card);border:1px solid var(--bd);border-top:5px solid var(--c);border-radius:6px;padding:12px 14px;min-height:120px}
+.q h3{color:var(--c)}
+.q small{display:block;color:var(--mut);margin-bottom:6px}
+.q.foco{grid-row:span 2}
+.t{display:grid;grid-template-columns:auto 1fr auto;gap:8px;padding:8px 0;border-top:1px solid var(--bd)}
+.t .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px;font-size:13px;color:var(--mut)}
+.t input[type=datetime-local]{padding:2px 4px;font-size:13px}
+.btns{display:flex;gap:4px;align-items:flex-start;flex-wrap:wrap;justify-content:flex-end}
+.chip{font:inherit;font-size:12px;padding:2px 8px;border:1px solid var(--bd);border-radius:12px;background:#fff;color:var(--mut);cursor:pointer}
+.chip.on.imp{background:var(--q2);border-color:var(--q2);color:#fff}
+.chip.on.urg{background:var(--q1);border-color:var(--q1);color:#fff}
+.chip.auto{background:#fde8e6;border-color:var(--q1);color:var(--q1)}
+.atraso{color:var(--q1);font-weight:600}
+.vazio{color:var(--mut);font-size:13px;padding:6px 0}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--mut)}
+.corpo{flex:1;min-width:0}
+.bol{width:24px;height:24px;border-radius:50%;border:2px solid var(--q2);background:#fff;color:var(--q2);font-weight:700;line-height:1;cursor:pointer;padding:0;flex:none}
+.bol:hover{background:var(--q2);color:#fff}
+.barra{height:8px;background:#e3e8ee;border-radius:4px;overflow:hidden;margin-top:4px}
+.barra i{display:block;height:100%;background:var(--q2);transition:width .3s}
+.pc{font-size:12px;color:var(--mut);cursor:pointer;margin-right:6px}
+.tag{font-size:11px;padding:1px 7px;border-radius:10px;background:#e6f0ff;color:#2b4a8b}
+.log{font-size:13px;color:var(--mut);margin-top:4px}
+.log div{padding:2px 0;border-top:1px dashed var(--bd)}
+textarea,select,input[type=date]{font:inherit;width:100%;padding:6px 8px;border:1px solid var(--bd);border-radius:4px;background:#fff;color:var(--ink)}
+textarea{resize:vertical}
+label.f{display:block;font-size:13px;font-weight:600;margin-top:10px}
+.ov{position:fixed;inset:0;background:rgba(27,36,51,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.ov.on{display:flex}
+.ov .box{background:var(--card);border-radius:8px;max-width:680px;width:100%;max-height:90vh;overflow:auto;padding:22px}
+.ov .acoes{display:flex;gap:8px;margin-top:14px;justify-content:flex-end}
+.acs{display:flex;flex-direction:column;gap:6px;align-items:center;flex:none}
+.btns{flex-direction:column;flex-wrap:nowrap;align-items:stretch}
+details.sec{background:var(--card);border:1px solid var(--bd);border-radius:6px;margin-bottom:12px}
+details.sec>summary{list-style:none;cursor:pointer;padding:12px 14px;font:700 16px var(--serif);display:flex;justify-content:space-between;align-items:center;gap:8px}
+details.sec>summary::-webkit-details-marker,.q>summary::-webkit-details-marker{display:none}
+details.sec>summary::after,.q>summary::after{content:"▾";color:var(--mut);margin-left:auto}
+details.sec[open]>summary::after,.q[open]>summary::after{content:"▴"}
+details.sec>.in{padding:0 14px 12px}
+details.sec details.sec{box-shadow:none;margin:8px 0 0}
+.n{font:600 12px var(--sans);color:var(--mut)}
+.q>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+.q summary h3{margin:0}
+details.q:not([open]){min-height:0;grid-row:auto}
+@media(max-width:560px){main{padding:12px}header{padding:14px 12px 0}h1{font-size:22px}.ov .box,#modal .box{padding:14px}}
+div.f{font-size:13px;font-weight:600;margin-top:10px}
+.vb{white-space:pre-wrap;background:#f6f8fa;border:1px solid var(--bd);border-radius:4px;padding:6px 8px;margin-top:4px}
+.abas{display:flex;gap:6px;padding:12px 24px 0;flex-wrap:wrap}
+.abas .btn.sec.on{background:var(--ink);color:#fff}
+#calv{display:none;grid-template-columns:200px 1fr 260px;gap:14px;padding:14px 24px 40px;align-items:start}
+#calv.on{display:grid}
+@media(max-width:1000px){#calv.on{grid-template-columns:1fr}}
+.cnav{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.cnav h2{margin:0}
+.sem{display:grid;grid-template-columns:44px repeat(7,1fr);background:var(--card);border:1px solid var(--bd);border-radius:6px;overflow:auto;max-height:640px}
+.sem .cab{position:sticky;top:0;z-index:3;background:var(--card);text-align:center;padding:6px 2px;border-bottom:1px solid var(--bd);font-size:13px}
+.sem .cab.hoje b{background:var(--q2);color:#fff;border-radius:12px;padding:2px 8px}
+.hrs div{height:48px;font-size:11px;color:var(--mut);text-align:right;padding-right:4px;border-top:1px solid var(--bd)}
+.dia{position:relative;height:768px;border-left:1px solid var(--bd);background-color:var(--card);background-image:repeating-linear-gradient(transparent 0 47px,var(--bd) 47px 48px)}
+.dia.hoje{background-color:#eaf6f1}
+.ev{position:absolute;border-radius:5px;color:#fff;font-size:12px;padding:3px 5px;overflow:hidden;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.ag{background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--c);border-radius:6px;padding:8px 10px;margin-top:6px;cursor:pointer}
+.cl{display:flex;align-items:center;gap:8px;padding:5px 0}
+.cl i{width:18px;height:18px;border-radius:50%;border:2px solid var(--c);cursor:pointer;flex:none}
+.cl i.on{background:var(--c)}
+.sem .prl{border-left:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:4px;min-width:0;min-height:44px;font-size:12px;cursor:pointer}
+.sem .prl.hoje{background:#eaf6f1}
+#rotm input:not([type=checkbox]),#rotm select,#trlm input,#trlm select{font:inherit;width:100%;padding:6px 8px;border:1px solid var(--bd);border-radius:4px;margin-top:4px}
+#provm input{font:inherit;width:100%;padding:6px 8px;border:1px solid var(--bd);border-radius:4px;margin-top:4px}
+.sem .lab{border-bottom:1px solid var(--bd);font-size:11px;color:var(--mut);text-align:right;padding:4px}
+.sem .orc,.sem .lin{border-left:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:4px;min-width:0}
+.sem .orc{cursor:pointer;text-align:center;font-size:11px;line-height:1.3}
+.sem .orc:hover{background:#f6f8fa}
+.sem .lin{min-height:120px;font-size:12px}
+.sem .orc.hoje,.sem .lin.hoje{background:#eaf6f1}
+.sem .ev2{border-radius:4px;color:#fff;padding:2px 5px;margin-top:3px;cursor:pointer;overflow:hidden;text-overflow:ellipsis}
+#evm input,#evm select,#evm textarea{font:inherit;width:100%;padding:6px 8px;border:1px solid var(--bd);border-radius:4px;margin-top:4px}
+#evm input[type=color]{padding:0;height:34px}
+#aviso{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:6px;z-index:30;display:none;cursor:pointer}
+/* aviso minimizável */
+#aviso{align-items:center;gap:12px;max-width:90vw}
+#avMin{border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:50%;width:24px;height:24px;font-size:16px;line-height:1;cursor:pointer;flex:none;padding:0}
+#avDot{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:18px;height:18px;border-radius:50%;background:#000;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);z-index:30;display:none;padding:0;cursor:pointer}
+
+/* finanças */
+#finv{display:none;grid-template-columns:300px 1fr 300px;gap:14px;padding:14px 24px 40px;align-items:start}
+#finv.on{display:grid}
+@media(max-width:1000px){#finv.on{grid-template-columns:1fr}}
+@media(max-width:560px){#finv,#calv{padding:12px}}
+.saldo{font:700 30px var(--serif)}
+details.acc>summary{cursor:pointer;list-style:none;font:700 16px var(--serif);display:flex;justify-content:space-between;align-items:center;gap:8px}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::after{content:"▾";color:var(--mut)}
+details.acc[open]>summary::after{content:"▴"}
+details.acc[open]>summary{margin-bottom:10px}
+.pop{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(380px,92vw);max-height:90vh;overflow:auto;z-index:21;margin:0;box-shadow:0 8px 32px rgba(0,0,0,.35)}
+.pop.on{display:block}
+#fscrim{display:none;position:fixed;inset:0;background:rgba(27,36,51,.6);z-index:20}
+#fscrim.on{display:block}
+.pos{color:var(--q2)}
+.neg{color:var(--q1)}
+.fx{display:grid;gap:6px}
+.fx input[type=number],.fx input[type=text]{width:100%}
+.dsem{display:flex;gap:4px;flex-wrap:wrap;font-size:13px}
+.dsem label{display:flex;align-items:center;gap:3px;border:1px solid var(--bd);border-radius:12px;padding:2px 8px;background:#fff;cursor:pointer}
+.tb{width:100%;border-collapse:collapse;font-size:13px}
+.tb th,.tb td{padding:4px 6px;border-top:1px solid var(--bd);text-align:left}
+.tb th{color:var(--mut);font-weight:600}
+.tb .r{text-align:right}
+.mv{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--bd)}
+.mv .n{min-width:46px}
+.mv .v{margin-left:auto;font-weight:600;white-space:nowrap}
+.pv{padding:8px 0;border-top:1px solid var(--bd)}
+.pv:first-of-type{border-top:0}
+.dws{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.dws b{display:block;font-size:12px}
+
+/* memórias */
+#memv{display:none;padding:14px 24px 40px;max-width:860px}
+#memv.on{display:block}
+#memv .topo{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+#memv .topo input{flex:1;min-width:200px}
+#mCats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+@media(max-width:560px){#memv{padding:12px}}
+
+/* mobile app */
+#fabs,#scrim,#xp{display:none}
+@media(max-width:860px){
+  #fabs{display:flex;flex-direction:column;gap:10px;position:fixed;right:12px;bottom:16px;z-index:5;align-items:flex-end}
+  .fab{border:0;border-radius:22px;height:44px;padding:0 16px;font:600 13px var(--sans);background:var(--ink);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}
+  .fab.nv{background:var(--q2)}
+  body[data-v="c"] #fabs,body[data-v="f"] #fabs,body[data-v="m"] #fabs{display:none}
+  body[data-p] #scrim{display:block;position:fixed;inset:0;background:rgba(27,36,51,.5);z-index:17}
+  main{padding-bottom:120px}
+  body[data-p] #xp{display:block;position:fixed;top:calc(12vh - 16px);right:4px;width:34px;height:34px;border:0;border-radius:50%;background:var(--q1);color:#fff;font-size:22px;line-height:1;z-index:19;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer}
+  #obj>h2{display:none}
+  #obj>details.sec,#cNova{display:none}
+  body[data-p="geral"] #obj-geral,body[data-p="semana"] #obj-semana,body[data-p="mes"] #obj-mes,
+  body[data-p="semestre"] #obj-semestre,body[data-p="ano"] #obj-ano,body[data-p="tarefa"] #cNova{
+    display:block;position:fixed;left:12px;right:12px;top:12vh;max-height:70vh;overflow:auto;z-index:18;
+    margin:0;border-radius:14px;box-shadow:0 4px 24px rgba(0,0,0,.35)}
+}
+
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(27,36,51,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+#modal.on{display:flex}
+#modal .box{background:var(--card);border-radius:8px;max-width:620px;width:100%;max-height:90vh;overflow:auto;padding:22px}
+#modal .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){#modal .grid{grid-template-columns:1fr}}
+#modal .acoes{display:flex;gap:8px;margin-top:14px;justify-content:flex-end}
+button.sec{background:#fff;color:var(--ink);border:1px solid var(--bd)}
+@media(prefers-reduced-motion:no-preference){#modal.on .box{animation:ent .2s ease-out}}
+@keyframes ent{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Agenda de Prioridades</h1>
+  <span class="data" id="data"></span>
+</header>
+<div class="abas"><button class="btn sec" id="aP">Prioridades</button><button class="btn sec" id="aC">Calendário</button><button class="btn sec" id="aF">Finanças</button><button class="btn sec" id="aM">Memórias</button><button class="btn" id="bInst" style="display:none">Instalar app</button><button class="btn sec" id="bExp">Guardar cópia</button><button class="btn sec" id="bImp">Restaurar cópia</button><input type="file" id="bFile" accept="application/json,.json" style="display:none"></div>
+
+<main>
+  <aside id="obj"></aside>
+  <section>
+    <div class="card" id="pTreino" style="display:none"></div>
+    <div class="card" id="cNova">
+      <h2>Nova tarefa</h2>
+      <form id="fTarefa" class="nova">
+        <input type="text" id="tTexto" placeholder="O que tens de fazer?" required>
+        <button class="btn">Adicionar</button>
+        <div class="opts">
+          <label>Prazo <input type="datetime-local" id="tPrazo"></label>
+          <label><input type="checkbox" id="tImp"> Importante</label>
+          <label><input type="checkbox" id="tUrg"> Urgente</label>
+          <label>Custo (Kz) <input type="number" id="tCusto" min="0" step="any" style="width:110px"></label>
+          <label>Ganho (Kz) <input type="number" id="tLucro" min="0" step="any" style="width:110px"></label>
+        </div>
+      </form>
+      <div class="vazio">Com prazo a menos de 24 horas, a tarefa passa a urgente sozinha. Sem prazo, fica normal.</div>
+    </div>
+    <div class="matriz" id="matriz"></div>
+    <details><summary id="sumFeitas">Concluídas</summary><div id="feitas"></div></details>
+  </section>
+</main>
+
+<div id="calv">
+  <aside><h3>Calendários</h3><div id="cLista"></div><button class="btn sec" id="cAdd">+ Adicionar calendário</button></aside>
+  <section>
+    <div class="cnav"><h2 id="cTit"></h2><span class="n" id="cSem"></span>
+      <button class="btn sec" id="cAnt">‹</button><button class="btn sec" id="cHoje">Hoje</button><button class="btn sec" id="cSeg">›</button>
+      <button class="btn" id="cNovo">+ Evento</button><button class="btn sec" id="cModo"></button><button class="btn sec" id="cProva">+ Prova</button><button class="btn sec" id="cTreino">Treinamento</button><button class="btn sec" id="cNot"></button></div>
+    <div class="sem" id="cGrade"></div>
+  </section>
+  <aside><h3>Agenda</h3><div id="cAgenda"></div></aside>
+</div>
+
+<div id="finv">
+  <aside>
+    <div class="card">
+      <h3>Total na minha posse</h3>
+      <div class="saldo" id="fSaldo"></div>
+      <div class="vazio" id="fMes"></div>
+      <div class="vazio" id="fRes"></div>
+    </div>
+    <div class="card">
+      <h4>Conta bancária</h4>
+      <div class="saldo" id="fBanco"></div>
+      <h4>Carteira</h4>
+      <div class="saldo" id="fCart"></div>
+      <div class="vazio"><button type="button" class="btn sec" id="fAcerto">Acertar saldos</button></div>
+    </div>
+    <div class="card">
+      <h3>Registar</h3>
+      <div class="fx">
+        <button type="button" class="btn" data-pop="pIn">+ Entrada</button>
+        <button type="button" class="btn" data-pop="pOut">+ Saída</button>
+        <button type="button" class="btn sec" data-pop="pTr">Transferir</button>
+      </div>
+      <div id="fscrim"></div>
+    </div>
+    <div class="card pop" id="pTr">
+      <button type="button" class="x" data-fx style="float:right" title="Fechar">×</button>
+      <h3>Transferir</h3>
+      <form id="fTr" class="fx">
+        <select id="trDe"><option value="banco">Banco → Carteira</option><option value="carteira">Carteira → Banco</option></select>
+        <input type="number" id="trVal" placeholder="Valor (Kz)" min="0" step="any" required>
+        <input type="date" id="trData">
+        <button class="btn">Transferir</button>
+      </form>
+    </div>
+    <div class="card pop" id="pIn">
+      <button type="button" class="x" data-fx style="float:right" title="Fechar">×</button>
+      <h3>Entrada de dinheiro</h3>
+      <form id="fIn" class="fx">
+        <input type="number" id="iVal" placeholder="Valor (Kz)" min="0" step="any" required>
+        <input type="text" id="iNome" list="dlFontes" placeholder="Fornecedor / origem" required>
+        <select id="iConta"><option value="carteira">Para a carteira</option><option value="banco">Para a conta bancária</option></select>
+        <input type="date" id="iData">
+        <label><input type="checkbox" id="iPont"> Pontual (fora da previsão)</label>
+        <button class="btn">Adicionar entrada</button>
+      </form>
+    </div>
+    <div class="card pop" id="pOut">
+      <button type="button" class="x" data-fx style="float:right" title="Fechar">×</button>
+      <h3>Saída de dinheiro</h3>
+      <form id="fOut" class="fx">
+        <input type="number" id="oVal" placeholder="Valor (Kz)" min="0" step="any" required>
+        <input type="text" id="oNome" list="dlRazoes" placeholder="Razão (ex.: táxi, comida)" required>
+        <select id="oConta"><option value="carteira">Pagar da carteira</option><option value="banco">Pagar da conta bancária</option></select>
+        <input type="date" id="oData">
+        <select id="oCat"></select>
+        <label><input type="checkbox" id="oPont"> Pontual (ex.: propina)</label>
+        <button class="btn">Adicionar saída</button>
+      </form>
+    </div>
+    <div class="card">
+      <details class="acc"><summary>Com que frequência gastas?</summary>
+      <div class="vazio">Ex.: táxi de segunda a quinta 1700 Kz; adiciona outro padrão para sexta com 2000 Kz.</div>
+      <form id="fRec" class="fx">
+        <input type="text" id="rNome" list="dlRazoes" placeholder="Razão (ex.: táxi)" required>
+        <input type="number" id="rVal" placeholder="Valor por dia (Kz)" min="0" step="any" required>
+        <div class="dsem" id="rDias">
+          <label><input type="checkbox" value="1">Seg</label><label><input type="checkbox" value="2">Ter</label><label><input type="checkbox" value="3">Qua</label><label><input type="checkbox" value="4">Qui</label><label><input type="checkbox" value="5">Sex</label><label><input type="checkbox" value="6">Sáb</label><label><input type="checkbox" value="0">Dom</label>
+        </div>
+        <button class="btn">Guardar padrão</button>
+      </form>
+      <div id="fRecs"></div></details>
+    </div>
+    <div class="card">
+      <details class="acc"><summary>Táxi por tipo de dia</summary>
+      <div class="vazio">Quanto gastas por dia só em táxi. A previsão usa o mínimo, o meio e o máximo. Os dias de aulas ou visitas marcam-se nos eventos do calendário.</div>
+      <div class="fx">
+        <b>Dia normal</b>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><input type="number" id="txNmin" placeholder="Mín. (Kz)" min="0" step="any"><input type="number" id="txNmax" placeholder="Máx. (Kz)" min="0" step="any"></div>
+        <b>Dia de aulas ou visitas</b>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><input type="number" id="txAmin" placeholder="Mín. (Kz)" min="0" step="any"><input type="number" id="txAmax" placeholder="Máx. (Kz)" min="0" step="any"></div>
+        <button type="button" class="btn" id="txOk">Guardar</button>
+      </div></details>
+    </div>
+    <datalist id="dlFontes"></datalist>
+    <datalist id="dlRazoes"></datalist>
+    <div class="card pop" id="pEd">
+      <button type="button" class="x" data-fx style="float:right" title="Fechar">×</button>
+      <h3>Editar movimento</h3>
+      <form id="fMovEd" class="fx">
+        <input type="number" id="eValor" placeholder="Valor (Kz)" min="0" step="any" required>
+        <input type="text" id="eNomeM" list="dlRazoes" placeholder="Razão / origem">
+        <select id="eContaM"></select>
+        <select id="eCatM"></select>
+        <input type="date" id="eDataM">
+        <label><input type="checkbox" id="ePontM"> Pontual</label>
+        <button class="btn">Guardar alterações</button>
+      </form>
+    </div>
+  </aside>
+  <section>
+    <details class="card acc"><summary>Meta de poupança</summary><div id="fMeta"></div></details>
+    <details class="card acc"><summary>Categorias e orçamento (este mês)</summary><div id="fCats"></div><div class="vazio"><button type="button" class="btn sec" id="fSug">Categorizar automaticamente</button></div></details>
+    <details class="card acc"><summary>Previsão</summary><div id="fPrev"></div></details>
+    <details class="card acc"><summary>Frequência de gastos</summary><div id="fFreqOut"></div></details>
+    <details class="card acc"><summary>Frequência de entradas</summary><div id="fFreqIn"></div></details>
+    <details class="card acc"><summary>Gasto médio por dia da semana (Kz)</summary><div id="fSemana"></div></details>
+  </section>
+  <aside>
+    <details class="card acc"><summary>Movimentos</summary><div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><select id="fMesSel" style="flex:1;min-width:140px"></select><button type="button" class="btn sec" id="fExp">Baixar</button></div><div id="fResumo"></div><div id="fMov"></div></details>
+  </aside>
+</div>
+
+<div id="memv">
+  <div class="topo">
+    <input type="text" id="mQ" placeholder="Pesquisar nas memórias...">
+    <button class="btn" id="mHoje">Escrever o diário de hoje</button>
+  </div>
+  <div id="mCats"></div>
+  <div id="mLista"></div>
+</div>
+
+<div id="trlm" class="ov"><div class="box">
+  <h2>Treinamento · rotinas</h2>
+  <div id="trLista"></div>
+  <div class="acoes" style="justify-content:flex-start"><button class="btn" id="trNova">+ Nova rotina</button></div>
+  <h3 style="margin-top:14px">Ajustes</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+    <label class="f">Dia começa<input type="time" id="trJi"></label>
+    <label class="f">Dia acaba<input type="time" id="trJf"></label>
+    <label class="f">Estudo p/ prova (min)<input type="number" id="trEst" min="15" step="5"></label>
+  </div>
+  <div class="vazio">As rotinas são encaixadas nas horas livres entre estas duas horas (entre as 06:00 e as 22:00).</div>
+  <div class="acoes"><button class="btn" id="trOk">Fechar</button></div>
+</div></div>
+
+<div id="rotm" class="ov"><div class="box">
+  <h2 id="rotTit">Nova rotina</h2>
+  <label class="f">O que tens de fazer<input type="text" id="trNome" placeholder="Ex.: Ler 20 páginas"></label>
+  <label class="f">Categoria (opcional)<input type="text" id="trCat" list="dlCatTr" placeholder="Ex.: Leitura"></label>
+  <datalist id="dlCatTr"><option value="Escola"><option value="Leitura"><option value="Exercício"><option value="Habilidade"><option value="Tema a dominar"><option value="Desenvolvimento pessoal"></datalist>
+  <div class="f">Nos dias</div>
+  <div class="dsem" id="trDias">
+    <label><input type="checkbox" value="1">Seg</label><label><input type="checkbox" value="2">Ter</label><label><input type="checkbox" value="3">Qua</label><label><input type="checkbox" value="4">Qui</label><label><input type="checkbox" value="5">Sex</label><label><input type="checkbox" value="6">Sáb</label><label><input type="checkbox" value="0">Dom</label>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <label class="f">Hora preferida<input type="time" id="trHora"></label>
+    <label class="f">Duração (min)<input type="number" id="trDur" min="5" max="600" step="5"></label>
+    <label class="f">Começa em<input type="date" id="trIni"></label>
+    <label class="f">Durante<select id="trPer"><option value="1">1 mês</option><option value="2">2 meses</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option><option value="">Outra data</option></select></label>
+  </div>
+  <label class="f">Termina em<input type="date" id="trFim"></label>
+  <label class="f">Importância<select id="trImp"><option value="">Normal</option><option value="1">Importante</option></select></label>
+  <div class="acoes"><button class="btn sec" id="rotDel">Apagar</button><button class="btn sec" id="rotCan">Cancelar</button><button class="btn" id="rotOk">Guardar</button></div>
+</div></div>
+
+<div id="ocm" class="ov"><div class="box">
+  <h2 id="ocTit"></h2>
+  <div class="vazio" id="ocInfo"></div>
+  <div class="acoes"><button class="btn sec" id="ocEd">Editar rotina</button><button class="btn sec" id="ocFecha">Fechar</button><button class="btn" id="ocFeito"></button></div>
+</div></div>
+
+<div id="provm" class="ov"><div class="box">
+  <h2 id="pTit">Nova prova</h2>
+  <label class="f">Disciplina<input type="text" id="pDisc" list="dlDisc" placeholder="Ex.: Física"></label>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <label class="f">Data<input type="date" id="pDia"></label>
+    <label class="f">Hora<input type="time" id="pHora"></label>
+  </div>
+  <datalist id="dlDisc"></datalist>
+  <div class="acoes"><button class="btn sec" id="pDel">Apagar</button><button class="btn sec" id="pCan">Cancelar</button><button class="btn" id="pOk">Guardar</button></div>
+</div></div>
+
+<div id="orcm" class="ov"><div class="box">
+  <h2 id="oTit"></h2>
+  <div id="oCorpo"></div>
+  <div class="acoes"><button class="btn" id="oFecha">Fechar</button></div>
+</div></div>
+
+<div id="dmod" class="ov"><div class="box">
+  <h2 id="dTit"></h2>
+  <div id="dCampos"></div>
+  <div class="acoes"><button class="btn sec" id="dCan">Cancelar</button><button class="btn" id="dOk">Guardar</button></div>
+</div></div>
+
+<div id="aviso"><span id="avT"></span><button id="avMin" aria-label="Minimizar">–</button></div>
+<button id="avDot" aria-label="Ver aviso"></button>
+<div id="scrim"></div>
+<button id="xp" aria-label="Fechar">×</button>
+<div id="fabs">
+  <button class="fab" data-p="geral">Geral</button>
+  <button class="fab" data-p="semana">Semana</button>
+  <button class="fab" data-p="mes">Mês</button>
+  <button class="fab" data-p="semestre">Semestre</button>
+  <button class="fab" data-p="ano">Ano</button>
+  <button class="fab nv" data-p="tarefa">Adicionar Tarefa</button>
+</div>
+<div id="evm" class="ov"><div class="box">
+  <h2 id="eTit">Novo evento</h2>
+  <input type="text" id="eT" placeholder="Título">
+  <textarea id="eD" rows="2" placeholder="Descrição"></textarea>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+    <label class="f">Data<input type="date" id="eDia"></label>
+    <label class="f">Início<input type="time" id="eH1"></label>
+    <label class="f">Fim<input type="time" id="eH2"></label>
+  </div>
+  <label class="f">Repetição<select id="eRep"><option value="">Não se repete</option><option value="1">Todas as semanas</option></select></label>
+  <label class="f">Localização<input type="text" id="eLoc"></label>
+  <label class="f">Conta como dia de aulas ou visitas<select id="eSai"><option value="">Não</option><option value="1">Sim (táxi extra)</option></select></label>
+  <label class="f">Lembrete<select id="eLem"><option value="">Sem lembrete</option><option>5</option><option>15</option><option>30</option><option>60</option></select></label>
+  <label class="f">Calendário<select id="eCal"></select></label>
+  <label class="f">Cor<input type="color" id="eCor"></label>
+  <div class="acoes"><button class="btn sec" id="eDel">Apagar</button><button class="btn sec" id="eCan">Cancelar</button><button class="btn" id="eOk">Guardar</button></div>
+</div></div>
+<div id="nota" class="ov"><div class="box">
+  <h2 id="nTit"></h2>
+  <div class="vazio" id="nInfo"></div>
+  <textarea id="nTxt" rows="4" placeholder="O que fizeste para avançar? (opcional)"></textarea>
+  <div class="acoes"><button class="btn sec" id="nSkip">Saltar</button><button class="btn" id="nOk">Guardar</button></div>
+</div></div>
+
+<div id="ficha" class="ov"><div class="box">
+  <h2>Ficha de acção: <span id="fTit"></span></h2>
+  <div id="fCampos"></div>
+  <div class="acoes"><button class="btn sec" id="fCancel">Fechar</button><button class="btn" id="fEd">Editar</button><button class="btn" id="fOk">Guardar ficha</button></div>
+</div></div>
+
+<div id="modal">
+  <div class="box">
+    <h2>Os teus objectivos</h2>
+    <div class="grid" id="modalObj"></div>
+    <div class="acoes">
+      <button class="btn sec" id="mEditar">Editar objectivos</button>
+      <button class="btn" id="mOk">Continuar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEY = 'agenda_v1';
+const PERIODOS = [['semana','Esta semana'],['mes','Este mês'],['semestre','Este semestre'],['ano','Este ano']];
+const DIA = 86400000;
+
+let S = carregar();
+
+function carregar(){
+  try{
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if(d && d.objetivos && d.tarefas){
+      d.objetivos.geral = d.objetivos.geral || [];
+      d.blueprint = d.blueprint || '';
+      d.historico = d.historico || []; d.ui = d.ui || {}; d.cal = d.cal || calPadrao();
+      d.fin = d.fin || finPadrao(); d.fin.ini = d.fin.ini || {banco:0, carteira:0};
+      d.diario = d.diario || {};
+      d.fin.mov = d.fin.mov || []; d.fin.razoes = d.fin.razoes || []; d.fin.fontes = d.fin.fontes || []; d.fin.rec = d.fin.rec || [];
+      d.fin.cat = d.fin.cat || {map:{}, orc:{}, lista:['Transporte','Comida','Internet','Estudos','Família','Material','Taxas','Outros']};
+      return d;
+    }
+  }catch(e){}
+  return {objetivos:{geral:[],semana:[],mes:[],semestre:[],ano:[]}, tarefas:[], blueprint:'', historico:[], ui:{}, cal:calPadrao(), fin:finPadrao(), diario:{}};
+}
+
+let avisoMem = false;
+function guardar(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e){ if(!avisoMem){ avisoMem = true; alert('Atenção: não foi possível guardar, o armazenamento está cheio. Usa «Guardar cópia» já.'); } }
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $ = id => document.getElementById(id);
+
+/* ---------- regras de urgência ---------- */
+function urgAuto(t){ return !!t.prazo && (new Date(t.prazo) - Date.now()) < DIA; }
+function urgente(t){ return !!t.urgente || urgAuto(t); }
+function infoPrazo(t){
+  if(!t.prazo) return '';
+  const ms = new Date(t.prazo) - Date.now();
+  if(ms < 0) return '<span class="atraso">Atrasada</span>';
+  const h = ms / 36e5;
+  if(h < 1) return 'Faltam ' + Math.ceil(ms/6e4) + ' min';
+  if(h < 24) return 'Faltam ' + Math.floor(h) + ' h';
+  return 'Faltam ' + Math.floor(h/24) + ' dia(s)';
+}
+
+/* ---------- objectivos ---------- */
+function itemObj(k,o){
+  const meta = o.meta || 10, p = o.prog || 0, pc = Math.round(p/meta*1000)/10;
+  const d = `data-k="${k}" data-id="${o.id}"`;
+  const log = (o.log || []).slice().reverse().map(l =>
+    `<div>${new Date(l.d).toLocaleDateString('pt-PT')} · ${l.n}/${meta}${l.txt ? ' — ' + esc(l.txt) : ''}</div>`).join('');
+  return `<li>
+    <input type="checkbox" data-a="o-feito" ${d} ${o.feito?'checked':''}>
+    <div class="corpo">
+      <span class="ed ${o.feito?'feito':''}" contenteditable="true" data-a="o-txt" ${d}>${esc(o.texto)}</span>
+      ${o.area ? `<span class="tag">${esc(o.area)}</span>` : ''}
+      ${o.fim ? `<span class="pc">até ${new Date(o.fim).toLocaleDateString('pt-PT')}${ef(k,o) !== k ? ' · vem de «' + NOME[k] + '»' : ''}</span>` : ''}
+      <div class="barra"><i style="width:${pc}%"></i></div>
+      <span class="pc" data-a="o-meta" ${d} title="Mudar a meta de passos">${p}/${meta} · ${pc}%</span>
+      ${log ? `<details><summary>Histórico (${o.log.length})</summary><div class="log">${log}</div></details>` : ''}
+    </div>
+    <div class="acs">
+      <button class="bol" data-a="o-inc" ${d} title="Registar avanço">+</button>
+      ${k === 'geral' ? `<button class="chip" data-a="o-ficha" ${d} title="Ficha de acção">Ficha</button>` : ''}
+      <button class="x" title="Apagar" data-a="o-del" ${d}>×</button>
+    </div>
+  </li>`;
+}
+
+/* ---------- calendário dos objectivos ---------- */
+const ORD = ['semana','mes','semestre','ano'];
+const NOME = Object.fromEntries(PERIODOS);
+const LIM = {semana:7, mes:30, semestre:183}; // dias que faltam para subir ao período mais curto
+
+function fimPeriodo(k, t = new Date()){
+  const y = t.getFullYear(), m = t.getMonth(), E = [23,59,59,999];
+  if(k === 'semana') return new Date(y, m, t.getDate() + 7 - (t.getDay() || 7), ...E).getTime();
+  if(k === 'mes') return new Date(y, m + 1, 0, ...E).getTime();
+  if(k === 'semestre'){ // Out–Mar e Abr–Set
+    if(m >= 3 && m <= 8) return new Date(y, 9, 0, ...E).getTime();
+    return new Date(m >= 9 ? y + 1 : y, 3, 0, ...E).getTime();
+  }
+  if(k === 'ano') return new Date(y + 1, m, t.getDate()).getTime() - 1; // 12 meses a partir da criação
+  return null;
+}
+function diasPeriodo(k, t = new Date()){
+  const y = t.getFullYear(), m = t.getMonth();
+  if(k === 'semana') return 7;
+  if(k === 'mes') return new Date(y, m + 1, 0).getDate();
+  if(k === 'semestre'){
+    const ini = (m >= 3 && m <= 8) ? new Date(y, 3, 1) : new Date(m >= 9 ? y : y - 1, 9, 1);
+    return Math.round((fimPeriodo('semestre', t) + 1 - ini) / DIA);
+  }
+  if(k === 'ano') return Math.round((new Date(y + 1, m, t.getDate()) - new Date(y, m, t.getDate())) / DIA);
+  return 10; // objectivos gerais mantêm 10 passos
+}
+function ef(k,o){ // em que lista o objectivo aparece agora
+  if(!o.fim || k === 'geral') return k;
+  const d = (o.fim - Date.now()) / DIA;
+  const alvo = d <= LIM.semana ? 'semana' : d <= LIM.mes ? 'mes' : d <= LIM.semestre ? 'semestre' : 'ano';
+  return ORD.indexOf(alvo) < ORD.indexOf(k) ? alvo : k;
+}
+const porFim = (a,b) => (+!!a.feito) - (+!!b.feito) || (a.fim || 9e15) - (b.fim || 9e15);
+function efLista(k){
+  const r = [];
+  ['geral', ...ORD].forEach(o0 => S.objetivos[o0].forEach(o => { if(ef(o0,o) === k) r.push([o0,o]); }));
+  return r.sort((a,b) => porFim(a[1],b[1]));
+}
+function fechar(){ // período terminou: vai para o histórico
+  const agora = Date.now(); let mudou = false;
+  ORD.forEach(k => {
+    S.objetivos[k] = S.objetivos[k].filter(o => {
+      if(!o.fim){ o.criado = agora; o.fim = fimPeriodo(k); mudou = true; }
+if(!o.metaDias){
+  const c = new Date(o.criado || agora);
+  if(k === 'ano') o.fim = fimPeriodo(k, c);
+  o.meta = diasPeriodo(k, c); o.metaDias = true; mudou = true;
+}
+      if(o.fim < agora){
+        S.historico.push({...o, de:k, fechado:o.fim, estado:o.feito ? 'concluído' : 'não concluído'});
+        mudou = true; return false;
+      }
+      return true;
+    });
+  });
+  if(mudou) guardar();
+}
+function sec(key, titulo, n, corpo, def, id){
+  const aberto = S.ui[key] === undefined ? def : S.ui[key];
+  return `<details class="sec" ${id ? `id="${id}"` : ''} data-ui="${key}" ${aberto ? 'open' : ''}><summary><span>${titulo}</span><span class="n">${n}</span></summary><div class="in">${corpo}</div></details>`;
+}
+function histHTML(){
+  return ORD.map(k => {
+    const l = S.historico.filter(x => x.de === k).sort((a,b) => b.fechado - a.fechado);
+    const itens = l.map(x => `<li><div class="corpo"><span class="${x.feito ? 'feito' : ''}">${esc(x.texto)}</span>
+      <div class="log">${new Date(x.fechado).toLocaleDateString('pt-PT')} · ${x.estado} · ${x.prog || 0}/${x.meta || 10}</div>
+      <div class="log">${(x.log || []).filter(g => g.txt).map(g => `<div>${new Date(g.d).toLocaleDateString('pt-PT')} — ${esc(g.txt)}</div>`).join('')}</div></div></li>`).join('')
+      || '<li class="vazio">Vazio.</li>';
+    return sec('h-' + k, NOME[k], l.length, '<ul>' + itens + '</ul>', false);
+  }).join('');
+}
+function renderObj(){
+  fechar();
+  const form = k => `<form class="add" data-k="${k}"><input type="text" placeholder="Novo objectivo" required><button class="btn">+</button></form>`;
+  const lista = k => '<ul>' + (efLista(k).map(([o0,o]) => itemObj(o0,o)).join('') || '<li class="vazio">Sem objectivos.</li>') + '</ul>';
+  const cont = k => efLista(k).filter(([,o]) => !o.feito).length + ' em curso';
+  const blocos = [['geral','Gerais (longo prazo)'], ...PERIODOS].map(([k,n]) =>
+    sec('o-' + k, n, cont(k), lista(k) + form(k), k === 'geral' || k === 'semana', 'obj-' + k)).join('');
+  const bp = sec('bp', 'Blueprint of Destiny (plano de 5 anos)', '',
+    `<textarea id="blueprint" rows="6" placeholder="Novos pontos de vista, novo ambiente, novo trabalho, novos amigos, mais rendimento, melhor padrão de vida...">${esc(S.blueprint || '')}</textarea>`, false);
+  const hist = sec('hist', 'Histórico', S.historico.length + ' registos', histHTML(), false);
+  $('obj').innerHTML = '<h2>Objectivos</h2>' + blocos + bp + hist;
+}
+
+function renderObjAntigo(){
+  const lista = k => S.objetivos[k].map(o => itemObj(k,o)).join('') || '<li class="vazio">Sem objectivos. Adiciona o primeiro.</li>';
+  const form = k => `<form class="add" data-k="${k}"><input type="text" placeholder="Novo objectivo" required><button class="btn">+</button></form>`;
+  $('obj').innerHTML = '<h2>Objectivos</h2>'
+    + `<section class="card" id="obj-geral"><h3>Gerais (longo prazo)</h3><ul>${lista('geral')}</ul>${form('geral')}</section>`
+    + PERIODOS.map(([k,n]) => `<section class="card" id="obj-${k}"><h3>${n}</h3><ul>${lista(k)}</ul>${form(k)}</section>`).join('')
+    + `<section class="card"><h3>Blueprint of Destiny (plano de 5 anos)</h3>
+       <textarea id="blueprint" rows="6" placeholder="Novos pontos de vista, novo ambiente, novo trabalho, novos amigos, mais rendimento, melhor padrão de vida...">${esc(S.blueprint || '')}</textarea></section>`;
+}
+
+function renderModal(){
+  const mini = o => {
+    const pc = Math.round((o.prog || 0) / (o.meta || 10) * 1000) / 10;
+    return `<li><div style="flex:1">• ${esc(o.texto)}<div class="barra"><i style="width:${pc}%"></i></div></div><span class="pc">${pc}%</span></li>`;
+  };
+  const lista = k => efLista(k).filter(([,o]) => !o.feito).map(([,o]) => mini(o)).join('') || '<li class="vazio">Sem objectivos definidos</li>';
+  $('modalObj').innerHTML = [['geral','Gerais (longo prazo)'], ...PERIODOS].map(([k,n]) =>
+    `<details class="sec" ${k==='geral'||k==='semana' ? 'open' : ''} style="margin:0;${k==='geral' ? 'grid-column:1/-1' : ''}"><summary><span>${n}</span></summary><div class="in"><ul>${lista(k)}</ul></div></details>`).join('')
+    + (S.blueprint ? `<div class="card" style="grid-column:1/-1"><h3>Blueprint of Destiny</h3><div class="vazio" style="white-space:pre-wrap">${esc(S.blueprint)}</div></div>` : '');
+}
+
+/* ---------- tarefas ---------- */
+function itemTarefa(t){
+  if(t.virt) return itemTreino(t);
+  const auto = urgAuto(t) && !t.urgente;
+  return `
+  <div class="t">
+    <input type="checkbox" data-a="t-feito" data-id="${t.id}" ${t.feito?'checked':''}>
+    <div>
+      <span class="ed ${t.feito?'feito':''}" contenteditable="true" data-a="t-txt" data-id="${t.id}">${esc(t.texto)}</span>
+      <div class="meta">
+        <input type="datetime-local" data-a="t-prazo" data-id="${t.id}" value="${t.prazo||''}" title="Prazo de conclusão">
+        <span>${t.feito ? '' : infoPrazo(t)}</span>
+      </div>
+    </div>
+    <div class="btns">
+      <button class="chip imp ${t.importante?'on':''}" data-a="t-imp" data-id="${t.id}">Importante</button>
+      <button class="chip urg ${t.urgente?'on':''} ${auto?'auto':''}" data-a="t-urg" data-id="${t.id}">${auto?'Urgente (prazo)':'Urgente'}</button>
+      <button class="chip" data-a="t-custo" data-id="${t.id}" title="Custo e ganho estimados">${t.custo || t.lucro ? (t.custo ? '−' + kz(t.custo) : '') + (t.lucro ? ' +' + kz(t.lucro) : '') : 'Kz'}</button>
+      <button class="x" title="Apagar" data-a="t-del" data-id="${t.id}">×</button>
+    </div>
+  </div>`;
+}
+
+function renderTarefas(){
+  const abertas = S.tarefas.filter(t => !t.feito).concat(treinoTarefas().filter(t => !t.feito));
+  const ordem = (a,b) => (a.prazo||'9999') < (b.prazo||'9999') ? -1 : 1;
+  const Q = [
+    {n:'Fazer já',      d:'Urgente e importante',        c:'var(--q1)', f:t => urgente(t) && t.importante},
+    {n:'Agendar',       d:'Importante, não urgente: onde está o crescimento', c:'var(--q2)', f:t => !urgente(t) && t.importante, foco:true},
+    {n:'Delegar ou limitar', d:'Urgente, não importante', c:'var(--q3)', f:t => urgente(t) && !t.importante},
+    {n:'Normais',       d:'Sem urgência nem importância marcadas', c:'var(--q4)', f:t => !urgente(t) && !t.importante}
+  ];
+  $('matriz').innerHTML = Q.map(q => {
+    const l = abertas.filter(q.f).sort(ordem);
+    const key = 'q-' + q.n;
+    const ab = S.ui[key] === undefined ? (!!q.foco || q.n === 'Fazer já') : S.ui[key];
+    return `<details class="q ${q.foco?'foco':''}" data-ui="${key}" ${ab ? 'open' : ''} style="--c:${q.c}">
+      <summary><h3>${q.n} (${l.length})</h3></summary><small>${q.d}</small>
+      ${l.map(itemTarefa).join('') || '<div class="vazio">Nada aqui.</div>'}
+    </details>`;
+  }).join('');
+
+  const feitas = S.tarefas.filter(t => t.feito).concat(treinoTarefas().filter(t => t.feito));
+  $('sumFeitas').textContent = 'Concluídas (' + feitas.length + ')';
+  $('feitas').innerHTML = feitas.map(itemTarefa).join('') || '<div class="vazio">Ainda nenhuma.</div>';
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if(!b) return;
+  const a = b.dataset.a, id = b.dataset.id, k = b.dataset.k;
+  const t = S.tarefas.find(x => x.id === id);
+
+  if(a === 'o-inc'){
+    const o = S.objetivos[k].find(x => x.id === id), m = o.meta || 10;
+    if((o.prog || 0) >= m) return;
+    o.prog = (o.prog || 0) + 1;
+    (o.log = o.log || []).push({d:Date.now(), n:o.prog, txt:''});
+    if(o.prog >= m) o.feito = true;
+    guardar(); renderObj(); abrirNota(k, id);
+  }
+  else if(a === 'o-meta'){
+    const o = S.objetivos[k].find(x => x.id === id);
+    const v = parseInt(prompt('Quantos passos para concluir este objectivo?', o.meta || 10), 10);
+    if(v > 0){ o.meta = v; guardar(); renderObj(); }
+  }
+  else if(a === 'o-ficha'){ abrirFicha(id); }
+  else if(a === 'o-feito'){ S.objetivos[k].find(o => o.id === id).feito = b.checked; guardar(); renderObj(); }
+  else if(a === 'o-del'){ S.objetivos[k] = S.objetivos[k].filter(o => o.id !== id); guardar(); renderObj(); }
+  else if(a === 't-feito'){ t.feito = b.checked; guardar(); renderTarefas(); if(t.feito) regTarefa(t); }
+  else if(a === 't-custo'){ editarCusto(t); }
+  else if(a === 't-imp'){ t.importante = !t.importante; guardar(); renderTarefas(); }
+  else if(a === 't-urg'){ t.urgente = !t.urgente; guardar(); renderTarefas(); }
+  else if(a === 't-del'){ S.tarefas = S.tarefas.filter(x => x.id !== id); guardar(); renderTarefas(); }
+});
+
+document.addEventListener('change', e => {
+  const el = e.target;
+  if(el.dataset.a === 't-prazo'){
+    const tp = S.tarefas.find(x => x.id === el.dataset.id);
+    tp.prazo = el.value || null; tp.av0 = 0; tp.av1 = 0;
+    guardar(); renderTarefas();
+  }
+});
+
+/* editar texto: guarda ao sair do campo (sem redesenhar) */
+document.addEventListener('focusout', e => {
+  const el = e.target, a = el.dataset && el.dataset.a;
+  if(a !== 'o-txt' && a !== 't-txt') return;
+  const txt = el.textContent.trim();
+  if(a === 'o-txt'){
+    const o = S.objetivos[el.dataset.k].find(x => x.id === el.dataset.id);
+    if(txt) o.texto = txt; else el.textContent = o.texto;
+  }else{
+    const t = S.tarefas.find(x => x.id === el.dataset.id);
+    if(txt) t.texto = txt; else el.textContent = t.texto;
+  }
+  guardar();
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && e.target.classList && e.target.classList.contains('ed')){ e.preventDefault(); e.target.blur(); }
+});
+
+document.addEventListener('submit', e => {
+  if(e.target.matches('form.add')){
+    e.preventDefault();
+    const inp = e.target.querySelector('input'), k = e.target.dataset.k;
+    const texto = inp.value.trim(); if(!texto) return;
+    const novo = {id:uid(), texto, feito:false, prog:0, meta:diasPeriodo(k), metaDias:true, log:[], criado:Date.now(), fim:fimPeriodo(k)};
+    S.objetivos[k].push(novo);
+    S.ui['o-' + ef(k,novo)] = true;
+    guardar(); renderObj();
+    if(k === 'geral') abrirFicha(novo.id);
+    else document.querySelector('#obj-' + k + ' form input').focus();
+  }
+});
+
+$('fTarefa').addEventListener('submit', e => {
+  e.preventDefault();
+  const texto = $('tTexto').value.trim(); if(!texto) return;
+  S.tarefas.push({
+    id: uid(), texto,
+    importante: $('tImp').checked,
+    urgente: $('tUrg').checked,
+    prazo: $('tPrazo').value || null,
+    custo: parseFloat($('tCusto').value) || 0, lucro: parseFloat($('tLucro').value) || 0,
+    feito: false
+  });
+  guardar(); renderTarefas();
+  e.target.reset(); $('tTexto').focus();
+});
+
+/* modal de lembrete ao abrir */
+function fecharModal(){ $('modal').classList.remove('on'); }
+$('mOk').onclick = fecharModal;
+$('mEditar').onclick = () => { fecharModal(); $('obj').scrollIntoView({behavior:'smooth'}); };
+$('modal').addEventListener('click', e => { if(e.target.id === 'modal') fecharModal(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') fecharModal(); });
+
+/* actualiza a urgência automática a cada minuto (sem interromper edições) */
+setInterval(() => {
+  const ae = document.activeElement;
+  if(ae && (ae.isContentEditable || ae.tagName === 'INPUT')) return;
+  renderTarefas();
+}, 60000);
+
+/* ---------- nota de avanço ---------- */
+let notaRef = null;
+function abrirNota(k,id){
+  const o = S.objetivos[k].find(x => x.id === id);
+  notaRef = {k,id};
+  $('nTit').textContent = o.texto;
+  $('nInfo').textContent = 'Progresso: ' + o.prog + '/' + (o.meta || 10);
+  $('nTxt').value = '';
+  $('nota').classList.add('on'); $('nTxt').focus();
+}
+$('nOk').onclick = () => {
+  if(notaRef){
+    const o = S.objetivos[notaRef.k].find(x => x.id === notaRef.id), txt = $('nTxt').value.trim();
+    if(o && txt && o.log && o.log.length){ o.log[o.log.length-1].txt = txt; guardar(); renderObj(); }
+  }
+  $('nota').classList.remove('on');
+};
+$('nSkip').onclick = () => $('nota').classList.remove('on');
+
+/* ---------- ficha de acção (Direct Action Worksheet) ---------- */
+const AREAS = ['Carreira','Financeiro','Físico','Mental','Família','Espiritual'];
+const CAMPOS = [
+  ['desc','1. Este é o meu objectivo (descrição breve)','t'],
+  ['porque','2. Porque o quero? Que benefícios traz?','t'],
+  ['acoes','3. Que acções posso tomar para o alcançar?','t'],
+  ['ajuda','4. Onde posso obter ajuda e orientação competente?','t'],
+  ['ini','5. Data em que vou começar o plano','d'],
+  ['fim','6. Data prevista de conclusão','d'],
+  ['rev','7. Vou rever e actualizar nas seguintes datas','t'],
+  ['prim','8. O que devo fazer primeiro?','t'],
+  ['atit','10. Atitude mental positiva a manter durante este período (afirmação)','t']
+];
+let fichaId = null, fichaImg = '';
+let fichaEd = false;
+function abrirFicha(id, editar){
+  const o = S.objetivos.geral.find(x => x.id === id); if(!o) return;
+  fichaId = id; const f = o.ficha || {}; fichaImg = f.img || '';
+  $('fTit').textContent = o.texto;
+  fichaEd = !!(editar || !o.ficha);
+  $('fOk').style.display = fichaEd ? '' : 'none';
+  $('fEd').style.display = fichaEd ? 'none' : '';
+  $('fCancel').textContent = fichaEd && o.ficha ? 'Cancelar' : 'Fechar';
+  if(!fichaEd){
+    const val = (k,t) => !f[k] ? '<span class="vazio">—</span>' : t === 'd' ? new Date(f[k] + 'T00:00').toLocaleDateString('pt-PT') : esc(f[k]);
+    $('fCampos').innerHTML = `<div class="f">Área da vida</div><div class="vb">${o.area ? esc(o.area) : '—'}</div>`
+      + CAMPOS.map(([k,n,t]) => `<div class="f">${n}</div><div class="vb">${val(k,t)}</div>`).join('')
+      + (fichaImg ? `<img src="${fichaImg}" alt="" style="max-width:100%;margin-top:8px">` : '')
+      + `<div class="f">9. Estado</div><div class="vb">${f.acabou ? 'Concluiu' : f.comecou ? 'Começou' : 'Ainda não começou'}</div>`;
+    $('ficha').classList.add('on'); return;
+  }
+  $('fCampos').innerHTML =
+    `<label class="f">Área da vida<select id="f_area">${['',...AREAS].map(a => `<option ${o.area===a?'selected':''}>${a}</option>`).join('')}</select></label>`
+    + CAMPOS.map(([k,n,t]) => `<label class="f">${n}${t==='d'
+        ? `<input type="date" id="f_${k}" value="${f[k]||''}">`
+        : `<textarea id="f_${k}" rows="2">${esc(f[k]||'')}</textarea>`}</label>`).join('')
+    + `<label class="f">Imagem ou esboço (opcional)<input type="file" id="f_img" accept="image/*"></label>
+       <img id="f_prev" alt="" src="${fichaImg}" style="max-width:100%;margin-top:6px;${fichaImg?'':'display:none'}">
+       <div class="f">9. Assinalar quando começou / concluiu<br>
+         <label><input type="checkbox" id="f_comecou" ${f.comecou?'checked':''}> Começou</label>
+         <label><input type="checkbox" id="f_acabou" ${f.acabou?'checked':''}> Concluiu</label></div>`;
+  $('ficha').classList.add('on');
+}
+$('fOk').onclick = () => {
+  const o = S.objetivos.geral.find(x => x.id === fichaId); if(!o) return;
+  const f = {img:fichaImg, comecou:$('f_comecou').checked, acabou:$('f_acabou').checked};
+  CAMPOS.forEach(([k]) => f[k] = $('f_' + k).value.trim());
+  o.ficha = f; o.area = $('f_area').value;
+  guardar(); renderObj(); renderModal();
+  abrirFicha(fichaId);
+};
+$('fEd').onclick = () => abrirFicha(fichaId, true);
+$('fCancel').onclick = () => {
+  const o = S.objetivos.geral.find(x => x.id === fichaId);
+  if(fichaEd && o && o.ficha) abrirFicha(fichaId); else $('ficha').classList.remove('on');
+};
+
+document.addEventListener('change', e => {
+  if(e.target.id !== 'f_img' || !e.target.files[0]) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const s = Math.min(1, 600 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = im.width * s; c.height = im.height * s;
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      fichaImg = c.toDataURL('image/jpeg', .7);
+      const p = $('f_prev'); p.src = fichaImg; p.style.display = 'block';
+    };
+    im.src = r.result;
+  };
+  r.readAsDataURL(e.target.files[0]);
+});
+
+/* Blueprint: guarda enquanto escreves */
+document.addEventListener('input', e => {
+  if(e.target.id === 'blueprint'){ S.blueprint = e.target.value; guardar(); }
+});
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') document.querySelectorAll('.ov.on').forEach(m => m.classList.remove('on'));
+});
+
+/* lembrar o que está aberto ou fechado */
+document.addEventListener('toggle', e => {
+  const k = e.target.dataset && e.target.dataset.ui;
+  if(k && S.ui[k] !== e.target.open){ S.ui[k] = e.target.open; guardar(); }
+}, true);
+
+/* ---------- calendário ---------- */
+function calPadrao(){ return {cals:[{id:'c1',nome:'Calendário',cor:'#3f51b5',vis:true},{id:'c2',nome:'Orçamento',cor:'#2e9e5b',vis:true}], ev:[]}; }
+function finPadrao(){ return {ini:{banco:0, carteira:0}, mov:[], razoes:[], fontes:[], rec:[], cat:{map:{}, orc:{}, lista:['Transporte','Comida','Internet','Estudos','Família','Material','Taxas','Outros']}}; }
+const H0 = 6, HP = 48; // primeira hora visível e altura de cada hora (px)
+const DS = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const mins = h => +h.slice(0,2) * 60 + +h.slice(3,5);
+const corEv = e => e.cor || (S.cal.cals.find(c => c.id === e.cal) || {}).cor || '#3f51b5';
+let semOff = 0, evId = null;
+
+function inicioSemana(){ const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - d.getDay() + semOff * 7); return d; }
+function isoSem(d){ const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7)); return Math.ceil(((t - Date.UTC(t.getUTCFullYear(),0,1)) / DIA + 1) / 7); }
+function ocorre(e, d){
+  if(e.d === ymd(d)) return true;
+  const i = new Date(e.d + 'T00:00');
+  return !!e.rep && d > i && d.getDay() === i.getDay();
+}
+function evDia(d){
+  const vis = new Set(S.cal.cals.filter(c => c.vis).map(c => c.id));
+  const base = S.cal.ev.filter(e => vis.has(e.cal) && ocorre(e, d)), tc = treinoCal();
+  return (tc && tc.vis ? base.concat(treinoDia(ymd(d))) : base).sort((a,b) => mins(a.h1) - mins(b.h1));
+}
+
+function renderCal(){
+  const ini = inicioSemana(), fim = new Date(ini), seg = new Date(ini), hoje = ymd(new Date());
+  fim.setDate(ini.getDate() + 6); seg.setDate(ini.getDate() + 1);
+  $('cTit').textContent = ini.getDate() + (ini.getMonth() !== fim.getMonth() ? ' de ' + ini.toLocaleDateString('pt-PT',{month:'long'}) : '') + ' – ' + fim.getDate() + ' de ' + fim.toLocaleDateString('pt-PT',{month:'long'});
+  $('cSem').textContent = 'Semana ' + isoSem(seg);
+  $('cModo').textContent = S.ui.calModo === 'l' ? 'Ver por hora' : 'Ver numa linha';
+  S.cal.cals.forEach(c => { if(!c.tipo && c.nome === 'Orçamento') c.tipo = 'orc'; if(!c.tipo && c.nome === 'Provas') c.tipo = 'prova'; });
+  garantirProvas(); garantirTreino(); renderTreinoHoje(); renderTarefas();
+
+  let h = '<div class="cab"></div>'; const dias = [];
+  for(let i = 0; i < 7; i++){
+    const d = new Date(ini); d.setDate(ini.getDate() + i); dias.push(d);
+    h += `<div class="cab ${ymd(d)===hoje?'hoje':''}" data-dd="${ymd(d)}" style="cursor:pointer" title="Diário do dia">${DS[i].slice(0,3)}<br><b>${d.getDate()}</b>${S.diario[ymd(d)] ? '<br>📝' : ''}</div>`;
+  }
+  h += linhaOrc(dias);
+  if(S.ui.calModo === 'l') h += linhaEventos(dias); else h += '<div class="hrs">' + Array.from({length:16}, (_, i) => `<div>${H0+i}h</div>`).join('') + '</div>';
+  (S.ui.calModo === 'l' ? [] : dias).forEach(d => {
+    const l = evDia(d), lanes = [], pos = new Map();
+    l.forEach(e => { // eventos sobrepostos ficam lado a lado
+      let n = lanes.findIndex(f => f <= mins(e.h1));
+      if(n < 0){ n = lanes.length; lanes.push(0); }
+      lanes[n] = mins(e.h2); pos.set(e, n);
+    });
+    h += `<div class="dia ${ymd(d)===hoje?'hoje':''}" data-d="${ymd(d)}">` + l.map(e => {
+      const t = (mins(e.h1) - H0*60) / 60 * HP, a = Math.max(20, (mins(e.h2) - mins(e.h1)) / 60 * HP), w = 100 / lanes.length;
+      return `<div class="ev" data-e="${e.id}" style="top:${t}px;height:${a}px;left:${pos.get(e)*w}%;width:calc(${w}% - 3px);background:${corEv(e)}"><b>${esc(e.t)}</b><br>${e.h1}${e.loc ? ' · ' + esc(e.loc) : ''}</div>`;
+    }).join('') + '</div>';
+  });
+  $('cGrade').innerHTML = h;
+
+  $('cLista').innerHTML = S.cal.cals.map(c => `<div class="cl" style="--c:${c.cor}"><i data-c="${c.id}" class="${c.vis?'on':''}"></i>${esc(c.nome)}<button type="button" class="chip" data-cs="${c.id}" style="margin-left:auto;${c.sai ? 'background:var(--q2);color:#fff;border-color:var(--q2)' : ''}" title="Os eventos deste calendário contam como dia de aulas ou visitas (táxi extra)">aulas</button></div>`).join('');
+
+  let ag = '';
+  for(let i = 0; i < 7; i++){
+    const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() + i);
+    ag += `<h3 style="margin-top:12px">${d.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'})} <button class="x" data-nd="${ymd(d)}" title="Novo evento">+</button></h3>`
+      + (evDia(d).map(e => `<div class="ag" data-e="${e.id}" style="--c:${corEv(e)}"><b>${esc(e.t)}</b><br><span class="n">${e.h1} – ${e.h2}${e.rep ? ' (semanal)' : ''}</span></div>`).join('') || '<div class="vazio">Sem eventos</div>');
+  }
+  $('cAgenda').innerHTML = ag;
+}
+
+function abrirEv(id, dia, hora){
+  if(/^(tr|es):/.test(id || '')){ abrirOcorr(id); return; }
+  const pe = S.cal.ev.find(x => x.id === id);
+  if(pe && ehProva(pe)){ abrirProva(id); return; }
+  const e = S.cal.ev.find(x => x.id === id) || {};
+  evId = e.id || null;
+  $('eTit').textContent = evId ? 'Editar evento' : 'Novo evento';
+  $('eT').value = e.t || ''; $('eD').value = e.desc || '';
+  $('eDia').value = e.d || dia || ymd(new Date());
+  const h1 = e.h1 || hora || '09:00';
+  $('eH1').value = h1; $('eH2').value = e.h2 || String(Math.min(23, +h1.slice(0,2) + 1)).padStart(2,'0') + h1.slice(2);
+  $('eRep').value = e.rep ? '1' : '';
+  $('eLoc').value = e.loc || ''; $('eSai').value = e.sai ? '1' : ''; $('eLem').value = e.lem == null ? '15' : e.lem;
+  $('eCal').innerHTML = S.cal.cals.map(c => `<option value="${c.id}">${esc(c.nome)}</option>`).join('');
+  $('eCal').value = e.cal || S.cal.cals[0].id;
+  $('eCor').value = corEv({cor: e.cor, cal: $('eCal').value});
+  $('eDel').style.display = evId ? '' : 'none';
+  $('evm').classList.add('on'); $('eT').focus();
+}
+$('eCal').onchange = () => { $('eCor').value = corEv({cal: $('eCal').value}); };
+$('eOk').onclick = () => {
+  const t = $('eT').value.trim(), d = $('eDia').value, h1 = $('eH1').value, h2 = $('eH2').value, cal = $('eCal').value;
+  if(!t || !d || !h1 || !h2 || mins(h2) <= mins(h1)){ alert('Preenche título, data e horas (o fim tem de ser depois do início).'); return; }
+  const e = {id: evId || uid(), t, desc: $('eD').value.trim(), d, h1, h2, rep: $('eRep').value ? 1 : 0,
+    loc: $('eLoc').value.trim(), lem: $('eLem').value, sai: $('eSai').value ? 1 : 0, cal, cor: $('eCor').value === corEv({cal}) ? '' : $('eCor').value};
+  const i = S.cal.ev.findIndex(x => x.id === e.id);
+  if(i >= 0) S.cal.ev[i] = e; else S.cal.ev.push(e);
+  guardar(); renderCal(); $('evm').classList.remove('on');
+};
+$('eDel').onclick = () => { S.cal.ev = S.cal.ev.filter(x => x.id !== evId); guardar(); renderCal(); $('evm').classList.remove('on'); };
+$('eCan').onclick = () => $('evm').classList.remove('on');
+
+$('cAnt').onclick = () => { semOff--; renderCal(); };
+$('cSeg').onclick = () => { semOff++; renderCal(); };
+$('cHoje').onclick = () => { semOff = 0; renderCal(); };
+$('cNovo').onclick = () => abrirEv();
+$('cAdd').onclick = () => {
+  const n = (prompt('Nome do calendário?') || '').trim(); if(!n) return;
+  S.cal.cals.push({id:uid(), nome:n, cor:['#e8590c','#ae3ec9','#0c8599','#d6336c'][S.cal.cals.length % 4], vis:true});
+  guardar(); renderCal();
+};
+$('calv').addEventListener('click', e => {
+  const ev = e.target.closest('[data-e]'), c = e.target.closest('[data-c]'), nd = e.target.closest('[data-nd]'), dd = e.target.closest('[data-dd]');
+  if(dd){ abrirDia(dd.dataset.dd); return; }
+  if(ev) abrirEv(ev.dataset.e);
+  else if(c){ const k = S.cal.cals.find(x => x.id === c.dataset.c); k.vis = !k.vis; guardar(); renderCal(); }
+  else if(nd) abrirEv(null, nd.dataset.nd);
+  else if(e.target.classList.contains('dia')){ // clicar numa hora vazia cria evento nessa hora
+    const r = e.target.getBoundingClientRect(), m = Math.floor((e.clientY - r.top) / HP) + H0;
+    abrirEv(null, e.target.dataset.d, String(m).padStart(2,'0') + ':00');
+  }
+});
+
+/* separadores */
+function vista(v){
+  S.ui.vista = v; document.body.dataset.v = v;
+  $('calv').classList.toggle('on', v === 'c');
+  $('finv').classList.toggle('on', v === 'f'); $('memv').classList.toggle('on', v === 'm');
+  document.querySelector('main').style.display = (v === 'c' || v === 'f' || v === 'm') ? 'none' : '';
+  $('aM').classList.toggle('on', v === 'm'); $('aP').classList.toggle('on', v !== 'c' && v !== 'f' && v !== 'm'); $('aC').classList.toggle('on', v === 'c'); $('aF').classList.toggle('on', v === 'f');
+  guardar(); if(v === 'c') renderCal(); if(v === 'f') renderFin(); if(v === 'm') renderMem();
+}
+$('aP').onclick = () => vista('p'); $('aC').onclick = () => vista('c'); $('aF').onclick = () => vista('f'); $('aM').onclick = () => vista('m');
+
+/* notificações do navegador */
+function notificar(tit, corpo, tag){
+  if(!('Notification' in window) || Notification.permission !== 'granted') return;
+  const o = {body:corpo, tag, icon:'icon.svg'};
+  if(navigator.serviceWorker && navigator.serviceWorker.controller){
+    navigator.serviceWorker.ready.then(r => r.showNotification(tit, o)).catch(() => {});
+  }else{ try{ new Notification(tit, o); }catch(e){} }
+}
+function estadoNot(){
+  const b = $('cNot');
+  if(!('Notification' in window)) b.textContent = 'Sem suporte';
+  else b.textContent = Notification.permission === 'granted' ? '🔔 Ligadas' : Notification.permission === 'denied' ? '🔕 Bloqueadas' : '🔔 Ligar notificações';
+}
+$('cNot').onclick = () => {
+  if(!('Notification' in window)) return;
+  if(Notification.permission === 'denied'){ alert('Estão bloqueadas. Ativa-as nas definições do site, no navegador.'); return; }
+  Notification.requestPermission().then(estadoNot);
+};
+estadoNot();
+
+/* lembretes dos eventos */
+const avisados = new Set();
+function lembretes(){
+  const n = new Date();
+  S.cal.ev.forEach(e => {
+    if(e.lem === '' || e.lem == null || !ocorre(e, n)) return;
+    const m = (new Date(ymd(n) + 'T' + e.h1) - n) / 6e4, k = e.id + ymd(n);
+    if(m >= 0 && m <= +e.lem && !avisados.has(k)){
+      avisados.add(k);
+      avisar('Daqui a ' + Math.ceil(m) + ' min: ' + e.t);
+      notificar(e.t, e.h1 + (e.loc ? ' · ' + e.loc : '') + ' (daqui a ' + Math.ceil(m) + ' min)', k);
+    }
+  });
+}
+function mostrarAv(aberto){
+  S.pend = S.pend || [];
+  const n = S.pend.length;
+  if(!n){ $('aviso').style.display = 'none'; $('avDot').style.display = 'none'; return; }
+  $('avT').textContent = n > 1 ? n + ' avisos · ' + S.pend[n-1] : S.pend[0];
+  $('aviso').style.display = aberto ? 'flex' : 'none';
+  $('avDot').style.display = aberto ? 'none' : 'block';
+}
+function avisar(txt){
+  S.pend = S.pend || [];
+  if(!S.pend.includes(txt)) S.pend.push(txt);
+  guardar(); mostrarAv(true);
+}
+$('aviso').onclick = () => { S.pend = []; guardar(); mostrarAv(); };
+$('avMin').onclick = e => { e.stopPropagation(); mostrarAv(false); };
+$('avDot').onclick = () => mostrarAv(true);
+function lembretesTarefas(){
+  let mudou = false;
+  S.tarefas.forEach(t => {
+    if(t.feito || !t.prazo) return;
+    const m = (new Date(t.prazo) - Date.now()) / 6e4;
+    let msg = '', k = '';
+    if(m <= 0 && m > -5 && !t.av0){ t.av0 = 1; t.av1 = 1; msg = 'Prazo agora'; k = '0'; }
+    else if(m > 0 && m <= 60 && !t.av1){ t.av1 = 1; msg = 'Faltam ' + Math.ceil(m) + ' min'; k = '1'; }
+    if(!msg) return;
+    mudou = true;
+    avisar(msg + ': ' + t.texto);
+    notificar(t.texto, msg, 't' + t.id + k);
+  });
+  if(mudou) guardar();
+}
+function lembretesFazerJa(){
+  const INTERVALO = 3 * 36e5; // repetir de 3 em 3 horas
+  let mudou = false;
+  S.tarefas.forEach(t => {
+    if(t.feito || !t.importante || !urgente(t)) return;
+    if(t.fj && Date.now() - t.fj < INTERVALO) return;
+    t.fj = Date.now(); mudou = true;
+    avisar('Fazer já: ' + t.texto);
+    notificar('Fazer já', t.texto, 'fj' + t.id);
+  });
+  if(mudou) guardar();
+}
+setInterval(() => { lembretes(); lembretesTarefas(); lembretesFazerJa(); }, 30000); lembretes(); lembretesTarefas(); lembretesFazerJa();
+
+/* bolhas mobile */
+document.addEventListener('click', e => {
+  const b = document.body;
+  if(e.target.id === 'scrim' || e.target.id === 'xp'){ delete b.dataset.p; return; }
+  const f = e.target.closest('.fab'); if(!f) return;
+  const p = f.dataset.p;
+  if(b.dataset.p === p){ delete b.dataset.p; return; }
+  b.dataset.p = p;
+  const el = $(p === 'tarefa' ? 'cNova' : 'obj-' + p);
+  if(el && el.tagName === 'DETAILS') el.open = true;
+  if(p === 'tarefa') $('tTexto').focus();
+});
+
+let piInst = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); piInst = e; $('bInst').style.display = ''; });
+$('bInst').onclick = async () => { if(!piInst) return; piInst.prompt(); await piInst.userChoice; piInst = null; $('bInst').style.display = 'none'; };
+window.addEventListener('appinstalled', () => { $('bInst').style.display = 'none'; });
+
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* ---------- finanças ---------- */
+// S.fin = {mov:[{id,tipo:'in'|'out',valor,d:'AAAA-MM-DD',nome}], razoes:[], fontes:[], rec:[{id,nome,dias:[0-6],valor}]}
+const kz = n => Math.round(n).toLocaleString('pt-PT') + ' Kz';
+const hojeD = () => new Date(ymd(new Date()) + 'T00:00');
+const difD = d => Math.round((hojeD() - new Date(d + 'T00:00')) / DIA); // dias desde d (0 = hoje)
+const NDS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+
+function nomeUnico(lista, n){ // devolve o nome já existente (sem diferenciar maiúsculas) ou junta-o à lista
+  const x = lista.find(i => i.toLowerCase() === n.toLowerCase());
+  if(x) return x;
+  lista.push(n); return n;
+}
+
+const contaDe = m => m.conta || 'carteira'; // movimentos antigos contam como carteira
+function saldoConta(c){
+  return (S.fin.ini[c] || 0) + S.fin.mov.reduce((s,m) => {
+    if(m.tipo === 'tr') return s + (m.para === c ? m.valor : 0) - (m.de === c ? m.valor : 0);
+    if(contaDe(m) !== c) return s;
+    return s + (m.tipo === 'in' ? m.valor : -m.valor);
+  }, 0);
+}
+function saldo(){ return saldoConta('banco') + saldoConta('carteira'); }
+function janela(){ // quantos dias de histórico usar (14 a 90)
+  const m = S.fin.mov; if(!m.length) return 30;
+  return Math.min(90, Math.max(14, Math.max(...m.map(x => difD(x.d))) + 1));
+}
+function agrega(tipo, J){ // por razão/fonte nos últimos J dias
+  const r = {};
+  S.fin.mov.filter(m => m.tipo === tipo && !m.pont && difD(m.d) >= 0 && difD(m.d) < J).forEach(m => {
+    const o = r[m.nome] = r[m.nome] || {n:0, tot:0, ds:new Set()};
+    o.n++; o.tot += m.valor; o.ds.add(m.d);
+  });
+  return r;
+}
+function previsao(dias){
+  const J = janela(), cp = new Set(S.fin.rec.map(r => r.nome.toLowerCase()));
+  // razões com padrão usam o padrão; as outras usam a média diária do histórico
+  const vo = Object.entries(agrega('out', J)).filter(([k]) => !cp.has(k.toLowerCase())).reduce((s,[,o]) => s + o.tot / J, 0);
+  const vi = Object.values(agrega('in', J)).reduce((s,o) => s + o.tot / J, 0);
+  let s = saldo(), gasto = 0, entra = 0, neg = null;
+  for(let i = 1; i <= dias; i++){
+    const d = new Date(hojeD()); d.setDate(d.getDate() + i);
+    const g = vo + S.fin.rec.reduce((a,r) => a + (r.dias.includes(d.getDay()) ? r.valor : 0), 0);
+    gasto += g; entra += vi; s += vi - g;
+    if(s < 0 && neg === null) neg = d;
+  }
+  return {gasto, entra, saldo:s, neg};
+}
+
+function renderFin(){
+  renderCats(); renderMesSel(); renderResumo(); renderMeta(); renderTaxiCfg();
+  fecharPop();
+  const F = S.fin, J = janela(), mes = ymd(new Date()).slice(0,7);
+  const soma = t => F.mov.filter(m => m.tipo === t && m.d.startsWith(mes)).reduce((s,m) => s + m.valor, 0);
+  const sd = saldo();
+  $('fSaldo').innerHTML = `<span class="${sd < 0 ? 'neg' : ''}">${kz(sd)}</span>`;
+  const sb = saldoConta('banco'), sc = saldoConta('carteira');
+  $('fBanco').innerHTML = `<span class="${sb < 0 ? 'neg' : ''}">${kz(sb)}</span>`;
+  $('fCart').innerHTML = `<span class="${sc < 0 ? 'neg' : ''}">${kz(sc)}</span>`;
+  if(!$('trData').value) $('trData').value = ymd(new Date());
+  $('fMes').innerHTML = `Este mês: <span class="pos">+${kz(soma('in'))}</span> · <span class="neg">−${kz(soma('out'))}</span>`;
+  $('dlFontes').innerHTML = F.fontes.map(x => `<option value="${esc(x)}">`).join('');
+  $('dlRazoes').innerHTML = F.razoes.map(x => `<option value="${esc(x)}">`).join('');
+  if(!$('iData').value) $('iData').value = ymd(new Date());
+  if(!$('oData').value) $('oData').value = ymd(new Date());
+
+  // padrões de gasto
+  const ordDias = [1,2,3,4,5,6,0];
+  $('fRecs').innerHTML = F.rec.map(r =>
+    `<div class="mv"><div class="corpo"><b>${esc(r.nome)}</b> · ${kz(r.valor)}<div class="n">${ordDias.filter(d => r.dias.includes(d)).map(d => NDS[d]).join(', ')}</div></div><button class="x" data-rd="${r.id}" title="Apagar">×</button></div>`).join('')
+    || '<div class="vazio">Ainda sem padrões.</div>';
+
+  // previsão
+  const bloco = (t, p) => `<div class="pv"><b>${t}</b>
+    <div>Entradas previstas: <span class="pos">+${kz(p.entra)}</span></div>
+    <div>Saídas previstas: <span class="neg">−${kz(p.gasto)}</span></div>
+    <div>Saldo projectado: <b class="${p.saldo < 0 ? 'neg' : 'pos'}">${kz(p.saldo)}</b></div>
+    ${p.neg ? `<div class="atraso">Ficas sem dinheiro por volta de ${p.neg.toLocaleDateString('pt-PT',{day:'numeric',month:'long'})}</div>` : ''}</div>`;
+  $('fPrev').innerHTML = F.mov.length || F.rec.length
+    ? blocoCen('Próximos 7 dias', previsaoCen(7)) + blocoCen('Próximos 30 dias', previsaoCen(30))
+      + `<div class="vazio">Média dos últimos ${J} dias (sem pontuais), táxi por tipo de dia, tarefas com custo ou ganho e padrões de gasto. Os ganhos das tarefas só contam nos cenários «provável» e «bem».</div>`
+    : '<div class="vazio">Regista movimentos ou padrões para ver a previsão.</div>';
+
+  // frequência
+  const ritmo = n => { const d = J / n; return d <= 1.2 ? 'todos os dias' : 'a cada ' + Math.round(d) + ' dias'; };
+  const tabela = (tipo, vazio) => {
+    const o = Object.entries(agrega(tipo, J)).sort((a,b) => b[1].tot - a[1].tot);
+    if(!o.length) return `<div class="vazio">${vazio}</div>`;
+    return '<table class="tb"><tr><th></th><th class="r">Dias</th><th class="r">Média/dia</th><th class="r">Total</th><th class="r">Ritmo</th></tr>'
+      + o.map(([k,x]) => `<tr><td>${esc(k)}</td><td class="r">${x.ds.size}</td><td class="r">${kz(x.tot / x.ds.size)}</td><td class="r">${kz(x.tot)}</td><td class="r">${ritmo(x.ds.size)}</td></tr>`).join('') + '</table>'
+      + `<div class="vazio">Últimos ${J} dias. Média/dia = soma de cada dia, dividida pelos dias em que houve movimento.</div>`;
+  };
+  $('fFreqOut').innerHTML = tabela('out', 'Sem gastos registados.');
+  $('fFreqIn').innerHTML = tabela('in', 'Sem entradas registadas.');
+
+  // média por dia da semana
+  const t7 = Array(7).fill(0), c7 = Array(7).fill(0);
+  for(let i = 0; i < J; i++){ const d = new Date(hojeD()); d.setDate(d.getDate() - i); c7[d.getDay()]++; }
+  F.mov.filter(m => m.tipo === 'out' && !m.pont && difD(m.d) >= 0 && difD(m.d) < J).forEach(m => { t7[new Date(m.d + 'T00:00').getDay()] += m.valor; });
+  $('fSemana').innerHTML = '<div class="dws">' + ordDias.map(d => `<div><span class="n">${NDS[d]}</span><b>${Math.round(t7[d] / (c7[d] || 1)).toLocaleString('pt-PT')}</b></div>`).join('') + '</div>';
+
+  // movimentos
+  const lm = F.mov.map((m,i) => [m,i]).filter(x => mesSel === 'todos' || x[0].d.startsWith(mesSel)).sort((a,b) => b[0].d.localeCompare(a[0].d) || b[1] - a[1]).map(x => x[0]);
+  $('fMov').innerHTML = lm.map(m => {
+    const NC = {banco:'Banco', carteira:'Carteira'};
+    const dt = new Date(m.d + 'T00:00').toLocaleDateString('pt-PT',{day:'numeric',month:'short'});
+    const desc = m.tipo === 'tr' ? 'Transferência ' + NC[m.de] + ' → ' + NC[m.para] : esc(m.nome) + ' <span class="n">· ' + NC[contaDe(m)] + '</span>';
+    const val = m.tipo === 'tr' ? `<span class="v">${kz(m.valor)}</span>` : `<span class="v ${m.tipo === 'in' ? 'pos' : 'neg'}">${m.tipo === 'in' ? '+' : '−'}${kz(m.valor)}</span>`;
+    const pt = m.tipo === 'tr' ? '' : `<button class="chip ${m.pont ? 'on imp' : ''}" data-mp="${m.id}" title="Pontual: não entra na previsão nem nas médias">pontual</button>`;
+    return `<div class="mv"><span class="n">${dt}</span><span>${desc}</span>${val}${pt}<button class="x" data-me="${m.id}" title="Editar">✎</button><button class="x" data-md="${m.id}" title="Apagar">×</button></div>`;
+  }).join('')
+    || '<div class="vazio">Sem movimentos.</div>';
+}
+
+$('fIn').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = parseFloat($('iVal').value), n = $('iNome').value.trim();
+  if(!(v > 0) || !n) return;
+  const nome = nomeUnico(S.fin.fontes, n);
+  const Mt = metaF(), parte = (!$('iPont').checked && Mt.pct > 0) ? Math.round(v * Mt.pct / 100) : 0;
+  S.fin.mov.push({id:uid(), tipo:'in', valor:v, d:$('iData').value || ymd(new Date()), nome, conta:$('iConta').value, pont:$('iPont').checked, res:parte});
+  if(parte) movReserva(Mt, parte, 'Auto ' + Mt.pct + '% · ' + nome);
+  guardar(); e.target.reset(); renderFin();
+});
+$('fOut').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = parseFloat($('oVal').value), n = $('oNome').value.trim();
+  if(!(v > 0) || !n) return;
+  if(v > saldoConta($('oConta').value) && !confirm('Saldo insuficiente nessa conta. Continuar?')) return;
+  if(reservado() > 0 && v > saldo() - reservado() && !confirm('Esta saída mexe no dinheiro da tua reserva (' + kz(reservado()) + '). Continuar?')) return;
+  const antes = S.fin.razoes.length, nome = nomeUnico(S.fin.razoes, n), pont = $('oPont').checked;
+  let cat = $('oCat').value; if(cat === '__nova') cat = novaCat();
+  if(cat) S.fin.cat.map[nome.toLowerCase()] = cat;
+  S.fin.mov.push({id:uid(), tipo:'out', valor:v, d:$('oData').value || ymd(new Date()), nome, conta:$('oConta').value, pont});
+  guardar(); e.target.reset(); renderFin();
+  if(!pont && S.fin.razoes.length > antes && confirm('Razão nova: «' + nome + '». Gastas com isto com regularidade? Queres definir os dias e o valor?')){
+    $('rNome').closest('details').open = true; $('rNome').value = nome; $('rVal').value = v; $('rVal').focus(); $('rNome').scrollIntoView({behavior:'smooth', block:'center'});
+  }
+});
+$('fTr').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = parseFloat($('trVal').value), de = $('trDe').value, para = de === 'banco' ? 'carteira' : 'banco';
+  if(!(v > 0)) return;
+  if(v > saldoConta(de) && !confirm('Saldo insuficiente nessa conta. Continuar?')) return;
+  S.fin.mov.push({id:uid(), tipo:'tr', valor:v, d:$('trData').value || ymd(new Date()), de, para, nome:'Transferência'});
+  guardar(); e.target.reset(); renderFin();
+});
+$('fAcerto').onclick = () => {
+  ['banco','carteira'].forEach(c => {
+    const v = prompt('Saldo actual em ' + (c === 'banco' ? 'conta bancária' : 'carteira') + ' (Kz)?', Math.round(saldoConta(c)));
+    const n = parseFloat(v); if(v === null || isNaN(n)) return;
+    S.fin.ini[c] += n - saldoConta(c);
+  });
+  guardar(); renderFin();
+};
+$('fRec').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = parseFloat($('rVal').value), n = $('rNome').value.trim();
+  const dias = [...document.querySelectorAll('#rDias input:checked')].map(x => +x.value);
+  if(!(v > 0) || !n || !dias.length){ alert('Indica a razão, o valor e pelo menos um dia da semana.'); return; }
+  const nome = nomeUnico(S.fin.razoes, n);
+  S.fin.rec.push({id:uid(), nome, dias, valor:v});
+  guardar(); e.target.reset(); renderFin();
+});
+$('finv').addEventListener('click', e => {
+  const m = e.target.closest('[data-md]'), r = e.target.closest('[data-rd]');
+  if(m){
+    const mv = S.fin.mov.find(x => x.id === m.dataset.md);
+    if(mv && mv.res){ const Mt = metaF(); Mt.guardado = Math.max(0, (Mt.guardado || 0) - mv.res); }
+    S.fin.mov = S.fin.mov.filter(x => x.id !== m.dataset.md); guardar(); renderFin();
+  }
+  else if(r){ S.fin.rec = S.fin.rec.filter(x => x.id !== r.dataset.rd); guardar(); renderFin(); }
+});
+
+$('fExp').onclick = () => {
+  const F = S.fin, mes = mesSel === 'todos' ? '' : mesSel, NC = {banco:'Banco', carteira:'Carteira'};
+  const l = F.mov.map((m,i) => [m,i]).filter(x => x[0].d.startsWith(mes))
+    .sort((a,b) => a[0].d.localeCompare(b[0].d) || a[1] - b[1]).map(x => x[0]);
+  if(!l.length){ alert('Sem movimentos neste mês.'); return; }
+  const c = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const L = [['Data','Tipo','Descrição','Conta','Valor (Kz)','Categoria','Pontual'].map(c).join(';')];
+  let ent = 0, sai = 0;
+  l.forEach(m => {
+    const tipo = m.tipo === 'in' ? 'Entrada' : m.tipo === 'out' ? 'Saída' : 'Transferência';
+    const desc = m.tipo === 'tr' ? NC[m.de] + ' → ' + NC[m.para] : m.nome;
+    const conta = m.tipo === 'tr' ? '' : NC[contaDe(m)];
+    if(m.tipo === 'in') ent += m.valor; else if(m.tipo === 'out') sai += m.valor;
+    L.push([m.d, tipo, desc, conta, m.tipo === 'out' ? -m.valor : m.valor, m.tipo === 'out' ? (catDe(m.nome) || 'Sem categoria') : '', m.pont ? 'Sim' : ''].map(c).join(';'));
+  });
+  L.push('');
+  L.push(['','Total entradas','','',ent].map(c).join(';'));
+  L.push(['','Total saídas','','',-sai].map(c).join(';'));
+  L.push(['','Resultado do mês','','',ent - sai].map(c).join(';'));
+  L.push(['','Saldo banco agora','','',Math.round(saldoConta('banco'))].map(c).join(';'));
+  L.push(['','Saldo carteira agora','','',Math.round(saldoConta('carteira'))].map(c).join(';'));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + L.join('\r\n')], {type:'text/csv;charset=utf-8'}));
+  a.download = 'financas-' + (mes || 'todos') + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+function fecharPop(){ document.querySelectorAll('.pop.on,#fscrim.on').forEach(x => x.classList.remove('on')); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pop]');
+  if(b){
+    $('fscrim').classList.add('on'); $(b.dataset.pop).classList.add('on');
+    const i = $(b.dataset.pop).querySelector('input'); if(i) i.focus();
+  }
+  else if(e.target.closest('[data-fx]') || e.target.id === 'fscrim') fecharPop();
+});
+document.addEventListener('keydown', e => { if(e.key === 'Escape') fecharPop(); });
+
+/* ---------- diário e memórias ---------- */
+// S.diario['AAAA-MM-DD'] = {fatos, fiz, aprendi, pessoas, erros, livros, reflexoes}
+const CATS = [['fatos','Factos mais marcantes'],['fiz','O que fiz'],['aprendi','Aprendizado novo'],['pessoas','Pessoas que conheci'],['erros','Erros'],['livros','Ideias de livros que colaram'],['reflexoes','Reflexões']];
+const CURTO = {fatos:'Factos',fiz:'Fiz',aprendi:'Aprendi',pessoas:'Pessoas',erros:'Erros',livros:'Livros',reflexoes:'Reflexões'};
+const HORA_DIARIO = 21;
+const dataLonga = d => new Date(d + 'T00:00').toLocaleDateString('pt-PT', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+let diaRef = null, memCat = 'todas';
+
+function abrirDia(d){
+  diaRef = d;
+  const r = S.diario[d] || {};
+  $('dTit').textContent = dataLonga(d);
+  $('dCampos').innerHTML = CATS.map(([k,n]) => `<label class="f">${n}<textarea id="d_${k}" rows="2">${esc(r[k] || '')}</textarea></label>`).join('');
+  $('dmod').classList.add('on'); $('d_fatos').focus();
+}
+$('dOk').onclick = () => {
+  const r = {};
+  CATS.forEach(([k]) => { const v = $('d_' + k).value.trim(); if(v) r[k] = v; });
+  if(Object.keys(r).length) S.diario[diaRef] = r; else delete S.diario[diaRef];
+  guardar(); $('dmod').classList.remove('on');
+  renderCal(); if(S.ui.vista === 'm') renderMem();
+};
+$('dCan').onclick = () => $('dmod').classList.remove('on');
+
+function renderMem(){
+  const q = $('mQ').value.trim().toLowerCase(), nomes = Object.fromEntries(CATS);
+  $('mCats').innerHTML = [['todas','Tudo'], ...Object.entries(CURTO)].map(([k,n]) =>
+    `<button class="chip ${memCat === k ? 'on imp' : ''}" data-mc="${k}">${n}</button>`).join('');
+  const h = Object.keys(S.diario).sort().reverse().map(d => {
+    const r = S.diario[d];
+    const ks = CATS.map(c => c[0]).filter(k => r[k] && (memCat === 'todas' || memCat === k) && (!q || r[k].toLowerCase().includes(q)));
+    if(!ks.length) return '';
+    return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>${dataLonga(d)}</h3><button class="chip" data-dd="${d}">Editar</button></div>`
+      + ks.map(k => `<div class="f">${nomes[k]}</div><div class="vb">${esc(r[k])}</div>`).join('') + '</div>';
+  }).join('');
+  $('mLista').innerHTML = h || '<div class="vazio">Sem memórias para mostrar.</div>';
+}
+$('mQ').addEventListener('input', renderMem);
+$('mHoje').onclick = () => abrirDia(ymd(new Date()));
+$('memv').addEventListener('click', e => {
+  const c = e.target.closest('[data-mc]'), d = e.target.closest('[data-dd]');
+  if(c){ memCat = c.dataset.mc; renderMem(); }
+  else if(d) abrirDia(d.dataset.dd);
+});
+
+function lembreteDiario(){ // aviso a partir das 21h se o diário de hoje estiver vazio
+  const n = new Date(), h = ymd(n);
+  if(n.getHours() < HORA_DIARIO || S.diario[h] || S.ui.avDiario === h) return;
+  S.ui.avDiario = h;
+  avisar('Já escreveste o diário de hoje?');
+  notificar('Diário do dia', 'Regista os factos marcantes de hoje.', 'dia' + h);
+}
+setInterval(lembreteDiario, 60000); lembreteDiario();
+
+/* categorias e orçamento */
+const SUG = {Transporte:['táxi','taxi','garimpo'], Comida:['bolinho','bolacha','sumo','água','agua','alimento','salgado','gasosa','manga','ananás','paracuca','bolo','mandioca','ovos','batata','sambapito'], Internet:['internet'], Estudos:['propina','declaração','certificado'], Material:['folhas','borracha','régua','lápis','capa'], Família:['irmã','irmão','sobrinho'], Taxas:['retirar'], Outros:['auricular','higi','extravio']};
+const catDe = nome => S.fin.cat.map[nome.toLowerCase()] || '';
+function novaCat(){
+  const n = (prompt('Nome da nova categoria?') || '').trim(); if(!n) return '';
+  const x = S.fin.cat.lista.find(c => c.toLowerCase() === n.toLowerCase());
+  if(x) return x;
+  S.fin.cat.lista.push(n); return n;
+}
+function gastoCat(mes){
+  const r = {}, sem = {}; let pont = 0;
+  S.fin.mov.filter(m => m.tipo === 'out' && m.d.startsWith(mes)).forEach(m => {
+    if(m.pont){ pont += m.valor; return; }
+    const c = catDe(m.nome);
+    if(c) r[c] = (r[c] || 0) + m.valor; else sem[m.nome] = (sem[m.nome] || 0) + m.valor;
+  });
+  return {r, sem, pont};
+}
+function renderCats(){
+  const C = S.fin.cat, g = gastoCat(ymd(new Date()).slice(0,7));
+  const opts = '<option value="">Categoria…</option>' + C.lista.map(c => `<option>${esc(c)}</option>`).join('') + '<option value="__nova">+ Nova categoria</option>';
+  $('oCat').innerHTML = opts;
+  const linhas = C.lista.map(c => {
+    const gasto = g.r[c] || 0, orc = orcDe(c, mesAtual()), pc = orc ? gasto / orc * 100 : 0;
+    const cor = pc >= 100 ? 'var(--q1)' : pc >= 80 ? 'var(--q3)' : 'var(--q2)';
+    return `<div class="pv"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(c)}</b><span>${kz(gasto)} / <button type="button" class="chip" data-co="${esc(c)}" title="Definir orçamento">${orc ? kz(orc) : 'definir'}</button></span></div>`
+      + (orc ? `<div class="barra"><i style="width:${Math.min(100,pc)}%;background:${cor}"></i></div><div class="n" style="color:${cor}">${Math.round(pc)}%${pc >= 100 ? ' · passaste o orçamento' : pc >= 80 ? ' · perto do limite' : ''}</div>` : '') + '</div>';
+  }).join('');
+  const sem = Object.entries(g.sem).sort((a,b) => b[1] - a[1]);
+  $('fCats').innerHTML = linhas
+    + (g.pont ? `<div class="vazio">Pontuais deste mês (fora do orçamento): ${kz(g.pont)}</div>` : '')
+    + (sem.length ? '<h4>Sem categoria</h4>' + sem.map(([n,v]) => `<div class="mv"><span>${esc(n)} <span class="n">${kz(v)}</span></span><select data-cn="${esc(n)}" style="width:auto;margin-left:auto">${opts}</select></div>`).join('') : '');
+}
+$('finv').addEventListener('change', e => {
+  const s = e.target.closest('[data-cn]'); if(!s || !s.value) return;
+  const c = s.value === '__nova' ? novaCat() : s.value;
+  if(c){ S.fin.cat.map[s.dataset.cn.toLowerCase()] = c; guardar(); }
+  renderFin();
+});
+$('finv').addEventListener('click', e => {
+  const b = e.target.closest('[data-co]'); if(!b) return;
+  const c = b.dataset.co, v = prompt('Orçamento mensal para «' + c + '» (Kz)? Põe 0 para remover.', orcDe(c, mesAtual()) || '');
+  if(v === null) return;
+  const n = parseFloat(v);
+  defOrc(c, n > 0 ? n : 0);
+  guardar(); renderFin();
+});
+$('fSug').onclick = () => {
+  let n = 0;
+  S.fin.razoes.forEach(r => {
+    const k = r.toLowerCase(); if(S.fin.cat.map[k]) return;
+    const c = Object.keys(SUG).find(c => SUG[c].some(p => k.includes(p)));
+    if(c){ S.fin.cat.map[k] = c; n++; }
+  });
+  guardar(); renderFin(); alert(n + ' razões categorizadas. Revê as que ficaram sem categoria.');
+};
+$('oNome').addEventListener('input', () => { const c = catDe($('oNome').value.trim()); if(c) $('oCat').value = c; });
+
+/* cópia de segurança */
+$('bExp').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], {type:'application/json'}));
+  a.download = 'agenda-copia-' + ymd(new Date()) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('bImp').onclick = () => $('bFile').click();
+$('bFile').onchange = e => {
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    let d; try{ d = JSON.parse(r.result); }catch(x){}
+    if(!d || !d.objetivos || !d.tarefas){ alert('Ficheiro inválido.'); return; }
+    if(!confirm('Isto substitui TODOS os dados atuais pela cópia. Continuar?')) return;
+    try{ localStorage.setItem(KEY, JSON.stringify(d)); location.reload(); }
+    catch(x){ alert('Não foi possível restaurar: armazenamento cheio.'); }
+  };
+  r.readAsText(f); e.target.value = '';
+};
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist();
+
+/* movimento pontual: alternar na lista */
+$('finv').addEventListener('click', e => {
+  const p = e.target.closest('[data-mp]'); if(!p) return;
+  const m = S.fin.mov.find(x => x.id === p.dataset.mp);
+  if(m){ m.pont = !m.pont; guardar(); renderFin(); }
+});
+
+/* seletor de mês nos movimentos */
+let mesSel = ymd(new Date()).slice(0,7);
+const nomeMes = m => { const s = new Date(m + '-01T00:00').toLocaleDateString('pt-PT',{month:'long',year:'numeric'}); return s.charAt(0).toUpperCase() + s.slice(1); };
+function renderMesSel(){
+  const atual = ymd(new Date()).slice(0,7);
+  const ms = [...new Set([atual, ...S.fin.mov.map(m => m.d.slice(0,7))])].sort().reverse();
+  if(mesSel !== 'todos' && !ms.includes(mesSel)) mesSel = atual;
+  $('fMesSel').innerHTML = ms.map(m => `<option value="${m}">${nomeMes(m)}</option>`).join('') + '<option value="todos">Todos os meses</option>';
+  $('fMesSel').value = mesSel;
+}
+$('fMesSel').onchange = e => { mesSel = e.target.value; renderFin(); };
+
+/* resumo do período escolhido */
+function renderResumo(){
+  const ms = S.fin.mov.filter(m => mesSel === 'todos' || m.d.startsWith(mesSel));
+  if(!ms.length){ $('fResumo').innerHTML = '<div class="vazio">Sem movimentos neste período.</div>'; return; }
+  let ent = 0, sai = 0, pe = 0, ps = 0; const cat = {}, nr = {};
+  ms.forEach(m => {
+    if(m.tipo === 'in'){ ent += m.valor; if(m.pont) pe += m.valor; }
+    else if(m.tipo === 'out'){
+      sai += m.valor;
+      if(m.pont){ ps += m.valor; return; }
+      const c = catDe(m.nome) || 'Sem categoria';
+      cat[c] = (cat[c] || 0) + m.valor; nr[c] = (nr[c] || 0) + 1;
+    }
+  });
+  const res = ent - sai, base = sai - ps;
+  const ate = mesSel === mesAtual() ? new Date().getDate() : 0;
+  const pa = mesSel === 'todos' ? null : totaisMes(mesAnt(mesSel), ate);
+  const cmp = (v, p, subeBom) => {
+    if(!(p > 0)) return '';
+    const d = v - p; if(!d) return '<span class="n">= igual</span>';
+    return `<span class="${(subeBom ? d > 0 : d < 0) ? 'pos' : 'neg'}">${d > 0 ? '▲' : '▼'} ${Math.abs(Math.round(d / p * 100))}%</span>`;
+  };
+  const orcTxt = (c, v) => { const o = mesSel === 'todos' ? 0 : orcDe(c, mesSel); return o ? ` <span class="n" style="color:${v > o ? 'var(--q1)' : 'var(--mut)'}">orç. ${kz(o)}</span>` : ''; };
+  const linhaAnt = pa && pa.existe ? `<div class="n" style="margin-top:4px">vs ${nomeMes(mesAnt(mesSel))}${ate ? ' (até ao dia ' + ate + ')' : ''}: gastos ${cmp(base, pa.sai, false)} · entradas ${cmp(ent - pe, pa.ent, true)} · sem pontuais</div>` : '';
+  const top = Object.entries(cat).sort((a,b) => b[1] - a[1]).slice(0,5), max = top.length ? top[0][1] : 1;
+  $('fResumo').innerHTML =
+    `<div class="pv"><b>Resumo · ${mesSel === 'todos' ? 'Todos os meses' : nomeMes(mesSel)}</b>
+      <div>Entrou: <span class="pos">+${kz(ent)}</span>${pe ? ` <span class="n">(pontuais: ${kz(pe)})</span>` : ''}</div>
+      <div>Saiu: <span class="neg">−${kz(sai)}</span>${ps ? ` <span class="n">(pontuais: ${kz(ps)})</span>` : ''}</div>
+      <div>Resultado: <b class="${res < 0 ? 'neg' : 'pos'}">${kz(res)}</b></div>${linhaAnt}</div>`
+    + (top.length ? `<div class="pv"><b>Onde gastei mais</b> <span class="n">sem pontuais</span>`
+      + top.map(([c,v]) => `<div style="margin-top:6px"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(c)} <span class="n">· ${nr[c]}x</span></span><span>${kz(v)} <span class="n">${Math.round(v / base * 100)}%</span> ${pa && pa.existe ? cmp(v, pa.cat[c], false) : ''}${orcTxt(c, v)}</span></div><div class="barra"><i style="width:${v / max * 100}%"></i></div></div>`).join('')
+      + '</div>' : '');
+}
+
+/* ---- editar movimentos ---- */
+let movEd = null, movCatIni = '';
+function abrirMov(id){
+  const m = S.fin.mov.find(x => x.id === id); if(!m) return;
+  movEd = id;
+  const tr = m.tipo === 'tr';
+  $('eValor').value = m.valor; $('eDataM').value = m.d;
+  $('eNomeM').style.display = tr ? 'none' : ''; $('eNomeM').required = !tr; $('eNomeM').value = tr ? '' : m.nome;
+  $('eNomeM').setAttribute('list', m.tipo === 'in' ? 'dlFontes' : 'dlRazoes');
+  $('ePontM').parentElement.style.display = tr ? 'none' : ''; $('ePontM').checked = !!m.pont;
+  $('eContaM').innerHTML = tr
+    ? '<option value="banco">Banco → Carteira</option><option value="carteira">Carteira → Banco</option>'
+    : '<option value="carteira">Carteira</option><option value="banco">Conta bancária</option>';
+  $('eContaM').value = tr ? m.de : contaDe(m);
+  $('eCatM').style.display = m.tipo === 'out' ? '' : 'none';
+  if(m.tipo === 'out'){
+    movCatIni = catDe(m.nome);
+    $('eCatM').innerHTML = '<option value="">Sem categoria</option>' + S.fin.cat.lista.map(c => `<option>${esc(c)}</option>`).join('') + '<option value="__nova">+ Nova categoria</option>';
+    $('eCatM').value = movCatIni;
+  }
+  $('fscrim').classList.add('on'); $('pEd').classList.add('on'); $('eValor').focus();
+}
+$('finv').addEventListener('click', e => { const b = e.target.closest('[data-me]'); if(b) abrirMov(b.dataset.me); });
+$('fMovEd').addEventListener('submit', e => {
+  e.preventDefault();
+  const m = S.fin.mov.find(x => x.id === movEd); if(!m) return;
+  const v = parseFloat($('eValor').value); if(!(v > 0)) return;
+  m.valor = v; m.d = $('eDataM').value || m.d;
+  if(m.tipo === 'tr'){ m.de = $('eContaM').value; m.para = m.de === 'banco' ? 'carteira' : 'banco'; }
+  else{
+    const n = $('eNomeM').value.trim(); if(!n) return;
+    m.nome = nomeUnico(m.tipo === 'in' ? S.fin.fontes : S.fin.razoes, n);
+    m.conta = $('eContaM').value; m.pont = $('ePontM').checked;
+    if(m.tipo === 'out'){
+      const sel = $('eCatM').value, k = m.nome.toLowerCase();
+      if(sel !== movCatIni){
+        const c = sel === '__nova' ? novaCat() : sel;
+        if(c) S.fin.cat.map[k] = c; else if(sel === '') delete S.fin.cat.map[k];
+      }
+    }
+  }
+  guardar(); movEd = null; renderFin();
+});
+
+/* ---- comparar com o mês anterior ---- */
+function mesAnt(m){ const [y, mo] = m.split('-').map(Number), d = new Date(y, mo - 2, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2,'0'); }
+function totaisMes(mes, ate){
+  const r = {sai:0, ent:0, cat:{}, existe:false};
+  S.fin.mov.forEach(m => {
+    if(m.tipo === 'tr' || !m.d.startsWith(mes) || (ate && +m.d.slice(8,10) > ate)) return;
+    r.existe = true;
+    if(m.pont) return;
+    if(m.tipo === 'in') r.ent += m.valor;
+    else{ r.sai += m.valor; const c = catDe(m.nome) || 'Sem categoria'; r.cat[c] = (r.cat[c] || 0) + m.valor; }
+  });
+  return r;
+}
+
+/* ---- orçamento por mês ---- */
+function mesAtual(){ return ymd(new Date()).slice(0,7); }
+function orcDe(c, mes){ // último orçamento definido até esse mês
+  const M = S.fin.cat.orcM || {}, ks = Object.keys(M).filter(k => k <= mes && M[k][c] !== undefined).sort();
+  return ks.length ? M[ks[ks.length - 1]][c] : (S.fin.cat.orc[c] || 0);
+}
+function defOrc(c, n){
+  const C = S.fin.cat, m = mesAtual();
+  C.orcM = C.orcM || {}; C.orcM[m] = C.orcM[m] || {}; C.orcM[m][c] = n;
+}
+
+/* ---- meta de poupança ---- */
+function metaF(){ const F = S.fin; F.meta = F.meta || {nome:'Reserva de segurança', alvo:0, pct:0, guardado:0, hist:[]}; return F.meta; }
+function reservado(){ return S.fin.meta ? (S.fin.meta.guardado || 0) : 0; }
+function movReserva(M, v, nota){ M.guardado = (M.guardado || 0) + v; (M.hist = M.hist || []).push({d:ymd(new Date()), v, nota}); }
+function renderMeta(){
+  const M = metaF(), g = M.guardado || 0, pc = M.alvo > 0 ? Math.min(100, g / M.alvo * 100) : 0, disp = saldo() - g;
+  const hist = (M.hist || []).slice(-5).reverse().map(h =>
+    `<div class="mv"><span class="n">${new Date(h.d + 'T00:00').toLocaleDateString('pt-PT',{day:'numeric',month:'short'})}</span><span>${esc(h.nota)}</span><span class="v ${h.v < 0 ? 'neg' : 'pos'}">${h.v < 0 ? '−' : '+'}${kz(Math.abs(h.v))}</span></div>`).join('');
+  $('fMeta').innerHTML =
+    `<div><b>${esc(M.nome)}</b></div>`
+    + (M.alvo > 0
+      ? `<div class="barra"><i style="width:${pc}%"></i></div><div class="n">${kz(g)} de ${kz(M.alvo)} · ${Math.round(pc)}%${g >= M.alvo ? ' · meta atingida' : ' · faltam ' + kz(M.alvo - g)}</div>`
+      : '<div class="vazio">Define o valor da meta (ex.: a reserva de segurança).</div>')
+    + `<div>Disponível para gastar: <b class="${disp < 0 ? 'neg' : 'pos'}">${kz(disp)}</b></div>`
+    + `<div class="vazio">Separar automaticamente: ${M.pct ? M.pct + '% de cada entrada (sem pontuais)' : 'desligado'}</div>`
+    + '<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn sec" data-mt="def">Definir meta</button><button type="button" class="btn sec" data-mt="pct">Separar %</button><button type="button" class="btn sec" data-mt="add">Guardar</button><button type="button" class="btn sec" data-mt="use">Usar da reserva</button></div>'
+    + (hist ? '<h4>Últimos movimentos da reserva</h4>' + hist : '');
+  $('fRes').innerHTML = g ? `Reservado: <b>${kz(g)}</b> · Disponível: <b class="${disp < 0 ? 'neg' : ''}">${kz(disp)}</b>` : '';
+}
+$('fMeta').addEventListener('click', e => {
+  const b = e.target.closest('[data-mt]'); if(!b) return;
+  const M = metaF(), a = b.dataset.mt;
+  if(a === 'def'){
+    const n = (prompt('Nome da meta?', M.nome) || '').trim(); if(!n) return;
+    const v = parseFloat(prompt('Valor da meta (Kz)?', M.alvo || '')); if(!(v > 0)) return;
+    M.nome = n; M.alvo = v;
+  }
+  else if(a === 'pct'){
+    const v = parseFloat(prompt('Que % de cada entrada queres separar para a meta? (0 desliga)', M.pct || 0));
+    if(isNaN(v) || v < 0 || v > 100) return;
+    M.pct = v;
+  }
+  else{
+    const v = parseFloat(prompt(a === 'add' ? 'Quanto queres guardar (Kz)?' : 'Quanto vais usar da reserva (Kz)?'));
+    if(!(v > 0)) return;
+    if(a === 'use' && v > (M.guardado || 0)){ alert('Só tens ' + kz(M.guardado || 0) + ' reservados.'); return; }
+    if(a === 'add' && v > saldo() - (M.guardado || 0) && !confirm('Isto é mais do que o dinheiro disponível. Continuar?')) return;
+    movReserva(M, a === 'add' ? v : -v, a === 'add' ? 'Guardado' : 'Usado');
+  }
+  guardar(); renderFin();
+});
+
+/* ---- calendário: modo de vista e orçamento automático ---- */
+const kc = n => n >= 10000 ? (Math.round(n / 100) / 10).toLocaleString('pt-PT') + 'k' : Math.round(n).toLocaleString('pt-PT');
+function orcCal(){ return S.cal.cals.find(c => c.tipo === 'orc'); }
+function totDia(dia){
+  let e = 0, s = 0;
+  S.fin.mov.forEach(m => { if(m.d !== dia || m.tipo === 'tr') return; if(m.tipo === 'in') e += m.valor; else s += m.valor; });
+  return {e, s};
+}
+function linhaOrc(dias){
+  const c = orcCal(); if(!c || !c.vis) return '';
+  const hoje = ymd(new Date());
+  return '<div class="lab">Orç.</div>' + dias.map(d => {
+    const k = ymd(d), t = totDia(k);
+    return `<div class="orc ${k === hoje ? 'hoje' : ''}" data-od="${k}" title="Ver detalhes do dia">`
+      + (t.e || t.s ? (t.e ? `<div class="pos">+${kc(t.e)}</div>` : '') + (t.s ? `<div class="neg">−${kc(t.s)}</div>` : '') : '<span class="n">—</span>') + '</div>';
+  }).join('');
+}
+function linhaEventos(dias){
+  const hoje = ymd(new Date());
+  return linhaProvas(dias) + '<div class="lab">Dia</div>' + dias.map(d => {
+    const k = ymd(d);
+    return `<div class="lin ${k === hoje ? 'hoje' : ''}" data-d="${k}">`
+      + evDia(d).filter(e => !ehProva(e)).map(e => `<div class="ev2" data-e="${e.id}" style="background:${corEv(e)}"><b>${e.h1}</b> ${esc(e.t)}</div>`).join('') + '</div>';
+  }).join('');
+}
+function abrirOrc(dia){
+  const l = S.fin.mov.filter(m => m.d === dia), t = totDia(dia), NC = {banco:'Banco', carteira:'Carteira'};
+  $('oTit').textContent = 'Orçamento · ' + dataLonga(dia);
+  $('oCorpo').innerHTML =
+    `<div class="pv"><div>Entrou: <span class="pos">+${kz(t.e)}</span></div><div>Saiu: <span class="neg">−${kz(t.s)}</span></div><div>Resultado: <b class="${t.e - t.s < 0 ? 'neg' : 'pos'}">${kz(t.e - t.s)}</b></div></div>`
+    + (l.map(m => {
+      const desc = m.tipo === 'tr'
+        ? 'Transferência ' + NC[m.de] + ' → ' + NC[m.para]
+        : esc(m.nome) + ' <span class="n">· ' + NC[contaDe(m)] + (m.tipo === 'out' && catDe(m.nome) ? ' · ' + esc(catDe(m.nome)) : '') + (m.pont ? ' · pontual' : '') + '</span>';
+      const val = m.tipo === 'tr' ? `<span class="v">${kz(m.valor)}</span>` : `<span class="v ${m.tipo === 'in' ? 'pos' : 'neg'}">${m.tipo === 'in' ? '+' : '−'}${kz(m.valor)}</span>`;
+      return `<div class="mv"><span>${desc}</span>${val}</div>`;
+    }).join('') || '<div class="vazio">Sem movimentos neste dia.</div>');
+  $('orcm').classList.add('on');
+}
+$('cModo').onclick = () => { S.ui.calModo = S.ui.calModo === 'l' ? 'h' : 'l'; guardar(); renderCal(); };
+$('calv').addEventListener('click', e => {
+  const od = e.target.closest('[data-od]');
+  if(od){ abrirOrc(od.dataset.od); return; }
+  if(e.target.classList.contains('lin')) abrirEv(null, e.target.dataset.d);
+});
+$('oFecha').onclick = () => $('orcm').classList.remove('on');
+$('orcm').addEventListener('click', e => { if(e.target.id === 'orcm') $('orcm').classList.remove('on'); });
+
+/* ---- calendário de provas ---- */
+function provaCal(){ return S.cal.cals.find(c => c.tipo === 'prova'); }
+function ehProva(e){ const p = provaCal(); return !!p && e.cal === p.id; }
+function garantirProvas(){
+  if(provaCal()) return;
+  S.cal.cals.push({id:uid(), nome:'Provas', cor:'#c8372d', vis:true, tipo:'prova'});
+  guardar();
+}
+function linhaProvas(dias){
+  const p = provaCal(); if(!p || !p.vis) return '';
+  const hoje = ymd(new Date());
+  return '<div class="lab">Prova</div>' + dias.map(d => {
+    const k = ymd(d);
+    return `<div class="prl ${k === hoje ? 'hoje' : ''}" data-pd="${k}" title="Clica para adicionar uma prova">`
+      + evDia(d).filter(ehProva).map(e => `<div class="ev2" data-e="${e.id}" style="background:${corEv(e)}"><b>${e.h1}</b> ${esc(e.t)}</div>`).join('') + '</div>';
+  }).join('');
+}
+let provaId = null;
+function abrirProva(id, dia){
+  const e = S.cal.ev.find(x => x.id === id) || {};
+  provaId = e.id || null;
+  $('pTit').textContent = provaId ? 'Editar prova' : 'Nova prova';
+  const ds = [...new Set(S.cal.ev.filter(ehProva).map(x => x.t))];
+  $('dlDisc').innerHTML = ds.map(x => `<option value="${esc(x)}">`).join('');
+  $('pDisc').value = e.t || ''; $('pDia').value = e.d || dia || ymd(new Date()); $('pHora').value = e.h1 || '08:00';
+  $('pDel').style.display = provaId ? '' : 'none';
+  $('provm').classList.add('on'); $('pDisc').focus();
+}
+$('cProva').onclick = () => abrirProva();
+$('pOk').onclick = () => {
+  const t = $('pDisc').value.trim(), d = $('pDia').value, h = $('pHora').value, p = provaCal();
+  if(!t || !d || !h || !p){ alert('Preenche a disciplina, a data e a hora.'); return; }
+  const h2 = String(Math.min(23, +h.slice(0,2) + 1)).padStart(2,'0') + h.slice(2);
+  const old = S.cal.ev.find(x => x.id === provaId) || {desc:'', rep:0, loc:'', lem:'60', cor:''};
+  const ev = {...old, id: provaId || uid(), t, d, h1:h, h2: mins(h2) > mins(h) ? h2 : '23:59', cal:p.id, sai:1};
+  const i = S.cal.ev.findIndex(x => x.id === ev.id);
+  if(i >= 0) S.cal.ev[i] = ev; else S.cal.ev.push(ev);
+  guardar(); renderCal(); $('provm').classList.remove('on');
+};
+$('pDel').onclick = () => { S.cal.ev = S.cal.ev.filter(x => x.id !== provaId); guardar(); renderCal(); $('provm').classList.remove('on'); };
+$('pCan').onclick = () => $('provm').classList.remove('on');
+$('calv').addEventListener('click', e => {
+  const c = e.target.closest('.prl');
+  if(c && e.target === c) abrirProva(null, c.dataset.pd);
+});
+
+/* ---- treinamento: rotinas que se ajustam ao tempo livre ---- */
+function treinoCal(){ return S.cal.cals.find(c => c.tipo === 'trein'); }
+function garantirTreino(){
+  if(treinoCal()) return;
+  S.cal.cals.push({id:uid(), nome:'Treinamento', cor:'#7048e8', vis:true, tipo:'trein'});
+  guardar();
+}
+function TR(){
+  const t = S.cal.trein = S.cal.trein || {};
+  t.itens = t.itens || []; t.feitos = t.feitos || {}; t.estudoMin = t.estudoMin || 90;
+  t.jan = t.jan || {ini:'06:00', fim:'22:00'};
+  return t;
+}
+function hhmm(x){ return String(Math.floor(x / 60)).padStart(2,'0') + ':' + String(x % 60).padStart(2,'0'); }
+function addDias(k, n){ const d = new Date(k + 'T00:00'); d.setDate(d.getDate() + n); return ymd(d); }
+function addMeses(k, n){ // data final (inclusiva) de n meses a partir de k
+  const d = new Date(k + 'T00:00'), dia = d.getDate();
+  d.setDate(1); d.setMonth(d.getMonth() + n);
+  d.setDate(Math.min(dia, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+  d.setDate(d.getDate() - 1);
+  return ymd(d);
+}
+function ocorrDia(k){ // o que pede tempo neste dia: rotinas + estudo para provas (1 e 2 dias antes)
+  const T = TR(), dow = new Date(k + 'T00:00').getDay(), r = [];
+  T.itens.forEach(i => {
+    if(k >= i.ini && k <= i.fim && i.dias.includes(dow))
+      r.push({id:'tr:' + i.id + ':' + k, nome:i.nome, cat:i.cat || '', pref:mins(i.h), dur:i.dur, imp:!!i.imp, rid:i.id});
+  });
+  const pc = provaCal();
+  if(pc) S.cal.ev.filter(e => e.cal === pc.id).forEach(e => {
+    const dd = Math.round((new Date(e.d + 'T00:00') - new Date(k + 'T00:00')) / DIA);
+    if(dd === 1 || dd === 2) r.push({id:'es:' + e.id + ':' + k, nome:'Estudar ' + e.t, cat:'Prova', pref:18 * 60, dur:T.estudoMin, imp:true, prova:true});
+  });
+  return r;
+}
+function treinoDia(k){ // encaixa as rotinas do dia nas horas livres
+  const oc = ocorrDia(k); if(!oc.length) return [];
+  const T = TR(), d = new Date(k + 'T00:00'), busy = [];
+  S.cal.ev.forEach(e => { if(ocorre(e, d)) busy.push([mins(e.h1), mins(e.h2)]); });
+  const J0 = Math.max(6 * 60, mins(T.jan.ini)), J1 = Math.min(22 * 60, mins(T.jan.fim)), tc = treinoCal();
+  const livre = (s, e) => busy.every(b => e <= b[0] || s >= b[1]);
+  oc.sort((a,b) => (b.prova ? 1 : 0) - (a.prova ? 1 : 0) || (b.imp ? 1 : 0) - (a.imp ? 1 : 0) || a.pref - b.pref);
+  return oc.map(o => {
+    let melhor = null;
+    for(let s = J0; s + o.dur <= J1; s += 15){
+      if(!livre(s, s + o.dur)) continue;
+      if(melhor === null || Math.abs(s - o.pref) < Math.abs(melhor - o.pref)) melhor = s;
+    }
+    const sem = melhor === null, ini = sem ? Math.max(J0, Math.min(o.pref, J1 - o.dur)) : melhor;
+    if(!sem) busy.push([ini, ini + o.dur]);
+    const feito = !!T.feitos[o.id];
+    return {id:o.id, t:(feito ? '✓ ' : sem ? '⚠ ' : '') + o.nome, d:k, h1:hhmm(ini), h2:hhmm(ini + o.dur), cal:tc ? tc.id : '',
+      cor: feito ? '#9aa5b1' : sem ? '#b7791f' : '', rep:0, loc:o.cat, desc:'', lem:'',
+      _nome:o.nome, _imp:o.imp, _feito:feito, _sem:sem, _prova:!!o.prova};
+  });
+}
+function marcarOcorr(id, v){
+  const T = TR(); if(v) T.feitos[id] = true; else delete T.feitos[id];
+  guardar(); renderCal();
+}
+function renderTreinoHoje(){
+  const el = $('pTreino'); if(!el) return;
+  const hoje = ymd(new Date()), l = treinoDia(hoje).sort((a,b) => mins(a.h1) - mins(b.h1));
+  const pr = S.cal.ev.filter(ehProva).map(e => ({e, dd:Math.round((new Date(e.d + 'T00:00') - hojeD()) / DIA)}))
+    .filter(x => x.dd >= 0 && x.dd <= 3).sort((a,b) => a.dd - b.dd || mins(a.e.h1) - mins(b.e.h1));
+  if(!l.length && !pr.length){ el.style.display = 'none'; return; }
+  el.style.display = '';
+  el.innerHTML = `<h2>Treinamento de hoje <span class="n">${l.filter(o => o._feito).length}/${l.length} feitos</span></h2>`
+    + pr.map(x => `<div class="${x.dd <= 1 ? 'atraso' : 'vazio'}">Prova de ${esc(x.e.t)}: ${x.dd === 0 ? 'hoje' : x.dd === 1 ? 'amanhã' : 'daqui a ' + x.dd + ' dias'} às ${x.e.h1}</div>`).join('')
+    + l.map(o => `<div class="mv"><input type="checkbox" data-tf="${o.id}" ${o._feito ? 'checked' : ''}><span class="${o._feito ? 'feito' : ''}">${esc(o._nome)} <span class="n">· ${o.h1}–${o.h2}${o._imp ? ' · importante' : ''}${o._sem ? ' · sem espaço livre' : ''}</span></span></div>`).join('')
+    + (l.length ? '' : '<div class="vazio">Sem rotina para hoje.</div>');
+}
+document.addEventListener('change', e => {
+  const c = e.target.closest ? e.target.closest('[data-tf]') : null;
+  if(c) marcarOcorr(c.dataset.tf, c.checked);
+});
+
+/* detalhes de uma ocorrência */
+let ocId = null, ocRid = null;
+function abrirOcorr(id){
+  const p = id.split(':'), k = p[2], o = treinoDia(k).find(x => x.id === id); if(!o) return;
+  ocId = id; ocRid = p[0] === 'tr' ? p[1] : null;
+  $('ocTit').textContent = o._nome;
+  $('ocInfo').innerHTML = dataLonga(k) + '<br>' + o.h1 + ' – ' + o.h2 + (o.loc ? ' · ' + esc(o.loc) : '') + (o._imp ? ' · importante' : '')
+    + (o._sem ? '<br><span class="atraso">Sem espaço livre neste dia: confirma o horário.</span>' : '')
+    + (o._prova ? '<br>Estudo automático antes da prova.' : '');
+  $('ocFeito').textContent = o._feito ? 'Desmarcar' : 'Marcar como feito';
+  $('ocEd').style.display = ocRid ? '' : 'none';
+  $('ocm').classList.add('on');
+}
+$('ocFeito').onclick = () => { marcarOcorr(ocId, !TR().feitos[ocId]); $('ocm').classList.remove('on'); };
+$('ocEd').onclick = () => { $('ocm').classList.remove('on'); abrirRot(ocRid); };
+$('ocFecha').onclick = () => $('ocm').classList.remove('on');
+
+/* lista de rotinas e ajustes */
+function renderTrLista(){
+  const T = TR(), hoje = ymd(new Date()), fm = k => new Date(k + 'T00:00').toLocaleDateString('pt-PT', {day:'numeric', month:'short'});
+  $('trLista').innerHTML = T.itens.length ? T.itens.map(i => {
+    let tot = 0, fe = 0;
+    for(let k = i.ini; k <= i.fim && k <= hoje; k = addDias(k, 1)){
+      if(i.dias.includes(new Date(k + 'T00:00').getDay())){ tot++; if(T.feitos['tr:' + i.id + ':' + k]) fe++; }
+    }
+    return `<div class="pv"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(i.nome)}${i.imp ? ' ★' : ''}</b><button class="chip" data-te="${i.id}">Editar</button></div>
+      <div class="n">${[1,2,3,4,5,6,0].filter(d => i.dias.includes(d)).map(d => NDS[d]).join(', ')} · ${i.h} · ${i.dur} min · ${fm(i.ini)} → ${fm(i.fim)}</div>
+      <div class="n">Cumprido: ${fe}/${tot}${tot ? ' (' + Math.round(fe / tot * 100) + '%)' : ''}</div></div>`;
+  }).join('') : '<div class="vazio">Ainda sem rotinas.</div>';
+  $('trJi').value = T.jan.ini; $('trJf').value = T.jan.fim; $('trEst').value = T.estudoMin;
+}
+function abrirTrLista(){ renderTrLista(); $('trlm').classList.add('on'); }
+$('cTreino').onclick = abrirTrLista;
+$('trOk').onclick = () => $('trlm').classList.remove('on');
+$('trNova').onclick = () => abrirRot();
+$('trlm').addEventListener('click', e => {
+  const b = e.target.closest('[data-te]');
+  if(b) abrirRot(b.dataset.te); else if(e.target.id === 'trlm') $('trlm').classList.remove('on');
+});
+['trJi','trJf','trEst'].forEach(id => $(id).onchange = () => {
+  const T = TR(), ji = $('trJi').value, jf = $('trJf').value, es = parseInt($('trEst').value, 10);
+  if(ji && jf && mins(ji) >= 6 * 60 && mins(jf) <= 22 * 60 && mins(ji) < mins(jf)) T.jan = {ini:ji, fim:jf};
+  else alert('O dia deve ficar entre as 06:00 e as 22:00 (a grelha do calendário só mostra essas horas).');
+  if(es >= 15) T.estudoMin = es;
+  guardar(); renderTrLista(); renderCal();
+});
+
+/* criar e editar rotinas */
+let rotId = null;
+function recFim(){ if($('trPer').value) $('trFim').value = addMeses($('trIni').value || ymd(new Date()), +$('trPer').value); }
+function abrirRot(id){
+  const i = TR().itens.find(x => x.id === id) || null;
+  rotId = i ? i.id : null;
+  $('rotTit').textContent = i ? 'Editar rotina' : 'Nova rotina';
+  $('trNome').value = i ? i.nome : ''; $('trCat').value = i ? (i.cat || '') : '';
+  document.querySelectorAll('#trDias input').forEach(c => c.checked = !!i && i.dias.includes(+c.value));
+  $('trHora').value = i ? i.h : '17:00'; $('trDur').value = i ? i.dur : 60;
+  $('trIni').value = i ? i.ini : ymd(new Date());
+  $('trImp').value = i && i.imp ? '1' : '';
+  if(i){ $('trPer').value = ''; $('trFim').value = i.fim; } else { $('trPer').value = '1'; recFim(); }
+  $('rotDel').style.display = i ? '' : 'none';
+  $('rotm').classList.add('on'); $('trNome').focus();
+}
+$('trPer').onchange = recFim; $('trIni').onchange = recFim;
+$('rotOk').onclick = () => {
+  const nome = $('trNome').value.trim(), dias = [...document.querySelectorAll('#trDias input:checked')].map(x => +x.value),
+    h = $('trHora').value, dur = parseInt($('trDur').value, 10), ini = $('trIni').value, fim = $('trFim').value;
+  if(!nome || !dias.length || !h || !(dur >= 5 && dur <= 600) || !ini || !fim || fim < ini){
+    alert('Preenche o nome, pelo menos um dia, a hora, a duração (5 a 600 min) e as datas (o fim não pode ser antes do início).'); return;
+  }
+  const T = TR(), it = {id:rotId || uid(), nome, cat:$('trCat').value.trim(), dias, h, dur, ini, fim, imp:!!$('trImp').value};
+  const i = T.itens.findIndex(x => x.id === it.id);
+  if(i >= 0) T.itens[i] = it; else T.itens.push(it);
+  guardar(); $('rotm').classList.remove('on'); renderTrLista(); renderCal();
+};
+$('rotDel').onclick = () => {
+  if(!confirm('Apagar esta rotina e o seu histórico?')) return;
+  const T = TR(); T.itens = T.itens.filter(x => x.id !== rotId);
+  Object.keys(T.feitos).forEach(k => { if(k.startsWith('tr:' + rotId + ':')) delete T.feitos[k]; });
+  guardar(); $('rotm').classList.remove('on'); renderTrLista(); renderCal();
+};
+$('rotCan').onclick = () => $('rotm').classList.remove('on');
+
+/* ---- rotinas dentro das prioridades ---- */
+function treinoTarefas(){ // ontem, hoje e os 2 dias seguintes (as normais só ontem e hoje)
+  const r = [], hoje = ymd(new Date());
+  for(let n = -1; n <= 2; n++){
+    const k = addDias(hoje, n);
+    treinoDia(k).forEach(o => {
+      if(!o._imp && n > 0) return;
+      r.push({id:o.id, virt:true, texto:o._nome, feito:o._feito, importante:o._imp, urgente:false,
+        prazo:o._imp ? k + 'T' + o.h2 : null, _k:k, _h1:o.h1, _h2:o.h2, _sem:o._sem, _prova:o._prova});
+    });
+  }
+  return r;
+}
+function itemTreino(t){
+  const dd = Math.round((new Date(t._k + 'T00:00') - hojeD()) / DIA);
+  const quando = dd === 0 ? 'hoje' : dd === 1 ? 'amanhã' : dd === -1 ? 'ontem' : 'daqui a ' + dd + ' dias';
+  return `<div class="t">
+    <input type="checkbox" data-tf="${t.id}" ${t.feito ? 'checked' : ''}>
+    <div>
+      <span class="${t.feito ? 'feito' : ''}">${esc(t.texto)}</span> <span class="tag">${t._prova ? 'Prova' : 'Treinamento'}</span>
+      <div class="meta"><span>${quando} · ${t._h1}–${t._h2}${t._sem ? ' · sem espaço livre' : ''}</span><span>${t.feito ? '' : infoPrazo(t)}</span></div>
+    </div>
+    <div class="btns"><button class="chip" data-tv="${t.id}" title="Ver detalhes">Ver</button></div>
+  </div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-tv]'); if(b) abrirOcorr(b.dataset.tv); });
+
+/* ---- previsão com cenários, táxi por tipo de dia e tarefas ---- */
+function TX(){ const F = S.fin; F.taxi = F.taxi || {nmin:0, nmax:0, amin:0, amax:0}; return F.taxi; }
+function ehTaxi(n){ return catDe(n) === 'Transporte' || /t[aá]xi/i.test(n); }
+function calSai(id){ const c = S.cal.cals.find(x => x.id === id); return !!(c && c.sai); }
+function diaSai(d){ return S.cal.ev.some(e => (e.sai || calSai(e.cal)) && ocorre(e, d)); }
+function previsaoCen(dias){
+  const J = janela(), tx = TX(), usaTx = tx.nmax > 0 || tx.amax > 0;
+  const rec = S.fin.rec.filter(r => !(usaTx && ehTaxi(r.nome))), cp = new Set(rec.map(r => r.nome.toLowerCase()));
+  const vo = Object.entries(agrega('out', J)).filter(([k]) => !cp.has(k.toLowerCase()) && !(usaTx && ehTaxi(k))).reduce((s,[,o]) => s + o.tot / J, 0);
+  const vi = Object.values(agrega('in', J)).reduce((s,o) => s + o.tot / J, 0);
+  const d1 = new Date(hojeD()); d1.setDate(d1.getDate() + 1);
+  const k1 = ymd(d1), kf = addDias(ymd(hojeD()), dias);
+  const quando = t => { const k = t.prazo ? t.prazo.slice(0,10) : k1; return k < k1 ? k1 : k; }; // sem data ou em atraso: conta já amanhã
+  const tar = S.tarefas.filter(t => !t.feito && (t.custo > 0 || t.lucro > 0) && quando(t) <= kf);
+  const cen = {};
+  ['mal','prov','bem'].forEach(k => { cen[k] = {saldo:saldo(), gasto:0, entra:0, neg:null}; });
+  let reservar = 0, ganhoTar = 0;
+  for(let i = 1; i <= dias; i++){
+    const d = new Date(hojeD()); d.setDate(d.getDate() + i);
+    const k = ymd(d), dow = d.getDay();
+    const fixo = vo + rec.reduce((a,r) => a + (r.dias.includes(dow) ? r.valor : 0), 0);
+    let mn = 0, mx = 0;
+    if(usaTx){
+      const a = diaSai(d); mn = a ? tx.amin : tx.nmin; mx = a ? tx.amax : tx.nmax;
+      if(!(mx > 0)){ mn = a ? tx.nmin : tx.amin; mx = a ? tx.nmax : tx.amax; }
+    }
+    const doDia = tar.filter(t => quando(t) === k);
+    const cu = doDia.reduce((s,t) => s + (t.custo || 0), 0), lu = doDia.reduce((s,t) => s + (t.lucro || 0), 0);
+    reservar += cu; ganhoTar += lu;
+    [['mal', mx, 0], ['prov', (mn + mx) / 2, lu], ['bem', mn, lu]].forEach(([n, taxi, luc]) => {
+      const c = cen[n], g = fixo + taxi;
+      c.gasto += g; c.entra += vi + luc; c.saldo += vi + luc - g - cu;
+      if(c.saldo < 0 && c.neg === null) c.neg = d;
+    });
+  }
+  return {cen, reservar, ganhoTar, usaTx};
+}
+function blocoCen(t, p){
+  const c = p.cen, nd = x => x.toLocaleDateString('pt-PT', {day:'numeric', month:'long'});
+  const col = (p.usaTx || p.reservar || p.ganhoTar) ? [['mal','Se correr mal'], ['prov','Provável'], ['bem','Se correr bem']] : [['prov','Previsto']];
+  const linha = (nome, f, cls) => `<tr><td>${nome}</td>${col.map(([k]) => `<td class="r ${cls(c[k])}">${f(c[k])}</td>`).join('')}</tr>`;
+  return `<div class="pv"><b>${t}</b><div style="overflow-x:auto"><table class="tb"><tr><th></th>${col.map(([,n]) => `<th class="r">${n}</th>`).join('')}</tr>`
+    + linha('Ganhar', x => '+' + kz(x.entra), () => 'pos')
+    + linha('Gastar', x => '−' + kz(x.gasto), () => 'neg')
+    + linha('Reservar', () => kz(p.reservar), () => '')
+    + linha('Ter no fim', x => '<b>' + kz(x.saldo) + '</b>', x => x.saldo < 0 ? 'neg' : 'pos')
+    + '</table></div>'
+    + col.filter(([k]) => c[k].neg).map(([k, n]) => `<div class="atraso">${n}: ficas sem dinheiro por volta de ${nd(c[k].neg)}</div>`).join('')
+    + (p.usaTx ? '' : '<div class="vazio">Define o táxi por tipo de dia (cartão à esquerda) para ver cenários.</div>') + '</div>';
+}
+function renderTaxiCfg(){
+  const t = TX();
+  $('txNmin').value = t.nmin || ''; $('txNmax').value = t.nmax || ''; $('txAmin').value = t.amin || ''; $('txAmax').value = t.amax || '';
+}
+$('txOk').onclick = () => {
+  const v = id => Math.max(0, parseFloat($(id).value) || 0);
+  const nmin = v('txNmin'), nmax = v('txNmax'), amin = v('txAmin'), amax = v('txAmax');
+  if(nmax < nmin || amax < amin){ alert('O máximo não pode ser menor que o mínimo.'); return; }
+  S.fin.taxi = {nmin, nmax, amin, amax};
+  guardar(); renderFin();
+};
+$('calv').addEventListener('click', e => {
+  const b = e.target.closest('[data-cs]'); if(!b) return;
+  const c = S.cal.cals.find(x => x.id === b.dataset.cs);
+  if(c){ c.sai = !c.sai; guardar(); renderCal(); }
+});
+
+/* ---- tarefas com custo e ganho ---- */
+function editarCusto(t){
+  const c = prompt('Custo estimado desta tarefa (Kz)? Põe 0 para nenhum.', t.custo || 0); if(c === null) return;
+  const g = prompt('Ganho estimado desta tarefa (Kz), se der lucro? Põe 0 para nenhum.', t.lucro || 0); if(g === null) return;
+  t.custo = Math.max(0, parseFloat(c) || 0); t.lucro = Math.max(0, parseFloat(g) || 0);
+  guardar(); renderTarefas();
+}
+function regTarefa(t){ // ao concluir, propõe registar o dinheiro em Finanças (uma só vez)
+  if(t.reg || !(t.custo > 0 || t.lucro > 0)) return;
+  const p = [];
+  if(t.custo > 0) p.push('saída de ' + kz(t.custo));
+  if(t.lucro > 0) p.push('entrada de ' + kz(t.lucro));
+  if(!confirm('Registar em Finanças: ' + p.join(' e ') + ' («' + t.texto + '»), na carteira?')) return;
+  const hoje = ymd(new Date());
+  if(t.custo > 0) S.fin.mov.push({id:uid(), tipo:'out', valor:t.custo, d:hoje, nome:nomeUnico(S.fin.razoes, t.texto), conta:'carteira', pont:true});
+  if(t.lucro > 0) S.fin.mov.push({id:uid(), tipo:'in', valor:t.lucro, d:hoje, nome:nomeUnico(S.fin.fontes, t.texto), conta:'carteira', pont:true});
+  t.reg = true; guardar(); renderTarefas();
+}
+
+/* aviso diário da previsão */
+function lembretePrev(){
+  const h = ymd(new Date());
+  if(S.ui.avPrev === h || !S.fin.mov.length) return;
+  const c = previsaoCen(7).cen, n = c.prov.neg || c.mal.neg;
+  if(!n) return;
+  S.ui.avPrev = h;
+  const txt = 'Previsão: podes ficar sem dinheiro por volta de ' + n.toLocaleDateString('pt-PT', {day:'numeric', month:'long'});
+  avisar(txt); notificar('Previsão financeira', txt, 'prev' + h);
+}
+setInterval(lembretePrev, 3600000); lembretePrev();
+
+/* só um cartão aberto de cada vez */
+document.addEventListener('toggle', e => {
+  const d = e.target;
+  if(!d.classList || !d.classList.contains('acc') || !d.open) return;
+  document.querySelectorAll('details.acc[open]').forEach(x => { if(x !== d) x.open = false; });
+}, true);
+
+/* arranque */
+$('data').textContent = new Date().toLocaleDateString('pt-PT', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+renderObj(); renderTarefas(); renderModal(); renderCal(); vista(S.ui.vista || 'p'); mostrarAv(false);
+$('modal').classList.add('on');
+</script>
+</body>
+</html>
