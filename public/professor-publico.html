@@ -94,10 +94,10 @@ function alternar(id, rotulo) {
 }
 let prof = null;
 const id = parseInt(new URLSearchParams(location.search).get('id'), 10);
-function partilharPagina() { partilhar('Conhece os cursos de ' + prof.nome + ' na B Academy:', '/professor-publico.html?id=' + prof.id); }
+function partilharPagina() { partilhar('Conhece os cursos de ' + prof.nome + ' na B Academy:', '/p/' + prof.id); }
 function partilharCurso(cid) {
   const c = prof.cursos.find(x => x.id === cid);
-  partilhar('Curso "' + c.titulo + '" com ' + prof.nome + ' na B Academy:', '/?curso=' + cid);
+  partilhar('Curso "' + c.titulo + '" com ' + prof.nome + ' na B Academy:', '/c/' + cid);
 }
 (async function () {
   const el = document.getElementById('corpo');

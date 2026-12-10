@@ -9,6 +9,7 @@ const SEGREDO = process.env.SEGREDO || 'muda-este-segredo';
 const ADMIN_SENHA = process.env.ADMIN_SENHA || 'admin123';
 const WHATSAPP_ADMIN = '244937506463';
 const PUBLIC = path.join(__dirname, 'public');
+const AGENDA = path.join(__dirname, 'Agenda');
 const DIAS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
 
 if (!process.env.DATABASE_URL) {
@@ -20,7 +21,7 @@ if (!process.env.SEGREDO) console.warn('AVISO: SEGREDO não definido. Define um 
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false }
+  ssl: process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false }
 });
 
 /* ---------- BASE DE DADOS ---------- */
@@ -113,6 +114,15 @@ async function iniciarDb() {
     usado BOOLEAN NOT NULL DEFAULT false,
     criado_em TIMESTAMPTZ DEFAULT now()
   )`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS codigos_app (
+    id SERIAL PRIMARY KEY,
+    codigo TEXT UNIQUE NOT NULL,
+    app TEXT NOT NULL DEFAULT 'agenda',
+    nota TEXT NOT NULL DEFAULT '',
+    usos INT NOT NULL DEFAULT 0,
+    usos_max INT NOT NULL DEFAULT 2,
+    criado_em TIMESTAMPTZ DEFAULT now()
+  )`);
   const codigo = process.env.CODIGO_PROFESSOR || 'PROF2026';
   await pool.query(`INSERT INTO config (chave, valor) VALUES ('codigo_professor', $1) ON CONFLICT DO NOTHING`, [codigo]);
   await pool.query(`INSERT INTO config (chave, valor) VALUES ('whatsapp_admin', $1) ON CONFLICT DO NOTHING`, [WHATSAPP_ADMIN]);
@@ -182,9 +192,146 @@ const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8', '.json': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
-  '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp',
-  '.webmanifest': 'application/manifest+json'
+  '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json'
 };
+
+/* ---------- APP PAGA (Agenda de Prioridades) ---------- */
+function cookieApp(req) {
+  const m = (req.headers.cookie || '').match(/(?:^|;\s*)ba_app=([^;]+)/);
+  if (!m) return null;
+  const [corpo, sig] = m[1].split('.');
+  if (!corpo || !sig) return null;
+  const esperado = crypto.createHmac('sha256', SEGREDO).update(corpo).digest('base64url');
+  const a = Buffer.from(sig), b = Buffer.from(esperado);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try { const d = JSON.parse(Buffer.from(corpo, 'base64url').toString()); return d.t === 'app' && d.exp > Date.now() ? d : null; }
+  catch { return null; }
+}
+function criarCookieApp(req, id) {
+  const corpo = Buffer.from(JSON.stringify({ t: 'app', id, exp: Date.now() + 365 * 24 * 3600 * 1000 })).toString('base64url');
+  const sig = crypto.createHmac('sha256', SEGREDO).update(corpo).digest('base64url');
+  const seguro = req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
+  return 'ba_app=' + corpo + '.' + sig + '; Path=/agenda; Max-Age=31536000; HttpOnly; SameSite=Lax' + seguro;
+}
+const AGENDA_PUBLICOS = new Set(['manifest.json', 'sw.js', 'icon.svg', 'icon-192.png', 'icon-512.png', 'maskable-512.png']);
+async function servirAgenda(req, res, caminho) {
+  const enviar = (ficheiro, tipo) => fs.readFile(ficheiro, (err, data) => {
+    if (err) { res.writeHead(404); return res.end('Não encontrado'); }
+    res.writeHead(200, { 'Content-Type': tipo || MIME[path.extname(ficheiro)] || 'application/octet-stream', 'Cache-Control': 'private, no-store' });
+    res.end(data);
+  });
+  if (caminho === '/agenda' || caminho === '/agenda.html') { res.writeHead(302, { Location: '/agenda/' }); return res.end(); }
+  const nome = decodeURIComponent(caminho.slice('/agenda/'.length));
+  const e_pagina = nome === '' || nome === 'agenda.html';
+  if (!e_pagina) {
+    if (!AGENDA_PUBLICOS.has(nome)) { res.writeHead(404); return res.end('Não encontrado'); }
+    return enviar(path.join(AGENDA, nome), nome.endsWith('.json') ? 'application/manifest+json' : null);
+  }
+  const c = cookieApp(req);
+  let valido = false;
+  if (c) { const r = await pool.query('SELECT 1 FROM codigos_app WHERE id=$1', [c.id]); valido = r.rowCount > 0; }
+  if (!valido) return enviar(path.join(PUBLIC, 'agenda-activar.html'));
+  enviar(path.join(AGENDA, 'agenda.html'), 'text/html; charset=utf-8');
+}
+
+/* ---------- PRÉ-VISUALIZAÇÃO AO PARTILHAR (WhatsApp, Facebook...) ---------- */
+const NOME_SITE = process.env.NOME_SITE || 'B Academy Zone';
+let Resvg = null;
+try { ({ Resvg } = require('@resvg/resvg-js')); } catch { console.warn('AVISO: @resvg/resvg-js não instalado; sem imagens de pré-visualização.'); }
+const cacheImg = new Map();
+const xml = t => String(t == null ? '' : t).replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[c]));
+function quebrar(texto, max, linhas) {
+  const palavras = String(texto || '').split(/\s+/).filter(Boolean), out = [];
+  let l = '';
+  for (const w of palavras) {
+    if ((l + ' ' + w).trim().length > max && l) { out.push(l); l = w; } else l = (l + ' ' + w).trim();
+  }
+  if (l) out.push(l);
+  if (out.length > linhas) { out.length = linhas; out[linhas - 1] = out[linhas - 1].slice(0, max - 1).replace(/\s+\S*$/, '') + '…'; }
+  return out;
+}
+function cartaoSvg(d) {
+  const titulo = quebrar(d.titulo, 22, 2), tam = titulo.length > 1 ? 54 : 62;
+  const fotoOk = /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(d.foto || '');
+  const ini = (d.nome || '?').split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+  const chips = (d.chips || []).slice(0, 3);
+  let cx = 500;
+  const chipsSvg = chips.map(c => {
+    const w = Math.min(300, 34 + c.length * 13);
+    const r = `<rect x="${cx}" y="446" width="${w}" height="44" rx="22" fill="rgba(250,204,21,.12)" stroke="#facc15" stroke-opacity=".6"/><text x="${cx + w / 2}" y="475" text-anchor="middle" font-size="22" fill="#fde68a" font-family="Inter">${xml(c)}</text>`;
+    cx += w + 12; return r;
+  }).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Inter">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1020"/><stop offset="1" stop-color="#1f2937"/></linearGradient>
+<pattern id="gr" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#facc15" stroke-opacity=".06"/></pattern>
+<clipPath id="c"><circle cx="250" cy="315" r="140"/></clipPath></defs>
+<rect width="1200" height="630" fill="url(#g)"/><rect width="1200" height="630" fill="url(#gr)"/>
+<g stroke="#facc15" stroke-opacity=".25" stroke-width="2" fill="none"><path d="M0 560h120l30-30h120"/><path d="M1200 140h-90l-30 30"/></g>
+<g fill="none" stroke-linecap="round">
+<circle cx="250" cy="315" r="205" stroke="#facc15" stroke-opacity=".45" stroke-width="2" stroke-dasharray="4 12"/>
+<circle cx="250" cy="315" r="182" stroke="#facc15" stroke-opacity=".85" stroke-width="10" stroke-dasharray="2 8"/>
+<path d="M250 148a167 167 0 0 1 145 84" stroke="#facc15" stroke-width="10"/><path d="M250 482a167 167 0 0 1-145-84" stroke="#facc15" stroke-width="10"/>
+<path d="M417 315a167 167 0 0 1-84 145" stroke="#fff6bf" stroke-width="5" stroke-opacity=".8"/><path d="M83 315a167 167 0 0 1 84-145" stroke="#fff6bf" stroke-width="5" stroke-opacity=".8"/>
+<circle cx="250" cy="315" r="146" stroke="#facc15" stroke-width="4"/></g>
+${fotoOk ? `<image href="${d.foto}" x="110" y="175" width="280" height="280" preserveAspectRatio="xMidYMid slice" clip-path="url(#c)"/>`
+  : `<circle cx="250" cy="315" r="140" fill="#1e293b"/><text x="250" y="342" text-anchor="middle" font-size="88" font-weight="700" fill="#facc15">${xml(ini)}</text>`}
+<circle cx="64" cy="58" r="8" fill="#facc15"/><text x="84" y="68" font-size="30" font-weight="700" fill="#facc15">${xml(NOME_SITE)}</text>
+<rect x="${1140 - 40 - d.etiqueta.length * 15}" y="34" width="${40 + d.etiqueta.length * 15}" height="44" rx="22" fill="rgba(250,204,21,.1)" stroke="#facc15" stroke-opacity=".6"/>
+<text x="${1140 - 20 - d.etiqueta.length * 7.5}" y="63" text-anchor="middle" font-size="20" font-weight="700" fill="#fde68a" letter-spacing="3">${xml(d.etiqueta)}</text>
+${titulo.map((l, i) => `<text x="500" y="${200 + i * (tam + 8)}" font-size="${tam}" font-weight="700" fill="${i === 0 ? '#ffffff' : '#facc15'}">${xml(l)}</text>`).join('')}
+<text x="500" y="${titulo.length > 1 ? 330 : 280}" font-size="32" font-weight="700" fill="#facc15">${xml(d.linha2)}</text>
+<text x="500" y="${titulo.length > 1 ? 372 : 322}" font-size="24" fill="#94a3b8">${xml(d.linha3)}</text>
+${chipsSvg}
+<text x="500" y="535" font-size="24" fill="#cbd5e1">${xml(d.rodape)}</text>
+<rect x="0" y="566" width="1200" height="64" fill="#facc15"/>
+<text x="600" y="608" text-anchor="middle" font-size="30" font-weight="700" fill="#111827">${xml(d.cta)}</text>
+</svg>`;
+}
+function renderizar(chave, dados) {
+  const c = cacheImg.get(chave);
+  if (c && c.fim > Date.now()) return c.png;
+  const png = new Resvg(cartaoSvg(dados), {
+    fitTo: { mode: 'width', value: 1200 },
+    font: { fontFiles: [path.join(__dirname, 'fonts', 'Inter-Regular.otf'), path.join(__dirname, 'fonts', 'Inter-Bold.otf')], loadSystemFonts: false, defaultFontFamily: 'Inter' }
+  }).render().asPng();
+  if (cacheImg.size > 200) cacheImg.clear();
+  cacheImg.set(chave, { png, fim: Date.now() + 10 * 60 * 1000 });
+  return png;
+}
+const baseUrl = req => (req.headers['x-forwarded-proto'] || 'http') + '://' + req.headers.host;
+async function dadosCurso(id) {
+  const r = await pool.query(`SELECT c.id, c.titulo, c.descricao, c.grupo, c.particular, c.preco_grupo, c.preco_particular, p.nome, p.escola, p.foto
+    FROM cursos c JOIN professores p ON p.id = c.professor_id WHERE c.id=$1`, [id]);
+  if (!r.rowCount) return null;
+  const c = r.rows[0];
+  const cfg = {}; (await pool.query(`SELECT chave, valor FROM config WHERE chave IN ('preco_grupo','preco_particular')`)).rows.forEach(x => cfg[x.chave] = x.valor);
+  const pg = c.preco_grupo ?? cfg.preco_grupo, pp = c.preco_particular ?? cfg.preco_particular;
+  const partes = []; if (c.grupo && pg) partes.push('Grupo: ' + pg + ' Kz'); if (c.particular && pp) partes.push('Particular: ' + pp + ' Kz');
+  return { id: c.id, etiqueta: 'CURSO', titulo: c.titulo, nome: c.nome, foto: c.foto, linha2: 'com ' + c.nome, linha3: c.escola || '',
+    chips: [c.grupo && 'Aulas de grupo', c.particular && 'Aulas particulares'].filter(Boolean), rodape: partes.join('   ·   '), descricao: c.descricao || '' };
+}
+async function dadosProf(id) {
+  const r = await pool.query('SELECT id, nome, escola, descricao, foto FROM professores WHERE id=$1', [id]);
+  if (!r.rowCount) return null;
+  const p = r.rows[0];
+  const cs = await pool.query('SELECT titulo FROM cursos WHERE professor_id=$1 ORDER BY id LIMIT 3', [id]);
+  return { id: p.id, etiqueta: 'PROFESSOR', titulo: p.nome, nome: p.nome, foto: p.foto, linha2: cs.rowCount ? 'Cursos disponíveis' : 'Professor', linha3: p.escola || '',
+    chips: cs.rows.map(x => x.titulo.length > 20 ? x.titulo.slice(0, 19) + '…' : x.titulo), rodape: '', descricao: p.descricao || '' };
+}
+function paginaPartilha(req, res, d, tipo, destino) {
+  const base = baseUrl(req), host = req.headers.host;
+  const titulo = tipo === 'curso' ? d.titulo + ' com ' + d.nome : d.nome + ' · ' + NOME_SITE;
+  const desc = (d.descricao || (tipo === 'curso' ? 'Inscreve-te neste curso em ' + NOME_SITE + '.' : 'Conhece os cursos deste professor em ' + NOME_SITE + '.')).replace(/\s+/g, ' ').slice(0, 180);
+  const img = base + '/og/' + tipo + '/' + d.id + '.png';
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' });
+  res.end(`<!DOCTYPE html><html lang="pt"><head><meta charset="UTF-8"><title>${xml(titulo)}</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="${xml(NOME_SITE)}">
+<meta property="og:title" content="${xml(titulo)}"><meta property="og:description" content="${xml(desc)}">
+<meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="${base}${req.url.split('?')[0]}"><meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="refresh" content="0;url=${destino}"></head><body><script>location.replace(${JSON.stringify(destino)})</script>
+<a href="${destino}">Abrir ${xml(host)}</a></body></html>`);
+}
 function servirEstatico(req, res) {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p === '/') p = '/index.html';
@@ -257,7 +404,7 @@ const rotas = {
     const t = lerToken(req);
     if (!t) return json(res, 401, { erro: 'Entra na tua conta para aceder à biblioteca.' });
     const r = await pool.query(`
-      SELECT l.id, l.titulo, l.autores, l.categoria, l.tema, to_char(l.data_pub, 'DD/MM/YYYY') AS data_pub, l.link,
+      SELECT l.id, l.titulo, l.autores, l.categoria, l.tema, to_char(l.criado_em AT TIME ZONE 'Africa/Luanda', 'DD/MM/YYYY') AS data_pub, l.link,
              CASE WHEN l.tipo = 'admin' THEN NULL ELSE p.nome END AS enviado_por,
              COALESCE(l.tipo = $1 AND l.autor_id = $2, false) AS meu
       FROM livros l LEFT JOIN professores p ON l.tipo = 'professor' AND p.id = l.autor_id
@@ -272,7 +419,6 @@ const rotas = {
     const [titulo, autores, categoria, tema, link] =
       ['titulo', 'autores', 'categoria', 'tema', 'link'].map(k => String(b[k] || '').trim());
     if (!titulo || !autores || !categoria || !tema) return json(res, 400, { erro: 'Preenche todos os campos.' });
-;
     if (!/^https:\/\/\S+$/i.test(link)) return json(res, 400, { erro: 'O link deve começar por https://' });
     /* reaproveita a grafia de um tema ou categoria que já exista */
     const igual = async (col, v) => {
@@ -337,7 +483,7 @@ const rotas = {
     const texto = String(b.texto || '').trim();
     if (texto.length < 10 || texto.length > 500) return json(res, 400, { erro: 'O testemunho deve ter entre 10 e 500 caracteres.' });
     const i = await pool.query(`SELECT 1 FROM inscricoes WHERE aluno_id=$1 AND estado='activa' LIMIT 1`, [t.id]);
-    if (!i.rowCount) return json(res, 403, { erro: 'Só estudantes com inscrição activa podem escrever um testemunho.' });
+    if (!i.rowCount) return json(res, 403, { erro: 'Só alunos com inscrição activa podem escrever um testemunho.' });
     await pool.query(
       `INSERT INTO testemunhos (aluno_id, texto) VALUES ($1,$2)
        ON CONFLICT (aluno_id) DO UPDATE SET texto = EXCLUDED.texto, estado = 'pendente', criado_em = now()`,
@@ -508,7 +654,6 @@ const rotas = {
     const b = await lerCorpo(req);
     const grupo = Number(b.preco_grupo), particular = Number(b.preco_particular);
     const numero = normalizarNumero(b.whatsapp_admin);
-
     if (![grupo, particular].every(v => Number.isInteger(v) && v > 0 && v <= 10000000))
       return json(res, 400, { erro: 'Preços inválidos.' });
     if (!numero) return json(res, 400, { erro: 'Número de WhatsApp inválido (9 dígitos, começa por 9).' });
@@ -535,6 +680,39 @@ const rotas = {
     const codigo = 'PROF-' + bloco() + '-' + bloco();
     await pool.query('INSERT INTO codigos_professor (codigo, nota) VALUES ($1,$2)', [codigo, nota]);
     json(res, 201, { codigo, nota });
+  },
+
+  /* ----- APP PAGA: activar com código de compra ----- */
+  'POST /api/app/activar': async (req, res) => {
+    const b = await lerCorpo(req);
+    const codigo = String(b.codigo || '').trim().toUpperCase().slice(0, 40);
+    if (!codigo) return json(res, 400, { erro: 'Escreve o código de compra.' });
+    const r = await pool.query('UPDATE codigos_app SET usos = usos + 1 WHERE codigo=$1 AND usos < usos_max RETURNING id', [codigo]);
+    if (!r.rowCount) {
+      const e = await pool.query('SELECT 1 FROM codigos_app WHERE codigo=$1', [codigo]);
+      return json(res, e.rowCount ? 403 : 404, { erro: e.rowCount ? 'Este código já foi usado no máximo de dispositivos. Fala connosco no WhatsApp.' : 'Código inválido.' });
+    }
+    res.setHeader('Set-Cookie', criarCookieApp(req, r.rows[0].id));
+    json(res, 200, { ok: true });
+  },
+
+  /* ----- ADMIN: códigos de compra da app ----- */
+  'GET /api/admin/app-codigos': async (req, res) => {
+    const t = exigir(req, res, 'admin'); if (!t) return;
+    const r = await pool.query('SELECT id, codigo, app, nota, usos, usos_max, criado_em FROM codigos_app ORDER BY id DESC LIMIT 100');
+    json(res, 200, r.rows);
+  },
+
+  'POST /api/admin/app-codigos': async (req, res) => {
+    const t = exigir(req, res, 'admin'); if (!t) return;
+    const b = await lerCorpo(req);
+    const nota = String(b.nota || '').trim().slice(0, 100);
+    const usosMax = Math.min(5, Math.max(1, parseInt(b.usos_max, 10) || 2));
+    const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const bloco = () => Array.from(crypto.randomBytes(4), x => letras[x % letras.length]).join('');
+    const codigo = 'AGENDA-' + bloco() + '-' + bloco();
+    await pool.query('INSERT INTO codigos_app (codigo, nota, usos_max) VALUES ($1,$2,$3)', [codigo, nota, usosMax]);
+    json(res, 201, { codigo, nota, usos_max: usosMax });
   },
 
   /* ----- ADMIN: cursos e preços ----- */
@@ -661,6 +839,31 @@ const rotas = {
 
 /* ---------- ROTAS COM PARÂMETROS ---------- */
 const rotasDin = [
+  ['GET', /^\/c\/(\d+)$/, async (req, res, m) => {
+    const d = await dadosCurso(m[1]);
+    if (!d) { res.writeHead(302, { Location: '/' }); return res.end(); }
+    paginaPartilha(req, res, d, 'curso', '/?curso=' + d.id);
+  }],
+  ['GET', /^\/p\/(\d+)$/, async (req, res, m) => {
+    const d = await dadosProf(m[1]);
+    if (!d) { res.writeHead(302, { Location: '/' }); return res.end(); }
+    paginaPartilha(req, res, d, 'prof', '/professor-publico.html?id=' + d.id);
+  }],
+  ['GET', /^\/og\/(curso|prof)\/(\d+)\.png$/, async (req, res, m) => {
+    if (!Resvg) { res.writeHead(404); return res.end(); }
+    const d = m[1] === 'curso' ? await dadosCurso(m[2]) : await dadosProf(m[2]);
+    if (!d) { res.writeHead(404); return res.end(); }
+    d.cta = 'Inscreve-te em ' + req.headers.host;
+    const png = renderizar(m[1] + m[2] + '|' + d.titulo + d.rodape + (d.foto || '').length, d);
+    res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=600' });
+    res.end(png);
+  }],
+  ['DELETE', /^\/api\/admin\/app-codigos\/(\d+)$/, async (req, res, m) => {
+    const t = exigir(req, res, 'admin'); if (!t) return;
+    const r = await pool.query('DELETE FROM codigos_app WHERE id=$1', [m[1]]);
+    if (!r.rowCount) return json(res, 404, { erro: 'Código não encontrado.' });
+    json(res, 200, { ok: true });
+  }],
   /* ----- BIBLIOTECA: apagar (quem enviou ou admin) ----- */
   ['DELETE', /^\/api\/livros\/(\d+)$/, async (req, res, m) => {
     const t = lerToken(req);
@@ -671,6 +874,7 @@ const rotasDin = [
     if (!r.rowCount) return json(res, 404, { erro: 'Livro não encontrado.' });
     json(res, 200, { ok: true });
   }],
+
   /* ----- PUBLICAÇÕES: apagar (autor ou admin) ----- */
   ['DELETE', /^\/api\/publicacoes\/(\d+)$/, async (req, res, m) => {
     const t = lerToken(req);
@@ -681,6 +885,7 @@ const rotasDin = [
     if (!r.rowCount) return json(res, 404, { erro: 'Publicação não encontrada.' });
     json(res, 200, { ok: true });
   }],
+
   /* ----- ADMIN: aprovar ou rejeitar testemunho ----- */
   ['PUT', /^\/api\/admin\/testemunhos\/(\d+)$/, async (req, res, m) => {
     const t = exigir(req, res, 'admin'); if (!t) return;
@@ -691,6 +896,7 @@ const rotasDin = [
     if (!r.rowCount) return json(res, 404, { erro: 'Testemunho não encontrado.' });
     json(res, 200, { ok: true });
   }],
+
   /* ----- PÚBLICO: página do professor (sem contacto) ----- */
   ['GET', /^\/api\/professores\/(\d+)$/, async (req, res, m) => {
     const p = await pool.query('SELECT id, nome, escola, descricao, foto FROM professores WHERE id=$1', [m[1]]);
@@ -835,7 +1041,7 @@ const servidor = http.createServer(async (req, res) => {
   try {
     const caminho = req.url.split('?')[0];
     const chave = req.method + ' ' + caminho;
-    if (req.method === 'POST' && /\/(login|registo)$/.test(caminho) && !limiteOk(req, caminho))
+    if (req.method === 'POST' && /\/(login|registo|activar)$/.test(caminho) && !limiteOk(req, caminho))
       return json(res, 429, { erro: 'Demasiadas tentativas. Espera 15 minutos e tenta de novo.' });
     if (rotas[chave]) return await rotas[chave](req, res);
     for (const [metodo, regex, fn] of rotasDin) {
@@ -843,6 +1049,7 @@ const servidor = http.createServer(async (req, res) => {
       if (metodo === req.method && m) return await fn(req, res, m);
     }
     if (caminho.startsWith('/api/')) return json(res, 404, { erro: 'Rota não existe.' });
+    if (req.method === 'GET' && (caminho === '/agenda' || caminho === '/agenda.html' || caminho.startsWith('/agenda/'))) return servirAgenda(req, res, caminho);
     if (req.method === 'GET') return servirEstatico(req, res);
     res.writeHead(405); res.end();
   } catch (e) {
@@ -851,16 +1058,14 @@ const servidor = http.createServer(async (req, res) => {
   }
 });
 
-pool.on('error', e => console.error('Ligação à base de dados perdida:', e.code || e.message));
-
 async function arrancar(tentativa = 1) {
   try {
     await iniciarDb();
     servidor.listen(PORT, () => console.log('Servidor em http://localhost:' + PORT));
   } catch (e) {
-    console.error('Tentativa ' + tentativa + ' falhou:', e.code || e.message);
-    if (tentativa >= 5) { console.error('Não foi possível ligar à base de dados.'); process.exit(1); }
-    setTimeout(() => arrancar(tentativa + 1), 5000);
+    console.error('Erro ao iniciar a base de dados (tentativa ' + tentativa + '):', e.message);
+    if (tentativa >= 5) process.exit(1);
+    setTimeout(() => arrancar(tentativa + 1), 4000);
   }
 }
 arrancar();

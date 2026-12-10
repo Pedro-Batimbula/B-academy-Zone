@@ -54,6 +54,12 @@ label{display:block;font-size:13px;color:var(--mut);margin-top:12px}
     <p>Ser uma referência em Angola no estudo científico e no reforço das disciplinas mais complexas e críticas.</p>
   </div>
 
+  <div class="caixa" id="aplicacoes">
+    <h2>Aplicações</h2>
+    <p class="mut" style="margin-bottom:10px">Ferramentas criadas por nós para te ajudar a organizar os estudos e a vida.</p>
+    <div id="apps"></div>
+  </div>
+
   <div class="caixa">
     <h2>As nossas comunidades</h2>
     <p class="mut" style="margin-bottom:10px">Começamos por Luanda. Junta-te a nós no WhatsApp.</p>
@@ -85,6 +91,21 @@ document.getElementById('comunidades').innerHTML = COMUNIDADES.map(c =>
   (c.link ? '<a class="btn wa" href="' + c.link + '" target="_blank" rel="noopener">Entrar no WhatsApp</a>' : '<span class="mut">Em breve</span>') +
   '</div>').join('');
 
+const APPS = [
+  { nome: 'Agenda de Prioridades', preco: '2000 Kz', desc: 'Organiza o teu dia, as prioridades e as finanças num só lugar. Instala no telemóvel e usa mesmo sem internet.', abrir: '/agenda/' }
+];
+document.getElementById('apps').innerHTML = APPS.map((a, i) =>
+  '<div class="com"><div style="flex:1 1 260px"><strong>' + a.nome + '</strong><div class="mut" style="font-size:13px;margin-top:4px">' + a.desc + '</div></div>' +
+  '<div style="text-align:right"><div style="font-weight:800;color:var(--pri-t);margin-bottom:6px">' + a.preco + '</div>' +
+  '<button class="btn wa" onclick="comprarApp(' + i + ')">Comprar por WhatsApp</button> ' +
+  '<a class="btn sec" style="text-decoration:none" href="' + a.abrir + '">Já comprei</a></div></div>').join('');
+async function comprarApp(i) {
+  let destino = '244937506463';
+  try { destino = (await (await fetch('/api/config/publica')).json()).whatsapp_admin || destino; } catch {}
+  const a = APPS[i];
+  const msg = 'Olá! Quero comprar a aplicação "' + a.nome + '" (' + a.preco + '). Como posso pagar?';
+  window.open('https://wa.me/' + destino + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+}
 async function candidatar(e) {
   e.preventDefault();
   const erro = document.getElementById('kErro');

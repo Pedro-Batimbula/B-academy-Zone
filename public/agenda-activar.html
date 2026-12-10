@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.dataset.tema=localStorage.getItem('ba_tema')||'escuro'</script>
+<title>Agenda de Prioridades</title>
+<meta name="theme-color" content="#facc15">
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--txt:#e2e8f0;--mut:#94a3b8;--pri:#facc15;--err:#f87171;--bd:#334155;color-scheme:dark}
+[data-tema="claro"]{--bg:#fffbea;--card:#fff;--txt:#1f2937;--mut:#6b7280;--bd:#e5e7eb;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 70% 10%,rgba(250,204,21,.12),transparent 50%),var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif}
+.cx{width:100%;max-width:420px;background:var(--card);border:1px solid rgba(250,204,21,.3);border-radius:20px;padding:30px 24px;text-align:center;box-shadow:0 0 40px rgba(250,204,21,.12)}
+.ic{width:70px;height:70px;margin:0 auto 14px;border-radius:50%;border:3px solid var(--pri);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 0 24px rgba(250,204,21,.4)}
+h1{font-size:24px;margin-bottom:6px}p{color:var(--mut);font-size:14px;line-height:1.5;margin-bottom:18px}
+input{width:100%;padding:14px;border-radius:12px;border:1.5px solid var(--bd);background:transparent;color:var(--txt);font-size:17px;text-align:center;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px}
+input:focus{outline:none;border-color:var(--pri)}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:var(--pri);color:#111827;font-weight:800;font-size:16px;cursor:pointer}
+button:disabled{opacity:.6}
+.er{color:var(--err);font-size:13px;min-height:18px;margin-bottom:10px}
+a{color:var(--pri);font-size:13px}
+</style>
+</head>
+<body>
+<div class="cx">
+  <div class="ic">📅</div>
+  <h1>Agenda de Prioridades</h1>
+  <p>Escreve o código de compra que recebeste por WhatsApp para abrir e instalar a aplicação.</p>
+  <form onsubmit="activar(event)">
+    <input id="cod" placeholder="AGENDA-XXXX-XXXX" autocomplete="off" required>
+    <div class="er" id="er"></div>
+    <button id="bt" type="submit">Activar</button>
+  </form>
+  <p style="margin:16px 0 0"><a href="/sobre.html#aplicacoes">Ainda não tens o código? Comprar a aplicação</a></p>
+</div>
+<script>
+async function activar(e) {
+  e.preventDefault();
+  const bt = document.getElementById('bt'), er = document.getElementById('er');
+  er.textContent = ''; bt.disabled = true;
+  try {
+    const r = await fetch('/api/app/activar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ codigo: document.getElementById('cod').value }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.erro || 'Erro.');
+    location.href = '/agenda/';
+  } catch (x) { er.textContent = x.message; bt.disabled = false; }
+}
+</script>
+</body>
+</html>

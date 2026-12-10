@@ -128,6 +128,20 @@ input,textarea,select{color:var(--txt)}
         <div id="novoCod"></div>
       </div>
       <div id="listaCod"></div>
+
+      <h1 style="margin-top:34px">Códigos da Agenda de Prioridades</h1>
+      <p class="sub">Depois de confirmares o pagamento (2000 Kz), gera um código e envia-o ao comprador. Cada código funciona em 2 dispositivos.</p>
+      <div class="caixa">
+        <form onsubmit="gerarCodigoApp(event)">
+          <label>Nome do comprador</label>
+          <input class="campo" id="aNota" required>
+          <label>WhatsApp do comprador (opcional, para enviar o código)</label>
+          <input class="campo" id="aNum" inputmode="tel" placeholder="9XXXXXXXX">
+          <button class="btn full" type="submit">Gerar código da app</button>
+        </form>
+        <div id="novoApp"></div>
+      </div>
+      <div id="listaApp"></div>
     </div>
 
     <div id="secTest" style="display:none">
@@ -294,7 +308,7 @@ function irSec(s) {
   if (s === 'contas') carregarContas();
   if (s === 'def') carregarDef();
   if (s === 'test') carregarTest();
-  if (s === 'cod') carregarCodigos();
+  if (s === 'cod') { carregarCodigos(); carregarCodigosApp(); }
 }
 async function carregarContas() {
   try {
@@ -416,6 +430,34 @@ async function gerarCodigo(e) {
     e.target.reset();
     carregarCodigos();
   } catch (err) { toast(err.message); }
+}
+
+/* ---------- Códigos da app paga ---------- */
+async function carregarCodigosApp() {
+  try {
+    const l = await api('/api/admin/app-codigos');
+    $('listaApp').innerHTML = l.length ? l.map(c => '<div class="insc"><div class="itopo"><h3>' + esc(c.codigo) + '</h3><span class="badge-e ' + (c.usos >= c.usos_max ? 'activa' : 'pendente') + '">' + c.usos + '/' + c.usos_max + ' dispositivos</span></div>' +
+      '<div class="meta">' + esc(c.nota) + ' · ' + new Date(c.criado_em).toLocaleDateString('pt-PT') + '</div>' +
+      '<div class="acoes"><button class="btn peq" onclick="apagarCodigoApp(' + c.id + ')">Revogar</button></div></div>').join('') : '<div class="vazio">Ainda não geraste códigos da app.</div>';
+  } catch (err) { toast(err.message); }
+}
+async function gerarCodigoApp(e) {
+  e.preventDefault();
+  try {
+    const nome = $('aNota').value;
+    const r = await api('/api/admin/app-codigos', { method: 'POST', body: { nota: nome, usos_max: 2 } });
+    const num = $('aNum').value.replace(/\D/g, '').replace(/^244/, '');
+    const msg = 'Olá ' + nome + '! Obrigado pela compra da Agenda de Prioridades.\nO teu código: ' + r.codigo +
+      '\nAbre ' + location.origin + '/agenda/ , escreve o código e depois instala a app (menu do navegador > Instalar aplicação). Funciona em até 2 dispositivos.';
+    $('novoApp').innerHTML = '<div class="aviso" style="margin-top:14px;padding:12px;border:1px solid var(--bd);border-radius:10px">Código gerado: <strong>' + esc(r.codigo) + '</strong>' +
+      '<div class="acoes"><a class="btn peq" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/' + (/^9\d{8}$/.test(num) ? '244' + num : '') + '?text=' + encodeURIComponent(msg) + '">Enviar por WhatsApp</a></div></div>';
+    e.target.reset();
+    carregarCodigosApp();
+  } catch (err) { toast(err.message); }
+}
+async function apagarCodigoApp(id) {
+  if (!confirm('Revogar este código? A app deixa de abrir nos dispositivos que o usaram.')) return;
+  try { await api('/api/admin/app-codigos/' + id, { method: 'DELETE' }); carregarCodigosApp(); } catch (err) { toast(err.message); }
 }
 
 /* ---------- Arranque ---------- */
