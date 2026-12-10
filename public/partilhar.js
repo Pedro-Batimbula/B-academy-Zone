@@ -1,5 +1,10 @@
 /* Partilha de links: usado no site, na área do professor e na página pública */
-function partilhar(texto, caminho) {
+async function obterImagem(imagem) {
+  const r = await fetch(imagem);
+  if (!r.ok) throw new Error('Imagem indisponível');
+  return new File([await r.blob()], 'cartao.png', { type: 'image/png' });
+}
+function partilhar(texto, caminho, imagem) {
   const url = location.origin + caminho;
   const u = encodeURIComponent(url), t = encodeURIComponent(texto);
   const antigo = document.getElementById('ovPartilha');
@@ -14,6 +19,8 @@ function partilhar(texto, caminho) {
     link('WhatsApp', 'https://wa.me/?text=' + encodeURIComponent(texto + ' ' + url)) +
     link('Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + u) +
     link('Telegram', 'https://t.me/share/url?url=' + u + '&text=' + t) +
+    (imagem && navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] }) ? '<button style="' + item + ';background:var(--pri);color:#111827;border-color:var(--pri)" data-a="comimg">Enviar imagem e link</button>' : '') +
+    (imagem ? '<button style="' + item + '" data-a="baixar">Baixar imagem</button>' : '') +
     (navigator.share ? '<button style="' + item + '" data-a="mais">Outras aplicações</button>' : '') +
     '<button style="' + item + '" data-a="copiar">Copiar link</button>' +
     '<button style="' + item + ';background:transparent" data-a="fechar">Fechar</button></div>';
@@ -21,6 +28,17 @@ function partilhar(texto, caminho) {
     const a = e.target.dataset.a;
     if (e.target === ov || a === 'fechar') return ov.remove();
     if (a === 'mais') navigator.share({ text: texto, url }).catch(() => {});
+    if (a === 'baixar') {
+      try {
+        const f = await obterImagem(imagem), l = document.createElement('a');
+        l.href = URL.createObjectURL(f); l.download = 'cartao.png'; document.body.appendChild(l); l.click(); l.remove();
+        e.target.textContent = 'Imagem guardada';
+      } catch { e.target.textContent = 'Não foi possível baixar'; }
+    }
+    if (a === 'comimg') {
+      try { navigator.share({ files: [await obterImagem(imagem)], text: texto + ' ' + url }).catch(() => {}); }
+      catch { e.target.textContent = 'Não foi possível partilhar'; }
+    }
     if (a === 'copiar') {
       try { await navigator.clipboard.writeText(url); e.target.textContent = 'Link copiado'; }
       catch { prompt('Copia o link:', url); }

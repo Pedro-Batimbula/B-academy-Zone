@@ -610,11 +610,11 @@ async function apagarHorario(id) {
 
 /* ---------- Partilha ---------- */
 function partilharPagina() {
-  partilhar('Conhece os meus cursos na B Academy:', '/p/' + estado.prof.id);
+  partilhar('Conhece os meus cursos na B Academy:', '/p/' + estado.prof.id, '/og/prof/' + estado.prof.id + '.png');
 }
 function partilharCurso(id) {
   const c = estado.cursos.find(x => x.id === id);
-  partilhar('Inscreve-te no meu curso "' + c.titulo + '" na B Academy:', '/c/' + id);
+  partilhar('Inscreve-te no meu curso "' + c.titulo + '" na B Academy:', '/c/' + id, '/og/curso/' + id + '.png');
 }
 
 /* ---------- Arranque ---------- */
