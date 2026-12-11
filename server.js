@@ -1170,7 +1170,7 @@ const rotasDin = [
     }
   }],
 
-  ['DELETE', /^\/api\/professor\/horarios\/(\d+)$/, async (req, res, m) => {<button class="tab" data-t="alunos" onclick="irTab('alunos')">Meus estudantes</button>
+  ['DELETE', /^\/api\/professor\/horarios\/(\d+)$/, async (req, res, m) => {
     const t = exigir(req, res, 'professor'); if (!t) return;
     const r = await pool.query(
       'DELETE FROM horarios WHERE id=$1 AND curso_id IN (SELECT id FROM cursos WHERE professor_id=$2)',
