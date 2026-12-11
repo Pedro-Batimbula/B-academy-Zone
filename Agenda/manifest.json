@@ -1,12 +1,12 @@
 {
-  "name": "Agenda de Prioridades",
-  "short_name": "Agenda",
-  "start_url": "./agenda.html",
+  "name": "Quero Ser Rico",
+  "short_name": "Quero Ser Rico",
+  "start_url": "./sourico.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#eef1f4",
   "theme_color": "#1b2433",
-  "id": "./agenda.html",
+  "id": "./sourico.html",
   "lang": "pt",
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},

@@ -127,8 +127,8 @@ document.getElementById('apps').innerHTML = APPS.map((a, i) =>
   '<div style="text-align:right"><div style="font-weight:800;color:var(--pri-t);margin-bottom:6px">' + a.preco + '</div>' +
   '<button class="btn wa" onclick="comprarApp(' + i + ')">Comprar por WhatsApp</button> ' +
   '<a class="btn sec" style="text-decoration:none" href="' + a.abrir + '">Já comprei</a></div></div>').join('');
-/* Põe aqui as capturas da app, guardadas em public/agenda/img/ */
-const FOTOS = [];
+/* Capturas da app, guardadas em public/img/qsr/ */
+const FOTOS = ['/img/qsr/prioridades.png', '/img/qsr/calendario.png', '/img/qsr/financas.png', '/img/qsr/plano.png'];
 document.getElementById('galeria').innerHTML = FOTOS.map(f => '<img src="' + f + '" alt="Ecrã do Quero Ser Rico" loading="lazy">').join('');
 if (!FOTOS.length) document.getElementById('galeria').style.display = 'none';
 async function comprarApp(i) {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agenda de Prioridades</title>
+<title>Quero Ser Rico</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1b2433">
 <link rel="icon" href="icon.svg">
@@ -102,6 +102,8 @@ div.f{font-size:13px;font-weight:600;margin-top:10px}
 .hrs div{height:48px;font-size:11px;color:var(--mut);text-align:right;padding-right:4px;border-top:1px solid var(--bd)}
 .dia{position:relative;height:768px;border-left:1px solid var(--bd);background-color:var(--card);background-image:repeating-linear-gradient(transparent 0 47px,var(--bd) 47px 48px)}
 .dia.hoje{background-color:#eaf6f1}
+.agora{position:absolute;left:0;right:0;height:2px;background:#e53935;z-index:5;pointer-events:none}
+.agora::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#e53935}
 .ev{position:absolute;border-radius:5px;color:#fff;font-size:12px;padding:3px 5px;overflow:hidden;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .ag{background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--c);border-radius:6px;padding:8px 10px;margin-top:6px;cursor:pointer}
 .cl{display:flex;align-items:center;gap:8px;padding:5px 0}
@@ -195,14 +197,84 @@ details.acc[open]>summary{margin-bottom:10px}
 button.sec{background:#fff;color:var(--ink);border:1px solid var(--bd)}
 @media(prefers-reduced-motion:no-preference){#modal.on .box{animation:ent .2s ease-out}}
 @keyframes ent{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+#bv{position:fixed;inset:0;background:rgba(27,36,51,.75);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+#bv.on{display:flex}
+#bv .box{background:var(--card);border-radius:8px;max-width:380px;width:100%;padding:22px;display:flex;flex-direction:column;gap:12px}
+.ola{margin-left:12px;cursor:pointer;font-size:14px;opacity:.85}
+/* ---- visual novo ---- */
+:root{--bg:#f3f5f1;--ink:#14201a;--mut:#66756c;--bd:#dde4dc;--acc:#1f6f5c;--gold:#c9a227}
+body{background:var(--bg)}
+header{background:linear-gradient(135deg,#0f3d2e,#1f6f5c);color:#fff;padding:18px 24px;align-items:center}
+h1{color:#fff;letter-spacing:.2px}
+.data{color:rgba(255,255,255,.75)}
+.ola{color:#f3d36b;opacity:1;font-weight:600}
+.abas{position:sticky;top:0;z-index:12;background:var(--bg);padding:10px 24px;flex-wrap:nowrap;overflow-x:auto;align-items:center;border-bottom:1px solid var(--bd)}
+.abas .btn{white-space:nowrap}
+.abas .btn.sec{border-radius:999px}
+.abas .btn.sec.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#bExp{margin-left:auto}
+#bExp,#bImp{font-size:12px;opacity:.75}
+button.btn:not(.sec){background:var(--acc)}
+button{transition:transform .08s,box-shadow .15s,background .15s}
+button:active{transform:scale(.97)}
+button.btn:hover{box-shadow:0 2px 8px rgba(20,32,26,.2)}
+.card,details.sec,.q{border-radius:12px;box-shadow:0 1px 3px rgba(20,32,26,.06)}
+.ov .box,#modal .box,#bv .box{border-radius:16px}
+.barra i{background:linear-gradient(90deg,var(--acc),var(--gold))}
+#cNova>.vazio{display:none}
+/* ---- ícones de traço fino ---- */
+.ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em}
+.tema{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:50%;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;margin-left:10px}
+.tema .ic{width:18px;height:18px}
+/* ---- tema escuro ---- */
+[data-tema="dark"]{color-scheme:dark;--bg:#0f1512;--card:#18211c;--ink:#e8efe9;--mut:#93a39a;--bd:#2c3a33;--acc:#2f9e83;--gold:#d9b84a;--q1:#ef6b60;--q2:#3fb58f;--q3:#d9a441;--q4:#93a39a}
+[data-tema="dark"] header{background:linear-gradient(135deg,#0a251c,#16493c)}
+[data-tema="dark"] input,[data-tema="dark"] select,[data-tema="dark"] textarea{background:#101713;color:var(--ink);border-color:var(--bd)}
+[data-tema="dark"] .chip,[data-tema="dark"] button.sec,[data-tema="dark"] .bol,[data-tema="dark"] .dsem label{background:#101713;color:var(--ink)}
+[data-tema="dark"] .abas .btn.sec.on{background:var(--acc);border-color:var(--acc);color:#fff}
+[data-tema="dark"] .chip.auto{background:#3a1f1c;color:#ff9a90;border-color:var(--q1)}
+[data-tema="dark"] .ed:focus{background:#1f3a33}
+[data-tema="dark"] .vb{background:#101713}
+[data-tema="dark"] .dia.hoje,[data-tema="dark"] .sem .prl.hoje,[data-tema="dark"] .sem .orc.hoje,[data-tema="dark"] .sem .lin.hoje{background-color:#152a23}
+[data-tema="dark"] .sem .orc:hover{background:#1f2b25}
+[data-tema="dark"] .tag{background:#1d3a50;color:#9cc7ee}
+[data-tema="dark"] .barra{background:#2c3a33}
+[data-tema="dark"] #aviso{background:#2c3a33}
+[data-tema="dark"] .fab:not(.nv){background:#2c3a33}
+body[data-v="g"] #fabs{display:none}
+#guiav{display:none;padding:14px 24px 40px;max-width:900px}
+#guiav.on{display:block}
+.gh{background:linear-gradient(135deg,#0f3d2e,#1f6f5c);color:#fff;border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.gh h2{color:#fff;margin:0 0 6px}
+.gp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.gp div{background:rgba(255,255,255,.12);border-radius:10px;padding:10px 12px;font-size:14px}
+.gp .chip{margin-top:6px;background:#fff;color:var(--ink)}
+#guiav ul.g{margin:0;padding-left:20px}
+#guiav ul.g li{display:list-item;padding:2px 0}
+#gQ{width:100%;margin-bottom:12px}
+@media(max-width:560px){header{padding:14px 12px}.abas{padding:8px 12px}#guiav{padding:12px}}
+#plm input[type=number],#plm select{width:100%;margin-top:4px}
+#plm input[type=range]{width:100%}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M14.5 9.5c-.5-.8-1.4-1.2-2.5-1.2-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1.1 0-2-.4-2.5-1.2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+  <symbol id="i-belloff" viewBox="0 0 24 24"><path d="M13.73 21a2 2 0 0 1-3.46 0M18.63 13A17.9 17.9 0 0 1 18 8M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14M18 8a6 6 0 0 0-9.33-5M1 1l22 22"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></symbol>
+</svg>
 <header>
-  <h1>Agenda de Prioridades</h1>
+  <h1>Quero Ser Rico</h1>
+  <span class="ola" id="ola" title="Mudar nome"></span>
   <span class="data" id="data"></span>
+  <button type="button" class="tema" id="tema" aria-label="Mudar tema" title="Tema claro/escuro"></button>
 </header>
-<div class="abas"><button class="btn sec" id="aP">Prioridades</button><button class="btn sec" id="aC">Calendário</button><button class="btn sec" id="aF">Finanças</button><button class="btn sec" id="aM">Memórias</button><button class="btn" id="bInst" style="display:none">Instalar app</button><button class="btn sec" id="bExp">Guardar cópia</button><button class="btn sec" id="bImp">Restaurar cópia</button><input type="file" id="bFile" accept="application/json,.json" style="display:none"></div>
+<div class="abas"><button class="btn sec" id="aP">Prioridades</button><button class="btn sec" id="aC">Calendário</button><button class="btn sec" id="aF">Finanças</button><button class="btn sec" id="aM">Memórias</button><button class="btn sec" id="aG"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg> Guia</button><button class="btn" id="bInst" style="display:none">Instalar app</button><button class="btn sec" id="bExp">Guardar cópia</button><button class="btn sec" id="bImp">Restaurar cópia</button><input type="file" id="bFile" accept="application/json,.json" style="display:none"></div>
 
 <main>
   <aside id="obj"></aside>
@@ -233,7 +305,7 @@ button.sec{background:#fff;color:var(--ink);border:1px solid var(--bd)}
   <section>
     <div class="cnav"><h2 id="cTit"></h2><span class="n" id="cSem"></span>
       <button class="btn sec" id="cAnt">‹</button><button class="btn sec" id="cHoje">Hoje</button><button class="btn sec" id="cSeg">›</button>
-      <button class="btn" id="cNovo">+ Evento</button><button class="btn sec" id="cModo"></button><button class="btn sec" id="cProva">+ Prova</button><button class="btn sec" id="cTreino">Treinamento</button><button class="btn sec" id="cNot"></button></div>
+      <button class="btn" id="cNovo">+ Evento</button><button class="btn sec" id="cModo"></button><button class="btn sec" id="cProva">+ Prova</button><button class="btn sec" id="cTreino">Treinamento</button><button class="btn sec" id="cHab"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg> Hábitos</button><button class="btn sec" id="cNot"></button></div>
     <div class="sem" id="cGrade"></div>
   </section>
   <aside><h3>Agenda</h3><div id="cAgenda"></div></aside>
@@ -260,6 +332,7 @@ button.sec{background:#fff;color:var(--ink);border:1px solid var(--bd)}
         <button type="button" class="btn" data-pop="pIn">+ Entrada</button>
         <button type="button" class="btn" data-pop="pOut">+ Saída</button>
         <button type="button" class="btn sec" data-pop="pTr">Transferir</button>
+        <button type="button" class="btn" id="fPlano"><svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg> Plano do dinheiro</button>
       </div>
       <div id="fscrim"></div>
     </div>
@@ -351,6 +424,64 @@ button.sec{background:#fff;color:var(--ink);border:1px solid var(--bd)}
   </aside>
 </div>
 
+<div id="guiav">
+  <div class="gh">
+    <h2 id="gOla">Começa por aqui</h2>
+    <div>O objectivo desta app é criar disciplina e controlar o teu dinheiro. Três passos chegam para começar:</div>
+    <div class="gp">
+      <div><b>1. Define o rumo</b><br>Escolhe objectivos e metas.<br><button class="chip" data-go="p">Abrir Prioridades</button></div>
+      <div><b>2. Cria a rotina</b><br>Escolhe hábitos e a app encaixa-os nas tuas horas livres.<br><button class="chip" data-go="c">Abrir Calendário</button></div>
+      <div><b>3. Regista o dinheiro</b><br>Todos os dias: entradas e saídas.<br><button class="chip" data-go="f">Abrir Finanças</button></div>
+    </div>
+  </div>
+  <input type="text" id="gQ" placeholder="Pesquisar no guia (ex.: poupança, tarefa, prova)...">
+
+  <details class="sec gd" open><summary><span>Prioridades e objectivos</span></summary><div class="in"><ul class="g">
+    <li><b>Nova tarefa:</b> escreve, marca «Importante» e/ou «Urgente» e carrega em Adicionar. Com prazo a menos de 24 horas, a tarefa passa a urgente sozinha.</li>
+    <li><b>Os 4 quadrantes:</b> «Fazer já» (urgente e importante), «Agendar» (importante, sem pressa: onde está o crescimento), «Delegar ou limitar» e «Normais».</li>
+    <li><b>Objectivos:</b> no painel da esquerda, por período (semana, mês, semestre, ano) e de longo prazo. O botão + regista um avanço.</li>
+    <li><b>💡 Sugestões:</b> objectivos, prioridades e um conselho do dia, prontos a adicionar com um clique.</li>
+    <li><b>No telemóvel:</b> usa as bolhas no canto para abrir cada período e a nova tarefa.</li>
+  </ul></div></details>
+
+  <details class="sec gd"><summary><span>Calendário, rotinas e hábitos</span></summary><div class="in"><ul class="g">
+    <li><b>Novo evento:</b> «+ Evento», ou clica numa hora vazia da grelha. A linha vermelha marca a hora actual.</li>
+    <li><b>💡 Hábitos:</b> escolhe os que queres, define por quantos meses, e a app encaixa-os nas tuas horas livres (⚠ quando não há espaço).</li>
+    <li><b>Treinamento:</b> as tuas rotinas (dias, hora, duração, período). Marca-as como feitas na lista de hoje ou nas Prioridades.</li>
+    <li><b>+ Prova:</b> regista a disciplina e a hora; a app reserva tempo de estudo 1 e 2 dias antes.</li>
+    <li><b>Ver numa linha:</b> mostra a semana sem a grelha de horas.</li>
+    <li><b>🔔 Notificações:</b> liga-as para receberes lembretes de eventos, prazos e diário.</li>
+  </ul></div></details>
+
+  <details class="sec gd"><summary><span>Finanças: guardar e gerir o dinheiro</span></summary><div class="in"><ul class="g">
+    <li><b>Registar:</b> «+ Entrada» e «+ Saída» (escolhe a conta e, nas saídas, a categoria). «Transferir» move dinheiro entre banco e carteira. «Acertar saldos» corrige os valores iniciais.</li>
+    <li><b>Pontual:</b> marca o que não se repete (ex.: propina); não conta na previsão nem nas médias.</li>
+    <li><b>Meta de poupança:</b> «Definir meta», «Separar %» de cada entrada, «Guardar» e «Usar da reserva».</li>
+    <li><b>💰 Plano do dinheiro:</b> divide cada entrada em reserva, potes e o que sobra para gastar; o simulador mostra o custo de levantar da poupança ou de gastar sem necessidade; e há leituras ligadas à rotina.</li>
+    <li><b>Categorias e orçamento:</b> define quanto podes gastar por categoria; a barra avisa quando estás perto do limite.</li>
+    <li><b>Previsão:</b> usa a tua média dos últimos dias, o táxi por tipo de dia e as tarefas com custo ou ganho. Só tu decides o que fazer com ela.</li>
+    <li><b>Movimentos:</b> escolhe o mês, edita com ✎ e baixa o CSV com «Baixar».</li>
+  </ul></div></details>
+
+  <details class="sec gd"><summary><span>Memórias (diário)</span></summary><div class="in"><ul class="g">
+    <li>«Escrever o diário de hoje» abre os campos do dia: factos, o que fiz, o que aprendi, erros, ideias e reflexões.</li>
+    <li>Pesquisa pelo texto ou filtra por categoria. A app avisa-te às 21h se ainda não escreveste.</li>
+  </ul></div></details>
+
+  <details class="sec gd"><summary><span>Cópia de segurança e instalação</span></summary><div class="in"><ul class="g">
+    <li><b>Guardar cópia</b> descarrega todos os teus dados num ficheiro; <b>Restaurar cópia</b> volta a pô-los. Faz uma cópia de vez em quando.</li>
+    <li>Os dados ficam só neste aparelho. Se limpares os dados do navegador, perdes tudo, a não ser que tenhas a cópia.</li>
+    <li><b>Instalar app:</b> aparece o botão quando o navegador permite; depois funciona também offline.</li>
+    <li>Para mudar o teu nome, clica na saudação no topo.</li>
+  </ul></div></details>
+
+  <details class="sec gd"><summary><span>3 regras para a disciplina funcionar</span></summary><div class="in"><ul class="g">
+    <li><b>Começa pequeno:</b> poucos hábitos cumpridos valem mais do que muitos abandonados.</li>
+    <li><b>Regista todos os dias:</b> tarefas feitas e dinheiro gasto. O que se mede melhora.</li>
+    <li><b>Revê ao domingo:</b> 20 minutos para olhar para a semana, o dinheiro e os próximos 7 dias.</li>
+  </ul></div></details>
+</div>
+
 <div id="memv">
   <div class="topo">
     <input type="text" id="mQ" placeholder="Pesquisar nas memórias...">
@@ -372,6 +503,45 @@ button.sec{background:#fff;color:var(--ink);border:1px solid var(--bd)}
   </div>
   <div class="vazio">As rotinas são encaixadas nas horas livres entre estas duas horas (entre as 06:00 e as 22:00).</div>
   <div class="acoes"><button class="btn" id="trOk">Fechar</button></div>
+</div></div>
+
+<div id="sgm" class="ov"><div class="box">
+  <h2 id="sgTit">Sugestões</h2>
+  <div class="pv" id="sgCons"></div>
+  <h3 style="margin-top:12px">Objectivos</h3>
+  <div id="sgObj"></div>
+  <h3 style="margin-top:12px">Prioridades</h3>
+  <div id="sgTar"></div>
+  <div class="acoes"><button class="btn" id="sgOk">Fechar</button></div>
+</div></div>
+
+<div id="plm" class="ov"><div class="box">
+  <h2>Plano do dinheiro</h2>
+  <h3>1. Como divides cada entrada</h3>
+  <div id="plDiv"></div>
+  <h3 style="margin-top:14px">2. E se eu levantar ou gastar? (simulador)</h3>
+  <div id="plSim">
+    <label class="f">Valor (Kz)<input type="number" id="smV" min="0" step="any"></label>
+    <label class="f">O que vai acontecer
+      <select id="smT"><option value="uma">Levantar uma vez da poupança</option><option value="rep">Gasto desnecessário que se repete</option></select>
+    </label>
+    <label class="f" id="smFw" style="display:none">Quantas vezes por semana?<input type="number" id="smN" min="1" max="21" value="3"></label>
+    <div id="smRes" class="pv"></div>
+  </div>
+  <h3 style="margin-top:14px">3. Leituras ligadas à tua rotina</h3>
+  <div id="plLiv"></div>
+  <div class="acoes"><button class="btn" id="plOk">Fechar</button></div>
+</div></div>
+
+<div id="hbm" class="ov"><div class="box">
+  <h2>Hábitos de disciplina e riqueza</h2>
+  <div class="vazio">Escolhe os que queres. A app encaixa-os nas tuas horas livres (Treinamento) e leva-os às Prioridades.</div>
+  <div id="hbLista"></div>
+  <div id="hbRes" class="pv"></div>
+  <label class="f" style="margin-top:10px">Durante
+    <select id="hbPer"><option value="1">1 mês</option><option value="2">2 meses</option><option value="3">3 meses</option><option value="6">6 meses</option></select>
+  </label>
+  <div class="acoes"><button class="btn sec" id="hbCan">Fechar</button><button class="btn" id="hbOk">Adicionar ao Treinamento</button></div>
 </div></div>
 
 <div id="rotm" class="ov"><div class="box">
@@ -465,6 +635,12 @@ button.sec{background:#fff;color:var(--ink);border:1px solid var(--bd)}
   <div class="acoes"><button class="btn sec" id="fCancel">Fechar</button><button class="btn" id="fEd">Editar</button><button class="btn" id="fOk">Guardar ficha</button></div>
 </div></div>
 
+<div id="bv"><div class="box">
+  <h2>Bem-vindo ao Quero Ser Rico</h2>
+  <p>Como te chamas? Uso o teu nome para personalizar as sugestões.</p>
+  <input type="text" id="bvNome" maxlength="30" placeholder="O teu nome">
+  <button class="btn" id="bvOk">Continuar</button>
+</div></div>
 <div id="modal">
   <div class="box">
     <h2>Os teus objectivos</h2>
@@ -628,7 +804,7 @@ function renderObj(){
   const bp = sec('bp', 'Blueprint of Destiny (plano de 5 anos)', '',
     `<textarea id="blueprint" rows="6" placeholder="Novos pontos de vista, novo ambiente, novo trabalho, novos amigos, mais rendimento, melhor padrão de vida...">${esc(S.blueprint || '')}</textarea>`, false);
   const hist = sec('hist', 'Histórico', S.historico.length + ' registos', histHTML(), false);
-  $('obj').innerHTML = '<h2>Objectivos</h2>' + blocos + bp + hist;
+  $('obj').innerHTML = '<h2>Objectivos</h2><button class="btn sec" id="sugAbrir"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg> Sugestões</button>' + blocos + bp + hist;
 }
 
 function renderObjAntigo(){
@@ -787,6 +963,33 @@ $('fTarefa').addEventListener('submit', e => {
 
 /* modal de lembrete ao abrir */
 function fecharModal(){ $('modal').classList.remove('on'); }
+
+/* ---------- nome do utilizador ---------- */
+function saudacao(){
+  const h = new Date().getHours(), t = h < 12 ? 'Bom dia' : h < 19 ? 'Boa tarde' : 'Boa noite';
+  $('ola').textContent = S.nome ? t + ', ' + S.nome : '';
+}
+function pedirNome(){ $('bvNome').value = S.nome || ''; $('bv').classList.add('on'); $('bvNome').focus(); }
+$('bvOk').onclick = () => {
+  const n = $('bvNome').value.trim().slice(0, 30);
+  if(!n){ $('bvNome').focus(); return; }
+  S.nome = n; guardar(); $('bv').classList.remove('on'); saudacao();
+  if(!S.ui.guiaVisto){ S.ui.guiaVisto = 1; vista('g'); }
+};
+$('bvNome').addEventListener('keydown', e => { if(e.key === 'Enter') $('bvOk').click(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && S.nome) $('bv').classList.remove('on'); });
+$('ola').onclick = pedirNome;
+saudacao(); if(!S.nome) pedirNome();
+setInterval(saudacao, 600000);
+function ic(n){ return '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; }
+function aplicarTema(){
+  const t = S.ui.tema || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro');
+  document.documentElement.dataset.tema = t === 'escuro' ? 'dark' : 'light';
+  $('tema').innerHTML = ic(t === 'escuro' ? 'sun' : 'moon');
+  document.querySelector('meta[name="theme-color"]').content = t === 'escuro' ? '#0f1512' : '#1b2433';
+}
+$('tema').onclick = () => { S.ui.tema = document.documentElement.dataset.tema === 'dark' ? 'claro' : 'escuro'; guardar(); aplicarTema(); };
+aplicarTema();
 $('mOk').onclick = fecharModal;
 $('mEditar').onclick = () => { fecharModal(); $('obj').scrollIntoView({behavior:'smooth'}); };
 $('modal').addEventListener('click', e => { if(e.target.id === 'modal') fecharModal(); });
@@ -942,7 +1145,7 @@ function renderCal(){
   let h = '<div class="cab"></div>'; const dias = [];
   for(let i = 0; i < 7; i++){
     const d = new Date(ini); d.setDate(ini.getDate() + i); dias.push(d);
-    h += `<div class="cab ${ymd(d)===hoje?'hoje':''}" data-dd="${ymd(d)}" style="cursor:pointer" title="Diário do dia">${DS[i].slice(0,3)}<br><b>${d.getDate()}</b>${S.diario[ymd(d)] ? '<br>📝' : ''}</div>`;
+    h += `<div class="cab ${ymd(d)===hoje?'hoje':''}" data-dd="${ymd(d)}" style="cursor:pointer" title="Diário do dia">${DS[i].slice(0,3)}<br><b>${d.getDate()}</b>${S.diario[ymd(d)] ? '<br>' + ic('pen') : ''}</div>`;
   }
   h += linhaOrc(dias);
   if(S.ui.calModo === 'l') h += linhaEventos(dias); else h += '<div class="hrs">' + Array.from({length:16}, (_, i) => `<div>${H0+i}h</div>`).join('') + '</div>';
@@ -959,6 +1162,7 @@ function renderCal(){
     }).join('') + '</div>';
   });
   $('cGrade').innerHTML = h;
+  linhaAgora();
 
   $('cLista').innerHTML = S.cal.cals.map(c => `<div class="cl" style="--c:${c.cor}"><i data-c="${c.id}" class="${c.vis?'on':''}"></i>${esc(c.nome)}<button type="button" class="chip" data-cs="${c.id}" style="margin-left:auto;${c.sai ? 'background:var(--q2);color:#fff;border-color:var(--q2)' : ''}" title="Os eventos deste calendário contam como dia de aulas ou visitas (táxi extra)">aulas</button></div>`).join('');
 
@@ -970,6 +1174,16 @@ function renderCal(){
   }
   $('cAgenda').innerHTML = ag;
 }
+
+function linhaAgora(){
+  document.querySelectorAll('.agora').forEach(x => x.remove());
+  const col = document.querySelector('.dia.hoje'); if(!col) return;
+  const n = new Date(), m = n.getHours()*60 + n.getMinutes();
+  if(m < H0*60 || m > (H0+16)*60) return;
+  const l = document.createElement('div'); l.className = 'agora';
+  l.style.top = ((m - H0*60)/60*HP) + 'px'; col.appendChild(l);
+}
+setInterval(linhaAgora, 60000);
 
 function abrirEv(id, dia, hora){
   if(/^(tr|es):/.test(id || '')){ abrirOcorr(id); return; }
@@ -1029,11 +1243,13 @@ function vista(v){
   S.ui.vista = v; document.body.dataset.v = v;
   $('calv').classList.toggle('on', v === 'c');
   $('finv').classList.toggle('on', v === 'f'); $('memv').classList.toggle('on', v === 'm');
-  document.querySelector('main').style.display = (v === 'c' || v === 'f' || v === 'm') ? 'none' : '';
-  $('aM').classList.toggle('on', v === 'm'); $('aP').classList.toggle('on', v !== 'c' && v !== 'f' && v !== 'm'); $('aC').classList.toggle('on', v === 'c'); $('aF').classList.toggle('on', v === 'f');
+  document.querySelector('main').style.display = (v === 'c' || v === 'f' || v === 'm' || v === 'g') ? 'none' : '';
+  $('guiav').classList.toggle('on', v === 'g'); $('aG').classList.toggle('on', v === 'g');
+  if(v === 'g') $('gOla').textContent = S.nome ? S.nome + ', começa por aqui' : 'Começa por aqui';
+  $('aM').classList.toggle('on', v === 'm'); $('aP').classList.toggle('on', v !== 'c' && v !== 'f' && v !== 'm' && v !== 'g'); $('aC').classList.toggle('on', v === 'c'); $('aF').classList.toggle('on', v === 'f');
   guardar(); if(v === 'c') renderCal(); if(v === 'f') renderFin(); if(v === 'm') renderMem();
 }
-$('aP').onclick = () => vista('p'); $('aC').onclick = () => vista('c'); $('aF').onclick = () => vista('f'); $('aM').onclick = () => vista('m');
+$('aP').onclick = () => vista('p'); $('aC').onclick = () => vista('c'); $('aF').onclick = () => vista('f'); $('aM').onclick = () => vista('m'); $('aG').onclick = () => vista('g');
 
 /* notificações do navegador */
 function notificar(tit, corpo, tag){
@@ -1046,7 +1262,7 @@ function notificar(tit, corpo, tag){
 function estadoNot(){
   const b = $('cNot');
   if(!('Notification' in window)) b.textContent = 'Sem suporte';
-  else b.textContent = Notification.permission === 'granted' ? '🔔 Ligadas' : Notification.permission === 'denied' ? '🔕 Bloqueadas' : '🔔 Ligar notificações';
+  else b.innerHTML = Notification.permission === 'granted' ? ic('bell') + ' Ligadas' : Notification.permission === 'denied' ? ic('belloff') + ' Bloqueadas' : ic('bell') + ' Ligar notificações';
 }
 $('cNot').onclick = () => {
   if(!('Notification' in window)) return;
@@ -1256,6 +1472,8 @@ $('fIn').addEventListener('submit', e => {
   const Mt = metaF(), parte = (!$('iPont').checked && Mt.pct > 0) ? Math.round(v * Mt.pct / 100) : 0;
   S.fin.mov.push({id:uid(), tipo:'in', valor:v, d:$('iData').value || ymd(new Date()), nome, conta:$('iConta').value, pont:$('iPont').checked, res:parte});
   if(parte) movReserva(Mt, parte, 'Auto ' + Mt.pct + '% · ' + nome);
+  const mvNovo = S.fin.mov[S.fin.mov.length - 1];
+  if(!mvNovo.pont) (S.fin.potes || []).forEach(p => { const x = Math.round(v * p.pct / 100); if(x > 0){ p.guardado = (p.guardado || 0) + x; (mvNovo.pt = mvNovo.pt || {})[p.id] = x; } });
   guardar(); e.target.reset(); renderFin();
 });
 $('fOut').addEventListener('submit', e => {
@@ -1303,6 +1521,7 @@ $('finv').addEventListener('click', e => {
   if(m){
     const mv = S.fin.mov.find(x => x.id === m.dataset.md);
     if(mv && mv.res){ const Mt = metaF(); Mt.guardado = Math.max(0, (Mt.guardado || 0) - mv.res); }
+    if(mv && mv.pt) (S.fin.potes || []).forEach(p => { if(mv.pt[p.id]) p.guardado = Math.max(0, (p.guardado || 0) - mv.pt[p.id]); });
     S.fin.mov = S.fin.mov.filter(x => x.id !== m.dataset.md); guardar(); renderFin();
   }
   else if(r){ S.fin.rec = S.fin.rec.filter(x => x.id !== r.dataset.rd); guardar(); renderFin(); }
@@ -1402,7 +1621,7 @@ function lembreteDiario(){ // aviso a partir das 21h se o diário de hoje estive
 setInterval(lembreteDiario, 60000); lembreteDiario();
 
 /* categorias e orçamento */
-const SUG = {Transporte:['táxi','taxi','garimpo'], Comida:['bolinho','bolacha','sumo','água','agua','alimento','salgado','gasosa','manga','ananás','paracuca','bolo','mandioca','ovos','batata','sambapito'], Internet:['internet'], Estudos:['propina','declaração','certificado'], Material:['folhas','borracha','régua','lápis','capa'], Família:['irmã','irmão','sobrinho'], Taxas:['retirar'], Outros:['auricular','higi','extravio']};
+const SUGCAT = {Transporte:['táxi','taxi','garimpo'], Comida:['bolinho','bolacha','sumo','água','agua','alimento','salgado','gasosa','manga','ananás','paracuca','bolo','mandioca','ovos','batata','sambapito'], Internet:['internet'], Estudos:['propina','declaração','certificado'], Material:['folhas','borracha','régua','lápis','capa'], Família:['irmã','irmão','sobrinho'], Taxas:['retirar'], Outros:['auricular','higi','extravio']};
 const catDe = nome => S.fin.cat.map[nome.toLowerCase()] || '';
 function novaCat(){
   const n = (prompt('Nome da nova categoria?') || '').trim(); if(!n) return '';
@@ -1452,7 +1671,7 @@ $('fSug').onclick = () => {
   let n = 0;
   S.fin.razoes.forEach(r => {
     const k = r.toLowerCase(); if(S.fin.cat.map[k]) return;
-    const c = Object.keys(SUG).find(c => SUG[c].some(p => k.includes(p)));
+    const c = Object.keys(SUGCAT).find(c => SUGCAT[c].some(p => k.includes(p)));
     if(c){ S.fin.cat.map[k] = c; n++; }
   });
   guardar(); renderFin(); alert(n + ' razões categorizadas. Revê as que ficaram sem categoria.');
@@ -1607,10 +1826,10 @@ function defOrc(c, n){
 
 /* ---- meta de poupança ---- */
 function metaF(){ const F = S.fin; F.meta = F.meta || {nome:'Reserva de segurança', alvo:0, pct:0, guardado:0, hist:[]}; return F.meta; }
-function reservado(){ return S.fin.meta ? (S.fin.meta.guardado || 0) : 0; }
+function reservado(){ return (S.fin.meta ? (S.fin.meta.guardado || 0) : 0) + (S.fin.potes || []).reduce((s,p) => s + (p.guardado || 0), 0); }
 function movReserva(M, v, nota){ M.guardado = (M.guardado || 0) + v; (M.hist = M.hist || []).push({d:ymd(new Date()), v, nota}); }
 function renderMeta(){
-  const M = metaF(), g = M.guardado || 0, pc = M.alvo > 0 ? Math.min(100, g / M.alvo * 100) : 0, disp = saldo() - g;
+  const M = metaF(), g = M.guardado || 0, pc = M.alvo > 0 ? Math.min(100, g / M.alvo * 100) : 0, disp = saldo() - reservado();
   const hist = (M.hist || []).slice(-5).reverse().map(h =>
     `<div class="mv"><span class="n">${new Date(h.d + 'T00:00').toLocaleDateString('pt-PT',{day:'numeric',month:'short'})}</span><span>${esc(h.nota)}</span><span class="v ${h.v < 0 ? 'neg' : 'pos'}">${h.v < 0 ? '−' : '+'}${kz(Math.abs(h.v))}</span></div>`).join('');
   $('fMeta').innerHTML =
@@ -1622,7 +1841,7 @@ function renderMeta(){
     + `<div class="vazio">Separar automaticamente: ${M.pct ? M.pct + '% de cada entrada (sem pontuais)' : 'desligado'}</div>`
     + '<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn sec" data-mt="def">Definir meta</button><button type="button" class="btn sec" data-mt="pct">Separar %</button><button type="button" class="btn sec" data-mt="add">Guardar</button><button type="button" class="btn sec" data-mt="use">Usar da reserva</button></div>'
     + (hist ? '<h4>Últimos movimentos da reserva</h4>' + hist : '');
-  $('fRes').innerHTML = g ? `Reservado: <b>${kz(g)}</b> · Disponível: <b class="${disp < 0 ? 'neg' : ''}">${kz(disp)}</b>` : '';
+  $('fRes').innerHTML = reservado() ? `Reservado: <b>${kz(reservado())}</b> · Disponível: <b class="${disp < 0 ? 'neg' : ''}">${kz(disp)}</b>` : '';
 }
 $('fMeta').addEventListener('click', e => {
   const b = e.target.closest('[data-mt]'); if(!b) return;
@@ -1865,6 +2084,231 @@ $('trlm').addEventListener('click', e => {
   guardar(); renderTrLista(); renderCal();
 });
 
+/* ---------- plano do dinheiro ---------- */
+const LIVROS = [
+  ['Hábitos Atómicos (Atomic Habits)', 'James Clear', 'Disciplina', 'Como criar hábitos pequenos que se mantêm e se acumulam.'],
+  ['O Poder do Hábito', 'Charles Duhigg', 'Disciplina', 'Como funcionam os hábitos e como mudá-los.'],
+  ['O Homem Mais Rico da Babilónia', 'George S. Clason', 'Dinheiro', 'Regras simples e antigas: pagar-te primeiro e fazer o dinheiro trabalhar.'],
+  ['A Psicologia do Dinheiro', 'Morgan Housel', 'Dinheiro', 'O comportamento pesa mais do que a inteligência na hora de lidar com dinheiro.'],
+  ['O Milionário Mora ao Lado', 'Thomas Stanley e William Danko', 'Dinheiro', 'Quem acumula riqueza costuma gastar menos do que ganha.'],
+  ['Trabalho Focado (Deep Work)', 'Cal Newport', 'Foco', 'Como proteger horas de concentração para criar valor.'],
+  ['Essencialismo', 'Greg McKeown', 'Foco', 'Fazer menos coisas, mas as que realmente importam.'],
+  ['Mindset', 'Carol Dweck', 'Mentalidade', 'Como a crença de que se pode aprender muda o que se consegue.'],
+  ['Os Segredos da Mente Milionária', 'T. Harv Eker', 'Mentalidade', 'As crenças sobre dinheiro que se herdam e como as rever.']
+];
+const TEMA_CAT = {Foco:'Habilidade', Mentalidade:'Aprendizagem'};
+let plExV = 100000;
+function renderPlDiv(){
+  const M = metaF(), P = S.fin.potes = S.fin.potes || [];
+  const linha = (id, nome, pct, extra) => `<div class="pv"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(nome)}</b><span id="plv-${id}">${pct}%</span></div><input type="range" data-pl="${id}" min="0" max="100" step="1" value="${pct}">${extra}</div>`;
+  $('plDiv').innerHTML =
+    linha('meta', M.nome || 'Reserva', M.pct || 0, '<div class="n">Vai para a meta de poupança.</div>')
+    + P.map(p => linha(p.id, p.nome, p.pct, `<div class="n">Guardado: ${kz(p.guardado || 0)} <button type="button" class="chip" data-pu="${p.id}">Usar</button> <button type="button" class="chip" data-px="${p.id}">Apagar</button></div>`)).join('')
+    + '<div style="margin-top:8px"><button type="button" class="btn sec" id="plNovo">+ Novo pote</button></div>'
+    + `<label class="f">Exemplo: se entrarem (Kz)<input type="number" id="plEx" min="0" step="any" value="${plExV}"></label><div id="plPrev" class="pv"></div>`;
+  plPreview();
+}
+function plPreview(){
+  const M = metaF(), P = S.fin.potes || [], ex = parseFloat($('plEx').value) || 0;
+  plExV = ex;
+  const tot = (M.pct || 0) + P.reduce((s,p) => s + p.pct, 0);
+  const parte = (n, p) => `<div>${esc(n)}: <b>${kz(ex * p / 100)}</b> <span class="n">${p}%</span></div>`;
+  $('plPrev').innerHTML = parte(M.nome || 'Reserva', M.pct || 0) + P.map(p => parte(p.nome, p.pct)).join('')
+    + `<div>Para gastar: <b>${kz(ex * (100 - tot) / 100)}</b> <span class="n">${100 - tot}%</span></div>`
+    + '<div class="vazio">Só as entradas novas e não pontuais são divididas.</div>';
+}
+$('plDiv').addEventListener('input', e => {
+  if(e.target.id === 'plEx'){ plPreview(); return; }
+  const r = e.target.closest('[data-pl]'); if(!r) return;
+  const id = r.dataset.pl, M = metaF(), P = S.fin.potes = S.fin.potes || [];
+  const outros = (id === 'meta' ? 0 : (M.pct || 0)) + P.filter(p => p.id !== id).reduce((s,p) => s + p.pct, 0);
+  const v = Math.min(+r.value, 100 - outros); r.value = v;
+  if(id === 'meta') M.pct = v; else P.find(p => p.id === id).pct = v;
+  $('plv-' + id).textContent = v + '%'; guardar(); plPreview(); plSim();
+});
+$('plDiv').addEventListener('change', e => { if(e.target.closest('[data-pl]')) renderFin(); });
+$('plDiv').addEventListener('click', e => {
+  const P = S.fin.potes = S.fin.potes || [];
+  if(e.target.id === 'plNovo'){
+    const n = (prompt('Nome do pote? (ex.: Investir em mim, Emergência)') || '').trim(); if(!n) return;
+    P.push({id:uid(), nome:n, pct:0, guardado:0}); guardar(); renderPlDiv(); return;
+  }
+  const u = e.target.closest('[data-pu]'), x = e.target.closest('[data-px]');
+  if(u){
+    const p = P.find(q => q.id === u.dataset.pu), v = parseFloat(prompt('Quanto vais usar deste pote (Kz)?'));
+    if(!(v > 0)) return;
+    if(v > (p.guardado || 0)){ alert('Só tens ' + kz(p.guardado || 0) + ' neste pote.'); return; }
+    p.guardado -= v; guardar(); renderPlDiv(); plSim(); renderFin();
+  }
+  else if(x){
+    const p = P.find(q => q.id === x.dataset.px);
+    if(!confirm('Apagar o pote «' + p.nome + '»? O dinheiro guardado (' + kz(p.guardado || 0) + ') volta a ficar disponível.')) return;
+    S.fin.potes = P.filter(q => q.id !== x.dataset.px); guardar(); renderPlDiv(); plSim(); renderFin();
+  }
+});
+function plSim(){
+  const v = parseFloat($('smV').value) || 0, tipo = $('smT').value, n = Math.max(1, parseInt($('smN').value, 10) || 1);
+  $('smFw').style.display = tipo === 'rep' ? '' : 'none';
+  if(!(v > 0)){ $('smRes').innerHTML = '<div class="vazio">Escreve um valor para ver o efeito.</div>'; return; }
+  const M = metaF(), P = S.fin.potes || [], J = janela();
+  const entDia = Object.values(agrega('in', J)).reduce((s,o) => s + o.tot / J, 0);
+  const pouDia = entDia * ((M.pct || 0) + P.reduce((s,p) => s + p.pct, 0)) / 100;
+  const prov = previsaoCen(30).cen.prov;
+  let h = '';
+  if(tipo === 'uma'){
+    h += `<div>Levantar <b>${kz(v)}</b> da poupança reduz a reserva de ${kz(reservado())} para <b>${kz(Math.max(0, reservado() - v))}</b>.</div>`;
+    if(pouDia > 0) h += `<div>Ao teu ritmo (${kz(pouDia * 30)} poupados por mês), recuperar isto leva cerca de <b>${Math.ceil(v / pouDia)} dias</b>.</div>`;
+    else h += '<div class="vazio">Ainda não separas uma % das entradas, por isso não dá para estimar a recuperação.</div>';
+    if(M.alvo > 0){ const g = M.guardado || 0; h += `<div>A meta «${esc(M.nome)}» passa de ${Math.round(Math.min(100, g / M.alvo * 100))}% para ${Math.round(Math.min(100, Math.max(0, g - v) / M.alvo * 100))}%.</div>`; }
+    h += '<div class="vazio">Antes de levantar, pergunta: é uma emergência ou um desejo?</div>';
+  }else{
+    const mes = v * n * 52 / 12, ano = v * n * 52, fim = prov.saldo - mes;
+    h += `<div>Gastar <b>${kz(v)}</b> ${n}x por semana são <b>${kz(mes)}</b> por mês e <b>${kz(ano)}</b> por ano.</div>`;
+    h += `<div>Se fosse poupado, em 12 meses terias <b>${kz(ano)}</b> a mais (sem contar juros).</div>`;
+    h += `<div>Na tua previsão provável a 30 dias terias ${kz(prov.saldo)} no fim; com este gasto ficas com <b class="${fim < 0 ? 'neg' : 'pos'}">${kz(fim)}</b>.</div>`;
+  }
+  $('smRes').innerHTML = h;
+}
+['smV','smT','smN'].forEach(id => $(id).addEventListener('input', plSim));
+function renderLiv(){
+  const T = TR(), cats = new Set(T.itens.map(x => x.cat));
+  const peso = t => (cats.has(t) || cats.has(TEMA_CAT[t])) ? 0 : 1;
+  $('plLiv').innerHTML = LIVROS.map((l, i) => [l, i]).sort((a, b) => peso(a[0][2]) - peso(b[0][2]) || a[1] - b[1]).map(([[t,a,tema,pq], i]) => {
+    const ja = T.itens.some(x => x.livro === t);
+    return `<div class="pv" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span><b>${esc(t)}</b> <span class="n">${esc(a)}</span> <span class="tag">${esc(tema)}</span><div class="n">${esc(pq)}</div></span>${ja ? '<span class="n">na rotina</span>' : `<button type="button" class="chip" data-lv="${i}">+ Ler 30 min/dia</button>`}</div>`;
+  }).join('');
+}
+$('plLiv').addEventListener('click', e => {
+  const b = e.target.closest('[data-lv]'); if(!b) return;
+  const [t] = LIVROS[+b.dataset.lv], T = TR(), ini = ymd(new Date());
+  T.itens.push({id:uid(), livro:t, nome:'Ler: ' + t, cat:'Leitura', dias:[1,2,3,4,5,6,0], h:'20:00', dur:30, ini, fim:addMeses(ini, 1), imp:false});
+  guardar(); renderCal(); renderLiv();
+});
+$('fPlano').onclick = () => { renderPlDiv(); plSim(); renderLiv(); $('plm').classList.add('on'); };
+$('plOk').onclick = () => $('plm').classList.remove('on');
+
+/* ---------- sugestões de objectivos, prioridades e conselhos ---------- */
+const SUG = {
+  obj:{
+    geral:[['Alcançar independência financeira: rendimento que cubra as minhas despesas','Dinheiro'],['Ter um negócio ou projecto próprio a gerar lucro','Dinheiro'],['Construir património: poupança, investimentos e bens','Dinheiro'],['Tornar-me uma pessoa de disciplina sólida','Disciplina']],
+    semana:[['Cumprir o plano diário em pelo menos 5 dias','Disciplina'],['Registar todos os gastos, todos os dias','Dinheiro'],['Ler pelo menos 3 horas','Leitura'],['Fazer a revisão semanal no domingo','Disciplina'],['Contactar 3 pessoas ligadas à minha meta','Pessoas']],
+    mes:[['Poupar uma percentagem fixa de cada entrada','Dinheiro'],['Terminar um livro de finanças ou disciplina','Leitura'],['Cumprir 80% das rotinas do Treinamento','Disciplina'],['Conseguir o primeiro cliente ou venda de uma fonte extra','Dinheiro'],['Cortar uma despesa desnecessária','Dinheiro']],
+    semestre:[['Ter uma reserva equivalente a 3 meses de despesas','Dinheiro'],['Dominar uma habilidade que gera rendimento','Habilidade'],['Ler 6 livros de desenvolvimento e finanças','Leitura'],['Criar uma segunda fonte de rendimento estável','Dinheiro']],
+    ano:[['Poupar o equivalente a 6 meses de despesas','Dinheiro'],['Aumentar o meu rendimento mensal','Dinheiro'],['Ler 12 livros','Leitura'],['Eliminar dívidas de consumo','Dinheiro']]
+  },
+  tar:[['Definir quanto quero poupar de cada entrada',1],['Listar todas as despesas fixas do mês',1],['Escolher a habilidade que mais pode aumentar o meu rendimento',1],['Abrir uma conta ou carteira só para a poupança',1],['Escrever o meu objectivo financeiro para 1 ano',1],['Escolher o primeiro livro de finanças ou disciplina',0]],
+  cons:[
+    'Disciplina é decidir antes, não na hora: define o que vais fazer e quando.',
+    'Não dependas de motivação; depende de rotina.',
+    'Poupa primeiro, gasta o que sobra. Nunca ao contrário.',
+    'O que se mede melhora: regista os gastos todos os dias.',
+    'Começa pequeno: 10 minutos todos os dias valem mais do que 3 horas uma vez por mês.',
+    'Falhaste um dia? Não falhes dois seguidos.',
+    'Compara-te com quem eras ontem, não com os outros.',
+    'O rendimento cresce com o valor que crias para os outros.',
+    'Evita dívidas para consumo: os juros trabalham contra ti.',
+    'Tem uma reserva de emergência antes de pensar em investir.',
+    'Os gastos pequenos que se repetem são os que mais pesam no fim do mês.',
+    'Rodeia-te de pessoas que cumprem o que dizem.',
+    'Dormir mal custa foco, humor e dinheiro.',
+    'Nunca invistas no que não percebes.',
+    'Prepara hoje o dia de amanhã.'
+  ]
+};
+function renderSug(){
+  const ja = t => Object.values(S.objetivos).some(l => l.some(o => o.texto === t)), jaT = t => S.tarefas.some(x => x.texto === t);
+  const linha = (txt, tag, btn, tem) => `<div class="pv" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span>${esc(txt)}${tag ? ' <span class="tag">' + esc(tag) + '</span>' : ''}</span>${tem ? '<span class="n">já tens</span>' : btn}</div>`;
+  $('sgTit').textContent = S.nome ? S.nome + ', sugestões para ti' : 'Sugestões para ti';
+  $('sgCons').innerHTML = '<b>Conselho de hoje</b><div class="n">' + esc(SUG.cons[Math.floor(Date.now() / DIA) % SUG.cons.length]) + '</div>';
+  $('sgObj').innerHTML = [['geral','Gerais (longo prazo)'], ...PERIODOS].map(([k,n]) =>
+    `<div class="n" style="margin-top:8px"><b>${n}</b></div>` + SUG.obj[k].map(([t,a], i) => linha(t, a, `<button class="chip" data-so="${k}|${i}">+ Adicionar</button>`, ja(t))).join('')).join('');
+  $('sgTar').innerHTML = SUG.tar.map(([t,imp], i) => linha(t, imp ? 'Importante' : '', `<button class="chip" data-st="${i}">+ Adicionar</button>`, jaT(t))).join('');
+}
+document.addEventListener('click', e => { if(e.target.closest('#sugAbrir')){ renderSug(); $('sgm').classList.add('on'); } });
+$('sgOk').onclick = () => $('sgm').classList.remove('on');
+$('sgm').addEventListener('click', e => {
+  const o = e.target.closest('[data-so]'), t = e.target.closest('[data-st]');
+  if(o){
+    const [k, i] = o.dataset.so.split('|'), [txt, area] = SUG.obj[k][+i];
+    const novo = {id:uid(), texto:txt, area, feito:false, prog:0, meta:diasPeriodo(k), metaDias:true, log:[], criado:Date.now(), fim:fimPeriodo(k)};
+    S.objetivos[k].push(novo); S.ui['o-' + ef(k, novo)] = true;
+    guardar(); renderObj(); renderSug();
+  } else if(t){
+    const [txt, imp] = SUG.tar[+t.dataset.st];
+    S.tarefas.push({id:uid(), texto:txt, importante:!!imp, urgente:false, prazo:null, custo:0, lucro:0, feito:false});
+    guardar(); renderTarefas(); renderSug();
+  } else if(e.target.id === 'sgm') $('sgm').classList.remove('on');
+});
+
+/* ---------- biblioteca de hábitos ---------- */
+const HAB = [
+  {id:'plan', nome:'Planear o dia (3 prioridades)', cat:'Disciplina', dias:[1,2,3,4,5,6,0], h:'07:00', dur:15, imp:true, pq:'Decidir de manhã o que importa evita passar o dia a reagir.'},
+  {id:'foco', nome:'Trabalho focado, sem telemóvel', cat:'Disciplina', dias:[1,2,3,4,5], h:'08:00', dur:90, imp:true, pq:'Um bloco de concentração vale mais do que horas de atenção partida.'},
+  {id:'ler', nome:'Ler 30 minutos', cat:'Leitura', dias:[1,2,3,4,5,6,0], h:'20:00', dur:30, imp:false, pq:'Ler todos os dias acumula conhecimento que a maioria não tem.', livros:true},
+  {id:'exe', nome:'Exercício físico', cat:'Saúde', dias:[1,3,5], h:'06:30', dur:45, imp:false, pq:'Energia e autocontrolo dependem do corpo.'},
+  {id:'fin', nome:'Registar os gastos do dia', cat:'Dinheiro', dias:[1,2,3,4,5,6,0], h:'21:00', dur:10, imp:true, pq:'Só se controla o que se mede.'},
+  {id:'poup', nome:'Pagar-me primeiro: transferir para a poupança', cat:'Dinheiro', dias:[1], h:'09:00', dur:10, imp:true, pq:'A poupança sai antes de gastar, não do que sobra.'},
+  {id:'rev', nome:'Revisão semanal (metas, dinheiro, próximos 7 dias)', cat:'Disciplina', dias:[0], h:'18:00', dur:45, imp:true, pq:'Corrigir o rumo uma vez por semana evita desvios grandes.'},
+  {id:'hab', nome:'Praticar a habilidade que gera rendimento', cat:'Habilidade', dias:[1,2,3,4,5,6], h:'18:00', dur:60, imp:true, pq:'O rendimento cresce com o valor que sabes criar.'},
+  {id:'rede', nome:'Falar com uma pessoa útil à tua meta', cat:'Pessoas', dias:[3], h:'12:00', dur:20, imp:false, pq:'As oportunidades chegam através de pessoas.'},
+  {id:'diar', nome:'Escrever o diário (Memórias)', cat:'Disciplina', dias:[1,2,3,4,5,6,0], h:'21:30', dur:10, imp:false, pq:'Reflectir no que correu bem e mal fixa a aprendizagem.'},
+  {id:'cama', nome:'Fazer a cama e arrumar o espaço', cat:'Disciplina', dias:[1,2,3,4,5,6,0], h:'06:30', dur:5, imp:false, pq:'A primeira vitória do dia cria o hábito de cumprir.'},
+  {id:'meta', nome:'Ler as metas em voz alta', cat:'Disciplina', dias:[1,2,3,4,5,6,0], h:'07:15', dur:5, imp:false, pq:'Ter o objectivo presente todos os dias mantém o rumo.'},
+  {id:'dificil', nome:'Fazer primeiro a tarefa mais difícil', cat:'Disciplina', dias:[1,2,3,4,5], h:'08:00', dur:45, imp:true, pq:'Vencer o que mais custa logo cedo liberta o resto do dia.'},
+  {id:'desafio', nome:'Fazer uma coisa desconfortável de propósito', cat:'Disciplina', dias:[2,4,6], h:'16:00', dur:15, imp:false, pq:'Treinar o desconforto aumenta a capacidade de aguentar o difícil.'},
+  {id:'noite', nome:'Fechar o dia: rever o feito e preparar amanhã', cat:'Disciplina', dias:[1,2,3,4,5], h:'20:30', dur:10, imp:true, pq:'Acordar já com o dia decidido poupa energia e tempo.'},
+  {id:'sono', nome:'Preparar o sono (sem ecrãs)', cat:'Saúde', dias:[1,2,3,4,5,6,0], h:'21:45', dur:15, imp:false, pq:'Dormir bem sustenta o foco e o autocontrolo no dia seguinte.'},
+  {id:'caminh', nome:'Caminhada de 20 minutos', cat:'Saúde', dias:[1,2,3,4,5,6,0], h:'17:30', dur:20, imp:false, pq:'Movimento diário melhora a energia e a clareza mental.'},
+  {id:'medit', nome:'Silêncio ou meditação', cat:'Saúde', dias:[1,2,3,4,5,6,0], h:'06:50', dur:10, imp:false, pq:'Treina a atenção e reduz decisões tomadas por impulso.'},
+  {id:'alim', nome:'Planear as refeições da semana', cat:'Saúde', dias:[0], h:'17:00', dur:30, imp:false, pq:'Comer bem planeado poupa dinheiro e evita decisões de última hora.'},
+  {id:'curso', nome:'Estudar uma matéria ou curso novo', cat:'Aprendizagem', dias:[1,2,3,4,5], h:'19:00', dur:45, imp:true, pq:'Competências novas aumentam o valor que podes cobrar pelo teu trabalho.'},
+  {id:'ingles', nome:'Praticar inglês (ouvir e falar)', cat:'Aprendizagem', dias:[1,2,3,4,5,6,0], h:'12:30', dur:20, imp:false, pq:'Uma língua a mais abre mercados, conteúdos e oportunidades.'},
+  {id:'podcast', nome:'Ouvir áudio educativo (negócios, finanças)', cat:'Aprendizagem', dias:[1,2,3,4,5], h:'07:30', dur:20, imp:false, pq:'Aproveita tempos mortos para aprender com quem já fez.'},
+  {id:'resumo', nome:'Resumir por escrito o que aprendeste', cat:'Aprendizagem', dias:[1,2,3,4,5,6,0], h:'20:40', dur:10, imp:false, pq:'Escrever com as tuas palavras é o que fixa o que leste.'},
+  {id:'mentor', nome:'Aprender com alguém mais experiente', cat:'Pessoas', dias:[6], h:'10:00', dur:30, imp:false, pq:'Quem já fez o caminho evita-te anos de erros.'},
+  {id:'comunic', nome:'Treinar comunicação (falar em voz alta, gravar-te)', cat:'Pessoas', dias:[2,5], h:'18:30', dur:15, imp:false, pq:'Saber explicar e convencer vale dinheiro em qualquer área.'},
+  {id:'gratid', nome:'Gratidão: anotar 3 coisas boas do dia', cat:'Pessoas', dias:[1,2,3,4,5,6,0], h:'21:20', dur:5, imp:false, pq:'Mantém a motivação sem depender só de resultados.'},
+  {id:'familia', nome:'Tempo de qualidade com família e amigos', cat:'Pessoas', dias:[6,0], h:'15:00', dur:60, imp:false, pq:'Sucesso sem pessoas por perto não se sustenta.'},
+  {id:'oport', nome:'Procurar clientes e oportunidades (vender)', cat:'Dinheiro', dias:[1,2,3,4,5], h:'10:00', dur:45, imp:true, pq:'Rendimento só entra quando alguém sabe o que ofereces.'},
+  {id:'renda', nome:'Trabalhar numa segunda fonte de rendimento', cat:'Dinheiro', dias:[2,4,6], h:'19:30', dur:60, imp:true, pq:'Depender de uma só fonte de dinheiro é arriscado.'},
+  {id:'invest', nome:'Estudar educação financeira e investimento', cat:'Dinheiro', dias:[2,4], h:'20:00', dur:30, imp:false, pq:'Antes de investir, é preciso perceber onde o dinheiro cresce e onde se perde.'},
+  {id:'orc', nome:'Comparar o orçamento da semana com o gasto real', cat:'Dinheiro', dias:[6], h:'17:00', dur:20, imp:true, pq:'Ver a diferença entre o planeado e o gasto ensina a controlar.'},
+  {id:'corte', nome:'Cortar uma despesa desnecessária', cat:'Dinheiro', dias:[3], h:'12:00', dur:15, imp:false, pq:'Pequenos cortes constantes libertam dinheiro para poupar.'},
+  {id:'patrim', nome:'Actualizar o património (saldos, poupança, dívidas)', cat:'Dinheiro', dias:[0], h:'19:00', dur:15, imp:true, pq:'Ver o património crescer mantém a motivação de poupar.'},
+  {id:'bloco', nome:'Bloco profundo na tua meta principal', cat:'Habilidade', dias:[6], h:'09:00', dur:120, imp:true, pq:'Duas horas seguidas por semana fazem avançar o projecto que muda a tua vida.'},
+];
+let hbSel = new Set();
+function renderHab(){
+  const T = TR();
+  $('hbLista').innerHTML = HAB.map(x => {
+    const ja = T.itens.some(i => i.hab === x.id);
+    const dd = x.dias.length === 7 ? 'todos os dias' : [1,2,3,4,5,6,0].filter(d => x.dias.includes(d)).map(d => NDS[d]).join(', ');
+    return `<label class="pv" style="display:block;cursor:pointer"><input type="checkbox" data-hb="${x.id}" ${hbSel.has(x.id) ? 'checked' : ''} ${ja ? 'disabled' : ''}> <span class="tag">${esc(x.cat)}</span> <b>${esc(x.nome)}</b>${ja ? ' <span class="tag">já adicionado</span>' : ''}
+      <div class="n">${dd} · ${x.dur} min · ${esc(x.pq)}</div></label>`;
+  }).join('');
+  const sel = HAB.filter(x => hbSel.has(x.id)), meses = +$('hbPer').value || 1;
+  const sem = sel.reduce((a, x) => a + x.dias.length * x.dur, 0);
+  const hSem = sem / 60, hAno = hSem * 52, hPer = hSem * 4.33 * meses;
+  const liv = sel.some(x => x.livros) ? ' Só a leitura dá cerca de ' + Math.round(30 * 365 / 60 / 8) + ' livros por ano (a 8 horas por livro).' : '';
+  $('hbRes').innerHTML = sel.length
+    ? `<b>O que isto pede</b><div class="n">${hSem.toFixed(1)} h por semana · cerca de ${Math.round(hPer)} h em ${meses} ${meses === 1 ? 'mês' : 'meses'} · cerca de ${Math.round(hAno)} h por ano.${liv}</div><div class="n">O resultado depende da constância, não da intensidade: o que conta é cumprir todos os dias.</div>`
+    : '<div class="vazio">Escolhe pelo menos um hábito para ver o tempo que pede.</div>';
+}
+$('cHab').onclick = () => { hbSel = new Set(); renderHab(); $('hbm').classList.add('on'); };
+$('hbPer').onchange = renderHab;
+$('hbLista').addEventListener('change', e => {
+  const c = e.target.closest('[data-hb]'); if(!c) return;
+  if(c.checked) hbSel.add(c.dataset.hb); else hbSel.delete(c.dataset.hb);
+  renderHab();
+});
+$('hbCan').onclick = () => $('hbm').classList.remove('on');
+$('hbOk').onclick = () => {
+  if(!hbSel.size){ alert('Escolhe pelo menos um hábito.'); return; }
+  const T = TR(), ini = ymd(new Date()), fim = addMeses(ini, +$('hbPer').value || 1);
+  HAB.filter(x => hbSel.has(x.id)).forEach(x => T.itens.push({id:uid(), hab:x.id, nome:x.nome, cat:x.cat, dias:x.dias.slice(), h:x.h, dur:x.dur, ini, fim, imp:x.imp}));
+  guardar(); $('hbm').classList.remove('on'); renderCal(); abrirTrLista();
+};
+
 /* criar e editar rotinas */
 let rotId = null;
 function recFim(){ if($('trPer').value) $('trFim').value = addMeses($('trIni').value || ymd(new Date()), +$('trPer').value); }
@@ -2025,6 +2469,17 @@ function lembretePrev(){
   avisar(txt); notificar('Previsão financeira', txt, 'prev' + h);
 }
 setInterval(lembretePrev, 3600000); lembretePrev();
+
+/* ---------- guia ---------- */
+$('guiav').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if(b) vista(b.dataset.go); });
+$('gQ').addEventListener('input', () => {
+  const q = $('gQ').value.trim().toLowerCase();
+  document.querySelectorAll('#guiav details.gd').forEach(d => {
+    const ok = !q || d.textContent.toLowerCase().includes(q);
+    d.style.display = ok ? '' : 'none';
+    if(q && ok) d.open = true;
+  });
+});
 
 /* só um cartão aberto de cada vez */
 document.addEventListener('toggle', e => {
