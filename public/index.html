@@ -350,6 +350,8 @@ h1#lista-titulo::before{content:"";width:34px;height:3px;background:linear-gradi
       <input class="campo" id="rNumero" inputmode="tel" placeholder="9XXXXXXXX" required>
       <label>Palavra-passe</label>
       <input class="campo" id="rSenha" type="password" minlength="4" required>
+      <label>Confirmar palavra-passe</label>
+      <input class="campo" id="rSenha2" type="password" minlength="4" required>
       <label>Universidade ou escola</label>
       <input class="campo" id="rInst" required>
       <label>Ano / classe</label>
@@ -538,6 +540,12 @@ async function depoisDeEntrar() {
   }
 }
 async function enviarRegisto(e) {
+  if (document.getElementById('rSenha').value !== document.getElementById('rSenha2').value) {
+    e.preventDefault();
+    document.getElementById('rErro').textContent = 'As palavras-passe não coincidem.';
+    document.getElementById('rSenha2').focus();
+    return;
+  }
   e.preventDefault();
   const erro = document.getElementById('rErro');
   erro.textContent = '';
@@ -724,6 +732,7 @@ async function abrirCurso(id) {
   }
   try {
     estado.curso = await api('/api/cursos/' + id);
+    try { estado.pedidos = await api('/api/aluno/pedidos'); } catch { estado.pedidos = []; }
   } catch (err) { toast(err.message); return; }
   estado.tipo = estado.curso.grupo ? 'grupo' : 'particular';
   estado.horarioId = null;
@@ -762,9 +771,70 @@ function desenharCurso() {
         : '<span style="color:var(--mut);font-size:14px">O professor ainda não definiu horários para este tipo.</span>'}
     </div>
 
-        ${botaoInscrever()}
+        ${blocoPedido()}${botaoInscrever()}
     <button class="btn sec full" onclick="partilharCurso()">Partilhar este curso</button>
     <p class="nota">O pagamento é feito por WhatsApp. A inscrição só fica activa depois de confirmada.</p>`;
+}
+function pedidoAberto() {
+  return (estado.pedidos || []).find(q => q.curso_id === estado.curso.id && ['pedido', 'proposta'].includes(q.estado));
+}
+function blocoPedido() {
+  if (estado.tipo !== 'particular' || minhaInsc('particular')) return '';
+  const q = pedidoAberto();
+  if (q) {
+    return '<div class="aviso pendente">' + (q.estado === 'pedido'
+      ? 'Pedido enviado. O professor vai ver a tua disponibilidade e propor um horário.'
+      : 'O professor enviou uma proposta: ' + esc(q.prop_dia) + ' · ' + esc(q.prop_hora) + '.') +
+      '<br><a href="#" onclick="fechar(\'ovCurso\');abrirInscricoes();return false">Ver em Minhas inscrições →</a></div>';
+  }
+  return '<div class="sec-t">Pedir um horário</div>' +
+    '<p class="nota" style="margin-top:0">Nenhum horário te serve? Diz quando estás livre e o professor propõe o dia e a hora. Só pagas depois de aceitares.</p>' +
+    '<label>Dias e horas em que estás livre</label>' +
+    '<textarea class="campo" id="pdDisp" rows="3" maxlength="500" placeholder="Ex: Segunda e Quarta, 16h às 18h; Sábado de manhã"></textarea>' +
+    '<label>Nota (opcional)</label>' +
+    '<input class="campo" id="pdNota" maxlength="500" placeholder="Ex: preciso de reforço em Cálculo">' +
+    '<button class="btn full" onclick="enviarPedido()">Enviar pedido</button>';
+}
+async function enviarPedido() {
+  const disp = document.getElementById('pdDisp').value.trim();
+  if (disp.length < 5) return toast('Indica os dias e as horas em que estás livre.');
+  try {
+    await api('/api/aluno/pedidos', { method: 'POST', body: { curso_id: estado.curso.id, disponibilidade: disp, nota: document.getElementById('pdNota').value } });
+    estado.pedidos = await api('/api/aluno/pedidos');
+    desenharCurso();
+    toast('Pedido enviado ao professor.');
+  } catch (err) { toast(err.message); }
+}
+function htmlPedidos(ps) {
+  const vis = ps.filter(q => ['pedido', 'proposta'].includes(q.estado));
+  if (!vis.length) return '';
+  return '<div class="sec-t" style="margin-top:0">Pedidos de aula particular</div>' + vis.map(q => {
+    const prop = q.estado === 'proposta';
+    return '<div class="insc"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h3>' + esc(q.curso_titulo) + '</h3>' +
+      '<span class="badge-e pendente">' + (prop ? 'Proposta' : 'Pedido') + '</span></div>' +
+      '<div class="meta">' + esc(q.professor) + '<br>A tua disponibilidade: ' + esc(q.disponibilidade) + '</div>' +
+      (prop
+        ? '<div class="aviso pendente" style="margin-top:0"><b>Proposta do professor:</b> ' + esc(q.prop_dia) + ' · ' + esc(q.prop_hora) +
+          (q.prop_nota ? '<br>' + esc(q.prop_nota) : '') + '<br>Valor: ' + esc(estado.config.preco_particular) + ' Kz, a pagar só depois de aceitares.</div>' +
+          '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" onclick="responderPedido(' + q.id + ',\'aceitar\')">Aceitar</button>' +
+          '<button class="btn sec" onclick="responderPedido(' + q.id + ',\'recusar\')">Recusar</button></div>'
+        : '<div class="meta">A aguardar a proposta do professor.</div><button class="btn sec" onclick="responderPedido(' + q.id + ',\'cancelar\')">Cancelar pedido</button>') +
+      '</div>';
+  }).join('');
+}
+async function responderPedido(id, acao) {
+  if (acao !== 'aceitar' && !confirm(acao === 'recusar' ? 'Recusar esta proposta?' : 'Cancelar este pedido?')) return;
+  try {
+    const r = await api('/api/aluno/pedidos/' + id, { method: 'PUT', body: { acao } });
+    if (acao === 'aceitar') {
+      fechar('ovInsc');
+      mostrarConfirmacao(r.inscricao);
+      abrir('ovCurso');
+    } else {
+      toast(acao === 'recusar' ? 'Proposta recusada.' : 'Pedido cancelado.');
+      abrirInscricoes();
+    }
+  } catch (err) { toast(err.message); }
 }
 function escolherTipo(t) { estado.tipo = t; estado.horarioId = null; desenharCurso(); }
 function escolherHorario(id) { estado.horarioId = id; desenharCurso(); }
@@ -833,10 +903,12 @@ async function abrirInscricoes() {
   const el = document.getElementById('inscCorpo');
   el.innerHTML = '<div class="vazio">A carregar...</div>';
   try {
-    const lista = await api('/api/aluno/inscricoes');
-    if (!lista.length) { el.innerHTML = '<div class="vazio">Ainda não tens inscrições.</div>'; return; }
+    const [lista, pedidos] = await Promise.all([api('/api/aluno/inscricoes'), api('/api/aluno/pedidos')]);
+    estado.pedidos = pedidos;
+    const htmlPed = htmlPedidos(pedidos);
+    if (!lista.length && !htmlPed) { el.innerHTML = '<div class="vazio">Ainda não tens inscrições.</div>'; return; }
     const rotulo = { pendente: 'Pendente', activa: 'Activa', rejeitada: 'Rejeitada' };
-    el.innerHTML = lista.map(i => {
+    el.innerHTML = htmlPed + lista.map(i => {
       let extra = '';
       if (i.estado === 'pendente') {
         extra = '<a href="' + linkWhatsApp(i) + '" target="_blank" rel="noopener">Enviar comprovativo por WhatsApp →</a>';
@@ -949,11 +1021,16 @@ const MENOS_MOVIMENTO = window.matchMedia('(prefers-reduced-motion: reduce)').ma
 })();
 (function escrever() {
   const el = document.getElementById('digita');
-  const palavras = ['Matemática', 'Física', 'Química', 'Programação', 'Ciência'];
+  let palavras = ['Matemática', 'Física', 'Química', 'Programação', 'Ciência'];
+  window.definirDisciplinas = l => {
+    if (!Array.isArray(l) || !l.length) return;
+    palavras = l.map(String);
+    if (MENOS_MOVIMENTO) el.textContent = palavras[0];
+  };
   if (MENOS_MOVIMENTO) return;
   let i = 0, n = 0, apagar = false;
   (function passo() {
-    const p = palavras[i];
+    const p = palavras[i % palavras.length];
     n += apagar ? -1 : 1;
     el.textContent = p.slice(0, n);
     let t = apagar ? 45 : 95;
@@ -994,6 +1071,7 @@ async function instalarApp() {
 /* ---------- Arranque ---------- */
 (async function iniciar() {
   try { estado.config = { ...estado.config, ...(await api('/api/config/publica')) }; } catch {}
+  try { window.definirDisciplinas(JSON.parse(estado.config.disciplinas)); } catch {}
   await verificarSessao();
   desenharUser();
   carregarCursos();

@@ -79,6 +79,21 @@ async function iniciarDb() {
     );
   `);
   await pool.query('ALTER TABLE cursos ADD COLUMN IF NOT EXISTS preco_grupo INT, ADD COLUMN IF NOT EXISTS preco_particular INT');
+  await pool.query('ALTER TABLE horarios ADD COLUMN IF NOT EXISTS vagas INT NOT NULL DEFAULT 20');
+  await pool.query('ALTER TABLE horarios ADD COLUMN IF NOT EXISTS privado BOOLEAN NOT NULL DEFAULT false');
+  await pool.query(`CREATE TABLE IF NOT EXISTS pedidos_particulares (
+    id SERIAL PRIMARY KEY,
+    aluno_id INT NOT NULL REFERENCES alunos(id) ON DELETE CASCADE,
+    curso_id INT NOT NULL REFERENCES cursos(id) ON DELETE CASCADE,
+    disponibilidade TEXT NOT NULL,
+    nota TEXT NOT NULL DEFAULT '',
+    estado TEXT NOT NULL DEFAULT 'pedido' CHECK (estado IN ('pedido','proposta','aceite','recusada','cancelada')),
+    prop_dia TEXT,
+    prop_hora TEXT,
+    prop_nota TEXT DEFAULT '',
+    criado_em TIMESTAMPTZ DEFAULT now()
+  )`);
+  await pool.query(`CREATE UNIQUE INDEX IF NOT EXISTS pedido_aberto ON pedidos_particulares (aluno_id, curso_id) WHERE estado IN ('pedido','proposta')`);
   await pool.query(`ALTER TABLE alunos ADD COLUMN IF NOT EXISTS foto TEXT DEFAULT ''`);
   await pool.query(`CREATE TABLE IF NOT EXISTS testemunhos (
     id SERIAL PRIMARY KEY,
@@ -128,6 +143,7 @@ async function iniciarDb() {
   await pool.query(`INSERT INTO config (chave, valor) VALUES ('whatsapp_admin', $1) ON CONFLICT DO NOTHING`, [WHATSAPP_ADMIN]);
   await pool.query(`INSERT INTO config (chave, valor) VALUES ('preco_grupo', '2000') ON CONFLICT DO NOTHING`);
   await pool.query(`INSERT INTO config (chave, valor) VALUES ('preco_particular', '3000') ON CONFLICT DO NOTHING`);
+  await pool.query(`INSERT INTO config (chave, valor) VALUES ('disciplinas', $1) ON CONFLICT DO NOTHING`, [JSON.stringify(['Matemática', 'Física', 'Química', 'Programação', 'Ciência'])]);
 }
 
 /* ---------- SEGURANÇA ---------- */
@@ -347,7 +363,7 @@ function servirEstatico(req, res) {
 /* ---------- ROTAS FIXAS ---------- */
 const rotas = {
   'GET /api/config/publica': async (req, res) => {
-    const r = await pool.query(`SELECT chave, valor FROM config WHERE chave IN ('whatsapp_admin','preco_grupo','preco_particular')`);
+    const r = await pool.query(`SELECT chave, valor FROM config WHERE chave IN ('whatsapp_admin','preco_grupo','preco_particular','disciplinas')`);
     const o = {};
     r.rows.forEach(x => o[x.chave] = x.valor);
     json(res, 200, o);
@@ -358,7 +374,7 @@ const rotas = {
     const r = await pool.query(`
       SELECT c.id, c.titulo, c.descricao, c.grupo, c.particular, c.preco_grupo, c.preco_particular, p.id AS professor_id, p.nome AS professor, p.escola, p.foto,
         COALESCE(json_agg(json_build_object('tipo', h.tipo, 'dia', h.dia, 'hora', h.hora) ORDER BY h.id)
-          FILTER (WHERE h.id IS NOT NULL), '[]') AS horarios
+          FILTER (WHERE h.id IS NOT NULL AND NOT h.privado), '[]') AS horarios
       FROM cursos c
       JOIN professores p ON p.id = c.professor_id
       LEFT JOIN horarios h ON h.curso_id = c.id
@@ -536,6 +552,12 @@ const rotas = {
       if (oc.rowCount) return json(res, 409, { erro: 'Esse horário já está ocupado.' });
     }
 
+    if (tipo === 'grupo') {
+      const n = await pool.query(
+        `SELECT (SELECT vagas FROM horarios WHERE id=$1) AS vagas, COUNT(*)::int AS n
+         FROM inscricoes WHERE horario_id=$1 AND estado IN ('pendente','activa')`, [horarioId]);
+      if (n.rows[0].n >= n.rows[0].vagas) return json(res, 409, { erro: 'Este horário já não tem vagas.' });
+    }
     const pr = await pool.query(
       `SELECT COALESCE(preco_${tipo}, (SELECT valor::int FROM config WHERE chave=$2)) AS valor FROM cursos WHERE id=$1`,
       [cursoId, 'preco_' + tipo]
@@ -658,6 +680,11 @@ const rotas = {
       return json(res, 400, { erro: 'Preços inválidos.' });
     if (!numero) return json(res, 400, { erro: 'Número de WhatsApp inválido (9 dígitos, começa por 9).' });
     const novos = { preco_grupo: String(grupo), preco_particular: String(particular), whatsapp_admin: '244' + numero };
+    if (b.disciplinas !== undefined) {
+      const lista = [...new Set(String(b.disciplinas).split(/[,\n]/).map(x => x.trim().slice(0, 30)).filter(Boolean))].slice(0, 12);
+      if (!lista.length) return json(res, 400, { erro: 'Indica pelo menos uma disciplina.' });
+      novos.disciplinas = JSON.stringify(lista);
+    }
     for (const [chave, valor] of Object.entries(novos)) {
       await pool.query('INSERT INTO config (chave, valor) VALUES ($1,$2) ON CONFLICT (chave) DO UPDATE SET valor = EXCLUDED.valor', [chave, valor]);
     }
@@ -757,6 +784,52 @@ const rotas = {
     json(res, 200, r.rows);
   },
 
+  /* ----- PARTICULAR: pedidos de horário ----- */
+  'POST /api/aluno/pedidos': async (req, res) => {
+    const t = exigir(req, res, 'aluno'); if (!t) return;
+    const b = await lerCorpo(req);
+    const cursoId = parseInt(b.curso_id, 10);
+    const disp = String(b.disponibilidade || '').trim().slice(0, 500);
+    const nota = String(b.nota || '').trim().slice(0, 500);
+    if (!cursoId || disp.length < 5) return json(res, 400, { erro: 'Indica os dias e as horas em que estás livre.' });
+    const c = await pool.query('SELECT particular FROM cursos WHERE id=$1', [cursoId]);
+    if (!c.rowCount || !c.rows[0].particular) return json(res, 400, { erro: 'Este curso não tem aulas particulares.' });
+    const ins = await pool.query(`SELECT 1 FROM inscricoes WHERE aluno_id=$1 AND curso_id=$2 AND tipo='particular' AND estado<>'rejeitada'`, [t.id, cursoId]);
+    if (ins.rowCount) return json(res, 409, { erro: 'Já tens uma inscrição particular neste curso.' });
+    try {
+      const r = await pool.query('INSERT INTO pedidos_particulares (aluno_id, curso_id, disponibilidade, nota) VALUES ($1,$2,$3,$4) RETURNING id', [t.id, cursoId, disp, nota]);
+      json(res, 201, { id: r.rows[0].id });
+    } catch (e) {
+      if (e.code === '23505') return json(res, 409, { erro: 'Já tens um pedido em aberto neste curso.' });
+      throw e;
+    }
+  },
+
+  'GET /api/aluno/pedidos': async (req, res) => {
+    const t = exigir(req, res, 'aluno'); if (!t) return;
+    const r = await pool.query(`
+      SELECT q.id, q.curso_id, q.disponibilidade, q.nota, q.estado, q.prop_dia, q.prop_hora, q.prop_nota, q.criado_em,
+             c.titulo AS curso_titulo, p.nome AS professor
+      FROM pedidos_particulares q
+      JOIN cursos c ON c.id = q.curso_id
+      JOIN professores p ON p.id = c.professor_id
+      WHERE q.aluno_id = $1 ORDER BY q.id DESC`, [t.id]);
+    json(res, 200, r.rows);
+  },
+
+  'GET /api/professor/pedidos': async (req, res) => {
+    const t = exigir(req, res, 'professor'); if (!t) return;
+    const r = await pool.query(`
+      SELECT q.id, q.disponibilidade, q.nota, q.estado, q.prop_dia, q.prop_hora, q.prop_nota, q.criado_em,
+             c.titulo AS curso_titulo, a.nome, a.numero, a.instituicao, a.ano
+      FROM pedidos_particulares q
+      JOIN cursos c ON c.id = q.curso_id
+      JOIN alunos a ON a.id = q.aluno_id
+      WHERE c.professor_id = $1
+      ORDER BY (q.estado = 'pedido') DESC, q.id DESC`, [t.id]);
+    json(res, 200, r.rows);
+  },
+
   'GET /api/eu': async (req, res) => {
     const t = lerToken(req);
     if (!t) return json(res, 401, { erro: 'Sessão inválida.' });
@@ -813,7 +886,7 @@ const rotas = {
     const t = exigir(req, res, 'professor'); if (!t) return;
     const r = await pool.query(`
       SELECT c.id, c.titulo, c.descricao, c.grupo, c.particular,
-        COALESCE(json_agg(json_build_object('id', h.id, 'tipo', h.tipo, 'dia', h.dia, 'hora', h.hora) ORDER BY h.id)
+        COALESCE(json_agg(json_build_object('id', h.id, 'tipo', h.tipo, 'dia', h.dia, 'hora', h.hora, 'vagas', h.vagas, 'inscritos', (SELECT COUNT(*)::int FROM inscricoes i WHERE i.horario_id = h.id AND i.estado IN ('pendente','activa')))) ORDER BY h.id)
           FILTER (WHERE h.id IS NOT NULL), '[]') AS horarios
       FROM cursos c LEFT JOIN horarios h ON h.curso_id = c.id
       WHERE c.professor_id = $1
@@ -953,8 +1026,10 @@ const rotasDin = [
       SELECT h.id, h.tipo, h.dia, h.hora,
         (h.tipo = 'particular' AND EXISTS (
           SELECT 1 FROM inscricoes i WHERE i.horario_id = h.id AND i.estado = 'activa'
-        )) AS ocupado
-      FROM horarios h WHERE h.curso_id = $1 ORDER BY h.id`, [m[1]]);
+        )) OR (h.tipo = 'grupo' AND (SELECT COUNT(*) FROM inscricoes i2 WHERE i2.horario_id = h.id AND i2.estado IN ('pendente','activa')) >= h.vagas) AS ocupado,
+        h.vagas,
+        (SELECT COUNT(*)::int FROM inscricoes i3 WHERE i3.horario_id = h.id AND i3.estado IN ('pendente','activa')) AS inscritos
+      FROM horarios h WHERE h.curso_id = $1 AND NOT h.privado ORDER BY h.id`, [m[1]]);
     let minhas = [];
     const t = lerToken(req);
     if (t && t.t === 'aluno') {
@@ -994,6 +1069,7 @@ const rotasDin = [
     const b = await lerCorpo(req);
     const tipo = String(b.tipo || '');
     const hora = String(b.hora || '');
+    const vagas = Math.min(500, Math.max(1, parseInt(b.vagas, 10) || 20));
     const recebidos = Array.isArray(b.dias) ? b.dias.map(String) : (b.dia ? [String(b.dia)] : []);
     if (!['grupo', 'particular'].includes(tipo)) return json(res, 400, { erro: 'Tipo inválido.' });
     if (!recebidos.length) return json(res, 400, { erro: 'Escolhe pelo menos um dia.' });
@@ -1006,13 +1082,95 @@ const rotasDin = [
     const dup = await pool.query('SELECT 1 FROM horarios WHERE curso_id=$1 AND tipo=$2 AND dia=$3 AND hora=$4', [m[1], tipo, dia, hora]);
     if (dup.rowCount) return json(res, 409, { erro: 'Esse horário já existe.' });
     const r = await pool.query(
-      'INSERT INTO horarios (curso_id, tipo, dia, hora) VALUES ($1,$2,$3,$4) RETURNING id, tipo, dia, hora',
+      'INSERT INTO horarios (curso_id, tipo, dia, hora, vagas) VALUES ($1,$2,$3,$4,' + vagas + ') RETURNING id, tipo, dia, hora, vagas',
       [m[1], tipo, dia, hora]
     );
     json(res, 201, r.rows[0]);
   }],
 
-  ['DELETE', /^\/api\/professor\/horarios\/(\d+)$/, async (req, res, m) => {
+  /* ----- PARTICULAR: o professor propõe dia e hora ----- */
+  ['PUT', /^\/api\/professor\/pedidos\/(\d+)\/proposta$/, async (req, res, m) => {
+    const t = exigir(req, res, 'professor'); if (!t) return;
+    const b = await lerCorpo(req);
+    const hora = String(b.hora || '');
+    const nota = String(b.nota || '').trim().slice(0, 500);
+    const recebidos = Array.isArray(b.dias) ? b.dias.map(String) : [];
+    if (!recebidos.length) return json(res, 400, { erro: 'Escolhe pelo menos um dia.' });
+    if (recebidos.some(d => !DIAS.includes(d))) return json(res, 400, { erro: 'Dia inválido.' });
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)) return json(res, 400, { erro: 'Hora inválida (formato HH:MM).' });
+    const dia = DIAS.filter(d => recebidos.includes(d)).join(', ');
+    const r = await pool.query(
+      `UPDATE pedidos_particulares q SET estado='proposta', prop_dia=$1, prop_hora=$2, prop_nota=$3
+       FROM cursos c WHERE q.id=$4 AND c.id = q.curso_id AND c.professor_id=$5 AND q.estado IN ('pedido','proposta')
+       RETURNING q.id, q.estado`, [dia, hora, nota, m[1], t.id]);
+    if (!r.rowCount) return json(res, 404, { erro: 'Pedido não encontrado ou já fechado.' });
+    json(res, 200, r.rows[0]);
+  }],
+
+  /* ----- PARTICULAR: o aluno aceita, recusa ou cancela ----- */
+  ['PUT', /^\/api\/aluno\/pedidos\/(\d+)$/, async (req, res, m) => {
+    const t = exigir(req, res, 'aluno'); if (!t) return;
+    const b = await lerCorpo(req);
+    const acao = String(b.acao || '');
+    if (!['aceitar', 'recusar', 'cancelar'].includes(acao)) return json(res, 400, { erro: 'Acção inválida.' });
+    const q = await pool.query(
+      `SELECT q.*, c.titulo AS curso_titulo, c.professor_id, p.nome AS professor
+       FROM pedidos_particulares q JOIN cursos c ON c.id = q.curso_id JOIN professores p ON p.id = c.professor_id
+       WHERE q.id=$1 AND q.aluno_id=$2`, [m[1], t.id]);
+    if (!q.rowCount) return json(res, 404, { erro: 'Pedido não encontrado.' });
+    const p = q.rows[0];
+
+    if (acao === 'cancelar') {
+      if (!['pedido', 'proposta'].includes(p.estado)) return json(res, 409, { erro: 'Este pedido já está fechado.' });
+      await pool.query(`UPDATE pedidos_particulares SET estado='cancelada' WHERE id=$1`, [p.id]);
+      return json(res, 200, { estado: 'cancelada' });
+    }
+    if (p.estado !== 'proposta') return json(res, 409, { erro: 'Ainda não há proposta do professor.' });
+    if (acao === 'recusar') {
+      await pool.query(`UPDATE pedidos_particulares SET estado='recusada' WHERE id=$1`, [p.id]);
+      return json(res, 200, { estado: 'recusada' });
+    }
+
+    /* aceitar: cria horário privado + inscrição pendente */
+    const conf = await pool.query(
+      `SELECT 1 FROM horarios h JOIN inscricoes i ON i.horario_id = h.id JOIN cursos c ON c.id = h.curso_id
+       WHERE c.professor_id=$1 AND h.tipo='particular' AND h.dia=$2 AND h.hora=$3 AND i.estado IN ('pendente','activa')`,
+      [p.professor_id, p.prop_dia, p.prop_hora]);
+    if (conf.rowCount) return json(res, 409, { erro: 'Esse horário já foi ocupado por outro aluno. Pede ao professor nova proposta.' });
+    const pr = await pool.query(
+      `SELECT COALESCE(preco_particular, (SELECT valor::int FROM config WHERE chave='preco_particular')) AS valor FROM cursos WHERE id=$1`, [p.curso_id]);
+    const valor = pr.rows[0].valor;
+    const h = await pool.query(
+      `INSERT INTO horarios (curso_id, tipo, dia, hora, vagas, privado) VALUES ($1,'particular',$2,$3,1,true) RETURNING id`,
+      [p.curso_id, p.prop_dia, p.prop_hora]);
+    try {
+      const ex = await pool.query(`SELECT id, estado FROM inscricoes WHERE aluno_id=$1 AND curso_id=$2 AND tipo='particular'`, [t.id, p.curso_id]);
+      let id;
+      if (ex.rowCount) {
+        if (ex.rows[0].estado !== 'rejeitada') throw Object.assign(new Error('dup'), { code: '23505' });
+        const u = await pool.query(
+          `UPDATE inscricoes SET horario_id=$1, valor=$2, estado='pendente', criado_em=now() WHERE id=$3 RETURNING id`,
+          [h.rows[0].id, valor, ex.rows[0].id]);
+        id = u.rows[0].id;
+      } else {
+        const i = await pool.query(
+          `INSERT INTO inscricoes (aluno_id, curso_id, horario_id, tipo, valor) VALUES ($1,$2,$3,'particular',$4) RETURNING id`,
+          [t.id, p.curso_id, h.rows[0].id, valor]);
+        id = i.rows[0].id;
+      }
+      await pool.query(`UPDATE pedidos_particulares SET estado='aceite' WHERE id=$1`, [p.id]);
+      json(res, 200, {
+        estado: 'aceite',
+        inscricao: { id, tipo: 'particular', valor, estado: 'pendente', curso_titulo: p.curso_titulo, professor: p.professor, dia: p.prop_dia, hora: p.prop_hora }
+      });
+    } catch (e) {
+      await pool.query('DELETE FROM horarios WHERE id=$1', [h.rows[0].id]);
+      if (e.code === '23505') return json(res, 409, { erro: 'Já tens uma inscrição particular neste curso.' });
+      throw e;
+    }
+  }],
+
+  ['DELETE', /^\/api\/professor\/horarios\/(\d+)$/, async (req, res, m) => {<button class="tab" data-t="alunos" onclick="irTab('alunos')">Meus estudantes</button>
     const t = exigir(req, res, 'professor'); if (!t) return;
     const r = await pool.query(
       'DELETE FROM horarios WHERE id=$1 AND curso_id IN (SELECT id FROM cursos WHERE professor_id=$2)',

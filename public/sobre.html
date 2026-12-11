@@ -24,6 +24,15 @@ p{line-height:1.65;font-size:15px}
 .btn{background:var(--pri);color:#1a1400;border-radius:8px;padding:9px 16px;font-weight:600;text-decoration:none;font-size:14px;display:inline-block}
 .btn.wa{background:#25d366;color:#04210f}
 .mut{color:var(--mut);font-size:13px}
+.btn.sec{background:transparent;color:var(--txt);border:1px solid var(--bd)}
+.hdr-dir{display:flex;gap:8px;flex-wrap:wrap}
+.nota-prof{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px;line-height:1.5}
+.passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.passo{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:12px;font-size:14px;line-height:1.5}
+.passo b{color:var(--pri-t);display:block;margin-bottom:4px}
+.lista-q{margin:8px 0 0 18px;line-height:1.7;font-size:14px}
+.galeria{display:flex;gap:10px;overflow-x:auto;padding:4px 0 10px;scroll-snap-type:x mandatory}
+.galeria img{height:340px;border-radius:12px;border:1px solid var(--bd);scroll-snap-align:start;flex:0 0 auto}
 .campo{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;color:var(--txt);font:inherit;margin-top:4px}
 textarea.campo{min-height:80px;resize:vertical}
 label{display:block;font-size:13px;color:var(--mut);margin-top:12px}
@@ -34,7 +43,7 @@ label{display:block;font-size:13px;color:var(--mut);margin-top:12px}
 </style>
 </head>
 <body>
-<header><a class="logo" href="/">B Academy</a><a class="btn" href="/">Ver cursos</a></header>
+<header><a class="logo" href="/">B Academy</a><div class="hdr-dir"><a class="btn sec" href="/professor.html">Entrar como professor</a><a class="btn" href="/">Ver cursos</a></div></header>
 <main>
   <h1>Aproximar Angola da realidade científica do mundo</h1>
   <p>A B Academy é uma academia de reforço, ensino e pesquisa em disciplinas científicas. Dedicamo-nos ao desenvolvimento cognitivo e analítico de estudantes universitários e do ensino médio.</p>
@@ -57,6 +66,24 @@ label{display:block;font-size:13px;color:var(--mut);margin-top:12px}
   <div class="caixa" id="aplicacoes">
     <h2>Aplicações</h2>
     <p class="mut" style="margin-bottom:10px">Ferramentas criadas por nós para te ajudar a organizar os estudos e a vida.</p>
+    <h3 style="font-size:20px;margin:6px 0 4px">Quero Ser Rico</h3>
+    <p>Uma app para criar disciplina e controlar o teu dinheiro. Funciona no telemóvel, mesmo sem internet, e os teus dados ficam só no teu aparelho. Tem modo claro e escuro.</p>
+    <div class="passos">
+      <div class="passo"><b>1. Define o rumo</b>Escolhe objectivos por semana, mês, semestre e ano. Recebes sugestões prontas de objectivos, prioridades e um conselho por dia.</div>
+      <div class="passo"><b>2. Cria a rotina</b>Escolhe entre 35 hábitos de disciplina, estudo, saúde e dinheiro. A app encaixa-os nas tuas horas livres e diz quanto tempo cada um pede.</div>
+      <div class="passo"><b>3. Controla o dinheiro</b>Regista entradas e saídas, define orçamentos por categoria e separa uma parte de cada entrada para a poupança e para os teus potes.</div>
+    </div>
+    <div id="galeria" class="galeria"></div>
+    <h2 style="margin-top:12px">O que podes alcançar</h2>
+    <ul class="lista-q">
+      <li>Um dia organizado: sabes o que é urgente, o que é importante e o que podes adiar.</li>
+      <li>Hábitos que se mantêm, porque cabem no teu horário e acompanhas o cumprimento.</li>
+      <li>Dinheiro sob controlo: vês para onde vai, quanto podes gastar e quanto já guardaste da tua meta.</li>
+      <li>Decisões melhores: o simulador mostra quanto custa levantar da poupança ou repetir um gasto desnecessário.</li>
+      <li>Previsão do que vais ter nos próximos 7 e 30 dias, com vários cenários.</li>
+      <li>Leituras sugeridas sobre disciplina e dinheiro, ligadas à tua rotina.</li>
+    </ul>
+    <p class="mut" style="margin:8px 0 12px">A app é uma ferramenta: os resultados dependem de a usares todos os dias.</p>
     <div id="apps"></div>
   </div>
 
@@ -68,6 +95,7 @@ label{display:block;font-size:13px;color:var(--mut);margin-top:12px}
 
   <div class="caixa" id="professor">
     <h2>Torna-te professor</h2>
+    <div class="nota-prof"><strong>Já tens conta de professor?</strong> <a href="/professor.html" style="color:var(--pri-t);font-weight:600">Entra aqui</a>. O acesso é só para quem já tem conta de professor. Se ainda não tens, faz o pedido abaixo.</div>
     <p class="mut" style="margin-bottom:6px">Preenche o pedido e envia-o por WhatsApp. A administração valida a candidatura e, se for aprovada, envia-te um código pessoal para criares a conta.</p>
     <form id="formCand" onsubmit="candidatar(event)">
       <label>Nome completo</label><input class="campo" id="kNome" required>
@@ -92,13 +120,17 @@ document.getElementById('comunidades').innerHTML = COMUNIDADES.map(c =>
   '</div>').join('');
 
 const APPS = [
-  { nome: 'Agenda de Prioridades', preco: '2000 Kz', desc: 'Organiza o teu dia, as prioridades e as finanças num só lugar. Instala no telemóvel e usa mesmo sem internet.', abrir: '/agenda/' }
+  { nome: 'Quero Ser Rico', preco: '2000 Kz', desc: 'Disciplina, rotina e finanças num só lugar. Instala no telemóvel e usa mesmo sem internet.', abrir: '/agenda/' }
 ];
 document.getElementById('apps').innerHTML = APPS.map((a, i) =>
   '<div class="com"><div style="flex:1 1 260px"><strong>' + a.nome + '</strong><div class="mut" style="font-size:13px;margin-top:4px">' + a.desc + '</div></div>' +
   '<div style="text-align:right"><div style="font-weight:800;color:var(--pri-t);margin-bottom:6px">' + a.preco + '</div>' +
   '<button class="btn wa" onclick="comprarApp(' + i + ')">Comprar por WhatsApp</button> ' +
   '<a class="btn sec" style="text-decoration:none" href="' + a.abrir + '">Já comprei</a></div></div>').join('');
+/* Põe aqui as capturas da app, guardadas em public/agenda/img/ */
+const FOTOS = [];
+document.getElementById('galeria').innerHTML = FOTOS.map(f => '<img src="' + f + '" alt="Ecrã do Quero Ser Rico" loading="lazy">').join('');
+if (!FOTOS.length) document.getElementById('galeria').style.display = 'none';
 async function comprarApp(i) {
   let destino = '244937506463';
   try { destino = (await (await fetch('/api/config/publica')).json()).whatsapp_admin || destino; } catch {}

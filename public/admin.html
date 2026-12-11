@@ -129,7 +129,7 @@ input,textarea,select{color:var(--txt)}
       </div>
       <div id="listaCod"></div>
 
-      <h1 style="margin-top:34px">Códigos da Agenda de Prioridades</h1>
+      <h1 style="margin-top:34px">Códigos do Quero Ser Rico</h1>
       <p class="sub">Depois de confirmares o pagamento (2000 Kz), gera um código e envia-o ao comprador. Cada código funciona em 2 dispositivos.</p>
       <div class="caixa">
         <form onsubmit="gerarCodigoApp(event)">
@@ -162,6 +162,8 @@ input,textarea,select{color:var(--txt)}
           <input class="campo" id="dPart" type="number" min="1" step="1" required>
           <label>WhatsApp que recebe os comprovativos</label>
           <input class="campo" id="dWhats" inputmode="tel" placeholder="9XXXXXXXX" required>
+          <label>Disciplinas que passam no topo do site (separadas por vírgula)</label>
+          <textarea class="campo" id="dDisc" rows="2" placeholder="Matemática, Física, Química"></textarea>
           <div class="erro" id="dErro"></div>
           <button class="btn full" type="submit">Guardar</button>
         </form>
@@ -344,6 +346,7 @@ function preencherDef(c) {
   $('dGrupo').value = c.preco_grupo;
   $('dPart').value = c.preco_particular;
   $('dWhats').value = String(c.whatsapp_admin).replace(/^244/, '');
+  try { $('dDisc').value = JSON.parse(c.disciplinas || '[]').join(', '); } catch { $('dDisc').value = ''; }
 }
 async function carregarDef() {
   $('dErro').textContent = '';
@@ -358,7 +361,7 @@ async function guardarDef(e) {
   try {
     const r = await api('/api/admin/config', {
       method: 'PUT',
-      body: { preco_grupo: $('dGrupo').value, preco_particular: $('dPart').value, whatsapp_admin: $('dWhats').value }
+      body: { preco_grupo: $('dGrupo').value, preco_particular: $('dPart').value, whatsapp_admin: $('dWhats').value, disciplinas: $('dDisc').value }
     });
     preencherDef(r);
     await carregarPrecos();
@@ -447,7 +450,7 @@ async function gerarCodigoApp(e) {
     const nome = $('aNota').value;
     const r = await api('/api/admin/app-codigos', { method: 'POST', body: { nota: nome, usos_max: 2 } });
     const num = $('aNum').value.replace(/\D/g, '').replace(/^244/, '');
-    const msg = 'Olá ' + nome + '! Obrigado pela compra da Agenda de Prioridades.\nO teu código: ' + r.codigo +
+    const msg = 'Olá ' + nome + '! Obrigado pela compra do Quero Ser Rico.\nO teu código: ' + r.codigo +
       '\nAbre ' + location.origin + '/agenda/ , escreve o código e depois instala a app (menu do navegador > Instalar aplicação). Funciona em até 2 dispositivos.';
     $('novoApp').innerHTML = '<div class="aviso" style="margin-top:14px;padding:12px;border:1px solid var(--bd);border-radius:10px">Código gerado: <strong>' + esc(r.codigo) + '</strong>' +
       '<div class="acoes"><a class="btn peq" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/' + (/^9\d{8}$/.test(num) ? '244' + num : '') + '?text=' + encodeURIComponent(msg) + '">Enviar por WhatsApp</a></div></div>';

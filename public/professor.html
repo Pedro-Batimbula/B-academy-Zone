@@ -164,6 +164,7 @@ header{flex-wrap:wrap}
     <div class="tabs">
       <button class="tab on" data-t="cursos" onclick="irTab('cursos')">Meus cursos</button>
       <button class="tab" data-t="alunos" onclick="irTab('alunos')">Meus estudantes</button>
+      <button class="tab" data-t="pedidos" onclick="irTab('pedidos')">Pedidos particulares</button>
       <button class="tab" data-t="perfil" onclick="irTab('perfil')">Perfil</button>
     </div>
 
@@ -191,6 +192,11 @@ header{flex-wrap:wrap}
 
     <div id="tAlunos" style="display:none">
       <div id="listaAlunos"></div>
+    </div>
+
+    <div id="tPedidos" style="display:none">
+      <p class="sub">Pedidos de aulas particulares. Vê a disponibilidade do aluno e propõe o dia e a hora. O aluno aceita ou recusa, e só depois de aceitar segue para o pagamento.</p>
+      <div id="listaPedidos"></div>
     </div>
 
     <div id="tPerfil" style="display:none">
@@ -423,6 +429,51 @@ async function carregarAlunos() {
   } catch (err) { el.innerHTML = '<div class="vazio">' + esc(err.message) + '</div>'; }
 }
 
+/* ---------- Pedidos particulares ---------- */
+const ROT_PED = { pedido: 'Novo pedido', proposta: 'Proposta enviada', aceite: 'Aceite pelo aluno', recusada: 'Recusada pelo aluno', cancelada: 'Cancelado pelo aluno' };
+async function carregarPedidos() {
+  const el = $('listaPedidos');
+  el.innerHTML = '<div class="vazio">A carregar...</div>';
+  try {
+    const lista = await api('/api/professor/pedidos');
+    if (!lista.length) { el.innerHTML = '<div class="vazio">Ainda não tens pedidos de aulas particulares.</div>'; return; }
+    el.innerHTML = lista.map(q => {
+      const aberto = q.estado === 'pedido' || q.estado === 'proposta';
+      const form = aberto ? `
+        <div class="bloco">
+          <div class="bt">${q.estado === 'proposta' ? 'Mudar a proposta' : 'Propor dia e hora'}</div>
+          <div class="addh">
+            <div class="dias">${DIAS.map(d => `<label class="dia"><input type="checkbox" value="${d}" data-g="p-${q.id}"><span>${d.slice(0, 3)}</span></label>`).join('')}</div>
+            <input type="time" id="ph-${q.id}" value="15:00">
+            <input class="campo" id="pn-${q.id}" maxlength="500" placeholder="Nota para o aluno (opcional)" style="flex:1;min-width:180px;padding:6px 10px">
+            <button class="btn peq" onclick="enviarProposta(${q.id})">Enviar proposta</button>
+          </div>
+        </div>` : '';
+      return `
+      <div class="curso">
+        <div class="ctopo">
+          <div><h3>${esc(q.nome)}</h3><div class="mut">${esc(q.curso_titulo)} · ${esc(ROT_PED[q.estado])}</div></div>
+          <a class="btn peq" style="text-decoration:none" href="https://wa.me/244${esc(q.numero)}" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+        <p class="mut">${esc(q.numero)} · ${esc(q.instituicao)} · ${esc(q.ano)}</p>
+        <p style="margin-top:8px;font-size:14px"><b>Disponível:</b> ${esc(q.disponibilidade)}</p>
+        ${q.nota ? '<p class="mut" style="margin-top:4px">Nota do aluno: ' + esc(q.nota) + '</p>' : ''}
+        ${q.prop_dia ? '<p style="margin-top:8px;font-size:14px"><b>Proposta:</b> ' + esc(q.prop_dia) + ' · ' + esc(q.prop_hora) + (q.prop_nota ? ' · ' + esc(q.prop_nota) : '') + '</p>' : ''}
+        ${form}
+      </div>`;
+    }).join('');
+  } catch (err) { el.innerHTML = '<div class="vazio">' + esc(err.message) + '</div>'; }
+}
+async function enviarProposta(id) {
+  const dias = [...document.querySelectorAll('input[data-g="p-' + id + '"]:checked')].map(x => x.value);
+  if (!dias.length) return toast('Escolhe pelo menos um dia.');
+  try {
+    await api('/api/professor/pedidos/' + id + '/proposta', { method: 'PUT', body: { dias, hora: $('ph-' + id).value, nota: $('pn-' + id).value } });
+    toast('Proposta enviada ao aluno.');
+    carregarPedidos();
+  } catch (err) { toast(err.message); }
+}
+
 /* ---------- Perfil ---------- */
 function desenharFoto() {
   const f = estado.foto || '';
@@ -502,11 +553,12 @@ function desenharCursos() {
       <div class="bloco">
         <div class="bt">${t === 'grupo' ? 'Aulas em grupo' : 'Aulas particulares'}</div>
         <div class="chips">${hs.length
-          ? hs.map(h => `<span class="hchip">${esc(h.dia)} · ${esc(h.hora)}<button title="Remover" onclick="apagarHorario(${h.id})">&times;</button></span>`).join('')
+          ? hs.map(h => `<span class="hchip">${esc(h.dia)} · ${esc(h.hora)}${t === 'grupo' ? ' · ' + (h.inscritos || 0) + '/' + h.vagas : ''}<button title="Remover" onclick="apagarHorario(${h.id})">&times;</button></span>`).join('')
           : '<span class="mut">Sem horários definidos.</span>'}</div>
         <div class="addh">
           <div class="dias">${DIAS.map(d => `<label class="dia"><input type="checkbox" value="${d}" data-g="${c.id}-${t}"><span>${d.slice(0, 3)}</span></label>`).join('')}</div>
           <input type="time" id="h-${c.id}-${t}" value="15:00">
+          ${t === 'grupo' ? `<input class="campo" type="number" id="v-${c.id}" min="1" max="500" value="20" title="Vagas" placeholder="Vagas" style="width:90px;padding:6px 10px">` : ''}
           <button class="btn peq" onclick="addHorario(${c.id},'${t}')">Adicionar horário</button>
         </div>
       </div>`;
@@ -597,7 +649,7 @@ async function addHorario(cursoId, tipo) {
   if (!dias.length) return toast('Escolhe pelo menos um dia.');
   const hora = $('h-' + cursoId + '-' + tipo).value;
   try {
-    await api('/api/professor/cursos/' + cursoId + '/horarios', { method: 'POST', body: { tipo, dias, hora } });
+    await api('/api/professor/cursos/' + cursoId + '/horarios', { method: 'POST', body: { tipo, dias, hora, vagas: tipo === 'grupo' ? ($('v-' + cursoId).value || 20) : undefined } });
     await carregarCursos();
   } catch (err) { toast(err.message); }
 }
